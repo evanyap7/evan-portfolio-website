@@ -32,8 +32,8 @@ export const DRAFT_SCHEMA = {
     how: { type: 'array', minItems: 3, maxItems: 7, items: point },
     decisions: { type: 'array', minItems: 2, maxItems: 5, items: point },
     evidence: { type: 'array', maxItems: 6, items: point },
-    limits: { type: 'string', maxLength: 700 },
-    built: str(700),
+    limits: { type: 'string', maxLength: 900 },
+    built: str(900),
     slug: { type: 'string', maxLength: 80 },
   },
 };
@@ -49,12 +49,12 @@ Rules:
 - "line" is a tagline in three parts: [lead-in, one emphasised word, tail], with the spaces kept at the edges, for example ["Small and ", "fast", " by design."].
 - "sub" is one short sentence. "blurb" is one to three sentences: what it is and what it does. "stack" lists technologies named in the data.
 - "role" is a short label in the form context · discipline · year, such as "Hackathon · Full-stack" or "Open source · Backend". Add the year as a third part only if it is in the data.
-- "overview" is one paragraph of two to five sentences: why it exists, who it is for and the setting (a hackathon, a course, a client), as far as the data says.
+- "overview" is one paragraph of two to five sentences, at most about a hundred and twenty words: why it exists, who it is for and the setting (a hackathon, a course, a client), as far as the data says.
 - "how" is three to seven ordered steps [short heading, one or two sentences] describing how it works, in the order the work happens.
 - "decisions" are two to five design choices [the choice as a short heading, then why, and what it costs].
 - "evidence" are up to six results [what was measured, the result in words with its figure]. Only results stated in the data, such as tests passing, scores or benchmarks. An empty list if there are none.
-- "limits" is one paragraph on what those results do not show and what the project does not handle, from the data. An empty string if the data gives none.
-- "built" is one paragraph on how it was built: the tools, models and services used and which parts they did. Do not say "solo", "alone", "team" or how many people built it, and do not invent a role.
+- "limits" is one paragraph of at most about ninety words on what those results do not show and what the project does not handle, from the data. An empty string if the data gives none.
+- "built" is one paragraph of at most about ninety words on how it was built: the tools, models and services used and which parts they did. Do not say "solo", "alone", "team" or how many people built it, and do not invent a role.
 - If the metadata says "fork: yes", the repository is a fork of someone else's project and the README is probably theirs. Describe the project plainly, do not say or imply that it was designed or built from scratch here, and in "built" describe it as a fork.
 - No em dashes anywhere. Write short, plain sentences, with no marketing words.
 Return the result through the provided tool.`;
