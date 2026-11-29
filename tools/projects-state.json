@@ -39,8 +39,8 @@
     "chaperone": {
       "slug": "chaperone",
       "status": "published",
-      "pushedAt": "2026-11-23T15:33:20Z",
-      "readmeHash": "8557fd9cd7cf768ead4599bad1391299acd7e696eff965dda52c6a7b303746dd",
+      "pushedAt": "2026-11-29T11:48:06Z",
+      "readmeHash": "723322a93ed2e2d48bb86c82b33a243189eb871c42ad060c89c9002248efe0b1",
       "draft": {
         "id": "chaperone-1795509727",
         "regen": 0,
