@@ -3,16 +3,12 @@
    motion is inside `@media all`: the device's Reduce Motion setting is ignored. */
 
 /* Soft, not boxy -----------------------------------------------------
-   Panels are a faint tint with a rounded edge lit from above, not a
-   bordered box; the portrait is an arch. */
+   Panels are one flat tint with a rounded edge, no border, no light on
+   the rim and no shadow; the portrait is an arch. */
 :root.lab .card {
   border: 0;
   border-radius: 28px;
-  background: linear-gradient(160deg, hsl(var(--h) 50% 92% / 0.1), hsl(var(--h) 50% 92% / 0.03));
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.16),
-    inset 0 0 0 1px hsl(var(--h) 60% 90% / 0.07),
-    0 30px 70px -40px hsl(0 0% 0% / 0.9);
+  background: hsl(var(--h) 50% 92% / 0.06);
 }
 
 :root.lab .about__photo.card {
@@ -41,33 +37,6 @@
   }
 }
 
-/* A ring of light that runs round the portrait. */
-@property --spin {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-:root.lab .about__photo::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  padding: 2px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--spin), transparent 0 52%, hsl(195 95% 72%) 82%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-@media all {
-  :root.lab .about__photo::before { animation: ring-spin 7s linear infinite; }
-}
-
-@keyframes ring-spin {
-  to { --spin: 360deg; }
-}
 
 /* The liquid headline's filter lives here (js/fx.js), out of the layout. */
 .fx-liquid {
@@ -106,10 +75,6 @@
 /* Small things that answer the pointer -------------------------------- */
 @media (hover: hover) {
   :root.lab .pill {
-    transition: translate 260ms var(--ease-out), background-color 200ms, border-color 200ms, box-shadow 300ms;
-  }
-
-  :root.lab .pill:hover {
-    box-shadow: 0 12px 28px -14px hsl(0 0% 0% / 0.9);
+    transition: translate 260ms var(--ease-out), background-color 200ms, border-color 200ms;
   }
 }

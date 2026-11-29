@@ -87,7 +87,7 @@
   height: auto;
   aspect-ratio: 480 / 320;
   border-radius: 12px;
-  background: var(--card) radial-gradient(rgba(255, 255, 255, 0.09) 0.8px, transparent 0.8px) 0 0 / 16px 16px;
+  background: var(--card);
 }
 
 /* The drawing sits inside its frame, not against it. Phones keep the full
@@ -286,63 +286,8 @@
   }
 }
 
-/* Cards: pointer spotlight ------------------------------------------- */
-/* With a mouse or trackpad, motion.js tracks the pointer over a card
-   (--mx, --my), and a soft light and a brighter stretch of border follow
-   it. The card also lifts 3px. Never on touch screens. */
+/* Pointer only ------------------------------------------------------- */
 @media (hover: hover) and (pointer: fine) {
-  .spot {
-    isolation: isolate;
-    transition: transform 400ms var(--ease-out), border-color 200ms;
-  }
-
-  .spot::before,
-  .spot::after {
-    content: "";
-    position: absolute;
-    border-radius: inherit;
-    opacity: 0;
-    transition: opacity 300ms;
-    pointer-events: none;
-  }
-
-  .spot::before {
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), hsl(var(--h) 100% 70% / 0.06), transparent 70%);
-  }
-
-  .spot::after {
-    inset: -1px;
-    padding: 1px;
-    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), hsl(var(--h) 95% 75% / 0.6), transparent 70%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  }
-
-  /* Tilts toward the pointer (motion.js sets --rx, --ry). It follows the
-     pointer fast and settles back slowly. */
-  .spot:hover {
-    transform: perspective(900px) translateY(-3px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition-duration: 120ms, 200ms;
-  }
-
-  /* Chromatic aberration: the big text splits into red and cyan fringes
-     that widen toward the card's edges (--ca). Text-shadow only, so the text
-     itself is untouched. */
-  .spot:hover .work__figure,
-  .spot:hover .work__name {
-    text-shadow:
-      calc(var(--ca, 0) * -2.4px) 0 hsl(0 100% 62% / 0.65),
-      calc(var(--ca, 0) * 2.4px) 0 hsl(190 100% 60% / 0.65);
-  }
-
-  .spot:hover::before,
-  .spot:hover::after {
-    opacity: 1;
-  }
-
   /* Contact's pills lean a few pixels toward the pointer (motion.js). */
   .magnet {
     transition: transform 300ms var(--ease-out), border-color 200ms, background-color 200ms;

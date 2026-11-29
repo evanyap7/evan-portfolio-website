@@ -468,12 +468,12 @@ export async function titles(win) {
   return out;
 }
 
-// The spotlight and the magnetic pills only exist for a fine pointer that
+// The magnetic pills only exist for a fine pointer that
 // can hover; on touch screens no listener is attached.
 export function pointerOnly(win) {
   const fine = win.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const marked = win.document.querySelectorAll('[data-pointer]').length;
-  return [result('spotlight and magnets only with a fine pointer', fine ? marked > 0 : marked === 0, `fine ${fine}, ${marked} marked`)];
+  return [result('magnets only with a fine pointer', fine ? marked > 0 : marked === 0, `fine ${fine}, ${marked} marked`)];
 }
 
 // The Experience timeline: a fill line that is whole once the section has
