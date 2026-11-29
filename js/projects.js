@@ -16,8 +16,9 @@ const SLUGS = {
   'website-revamp': 4,
   'v-bay': 5,
   chaperone: 6,
-  watchpartyyy: 7,
-  others: 7,
+  valley: 7,
+  watchpartyyy: 8,
+  others: 8,
 };
 const FIRST = 1;
 const LAST = MARKS.at(-1).mark;
