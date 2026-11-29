@@ -300,6 +300,38 @@ test('without a source URL the page has no Links section; without a stack, no St
   }
 });
 
+// Drafts are model-written: a figure can be a phrase ("4 languages") and the
+// write-up a long unbroken name (`docs/DESIGN_RATIONALE.md`). Generated pages
+// carry .project--generated, whose CSS lets any word break and a wide figure
+// take its own row, so no draft text can push the page sideways on a phone.
+// Hand-written pages (all of them, on the frozen site) never carry the class,
+// so their layout cannot change. The rules are read from the live CSS.
+test('a generated page opts into the overflow-safe layout that hand-written pages keep out of', () => {
+  const f = fixture();
+  try {
+    const handWritten = ['work', 'case-studies'].flatMap((dir) => readdirSync(join(f.root, dir))
+      .filter((name) => name.endsWith('.html')).map((name) => join(dir, name)));
+    applyNewMark(f.root, draft({ chips: [['4 languages', 'in the UI'], ['WWWWWWWWWWWW', 'a wide figure'], ['80%', 'of commits']] }), spec(), art());
+    const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
+    assert.match(page, /<main id="main" class="project project--generated">/);
+    assert.match(page, /<dd><span data-count>WWWWWWWWWWWW<\/span><\/dd>/);
+    for (const rel of handWritten) {
+      assert.doesNotMatch(readFileSync(join(f.root, rel), 'utf8'), /project--generated/, `${rel} must keep its own layout`);
+    }
+
+    const css = readFileSync(join(REPO, 'css/project.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = (sel) => css.match(new RegExp(`(?:^|[},])\\s*${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[,{][^}]*}`, 'm'))?.[0] ?? '';
+    assert.match(rule('.project--generated'), /overflow-wrap:\s*anywhere/, 'any word may break');
+    assert.match(rule('.project--generated .project__title'), /overflow-wrap:\s*anywhere/, 'the title, which sets break-word itself, too');
+    assert.match(rule('.project--generated .stats'), /flex-wrap:\s*wrap/, 'a wide figure takes its own row');
+    assert.match(rule('.project--generated .stats > div'), /max-width:\s*100%/);
+    assert.match(rule('.project--generated .stats dd'), /white-space:\s*normal/, 'overrides the figures\' nowrap');
+    assert.match(rule('.project--generated .stats dd'), /max-width:\s*100%/);
+  } finally {
+    f.done();
+  }
+});
+
 test('a path-traversal repo name becomes a safe slug and writes stay inside the allowed paths', () => {
   const f = fixture();
   try {

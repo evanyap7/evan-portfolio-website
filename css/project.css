@@ -150,6 +150,43 @@
   line-height: 1.5;
 }
 
+/* Pages the project updater writes carry model-written text: a figure can be
+   a phrase ("4 languages") and the write-up a long unbroken name
+   (`docs/DESIGN_RATIONALE.md`). Only those pages carry .project--generated,
+   so hand-written pages keep the layout above. Any word may break rather
+   than push the page sideways, and a figure too wide for its share of the
+   row takes a row of its own instead of spilling out of its chip. */
+.project--generated,
+.project--generated .project__title {
+  overflow-wrap: anywhere;
+}
+
+.project--generated .stats {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.project--generated .stats > div {
+  flex: 1 1 220px;
+  max-width: 100%;
+}
+
+.project--generated .stats dd {
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.project--generated .stats [data-count] {
+  max-width: 100%;
+}
+
+@media (max-width: 719px) {
+  .project--generated .stats > div {
+    flex-basis: calc(50% - 5px);
+  }
+}
+
 /* The diagram's panel: one flat tone, no outline. */
 .project__figure {
   margin-top: clamp(56px, 7vw, 104px);
