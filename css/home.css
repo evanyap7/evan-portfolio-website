@@ -156,7 +156,7 @@
 .proof dd {
   order: -1;
   color: var(--text);
-  font-size: clamp(32px, 3.2vw, 44px);
+  font-size: clamp(32px, 3.2vw, 40px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -248,7 +248,7 @@
 
 .about__things p {
   margin-top: 0;
-  font-size: 18px;
+  font-size: var(--t-body);
   line-height: 1.55;
 }
 
@@ -280,6 +280,11 @@
 @media (max-width: 719px) {
   .about__photo {
     max-width: 280px;
+  }
+
+  /* Two lines on a phone, not three. */
+  .about__statement {
+    font-size: var(--t-lede);
   }
 }
 
@@ -318,19 +323,18 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "who dates" "body body";
   gap: 12px 24px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  /* Roles are set apart by space; the timeline's line is the only rule. */
+  padding: 32px 0;
 }
 
 .roles > .role:first-child {
-  border-top: 0;
   padding-top: 8px;
 }
 
 .role::before {
   content: "";
   position: absolute;
-  top: 31px;
+  top: 39px;
   left: -32px;
   width: 9px;
   height: 9px;
@@ -477,7 +481,6 @@ ul.role__points li + li {
 
 .roles--earlier .role {
   padding: 12px 0 0;
-  border-top: 0;
 }
 
 .roles--earlier .role::before {
@@ -509,7 +512,7 @@ ul.role__points li + li {
 }
 
 .honours__tier {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   color: var(--dim);
   font-weight: 400;
 }
@@ -521,8 +524,8 @@ ul.role__points li + li {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "name year" "sub year";
   gap: 2px 20px;
+  /* Rows are set apart by space, not by rules. */
   padding: 12px 0;
-  border-top: 1px solid var(--line);
 }
 
 .honours .rows > .has-logo,
@@ -661,7 +664,7 @@ ul.role__points li + li {
   transition: color 200ms;
 }
 
-/* The arrow slides on hover; motion.js adds the spotlight and lift. */
+/* The arrow slides on hover. */
 .work__arrow {
   display: inline-block;
   transition: transform 300ms var(--ease-out);

@@ -1,6 +1,6 @@
 // The small motions that sit on top of the layout: titles whose words rise
 // from behind a mask, the Experience timeline drawing down, and (with a
-// mouse or trackpad only) the card spotlight and Contact's magnetic pills. With reduced motion none of it
+// mouse or trackpad only) Contact's magnetic pills. With reduced motion none of it
 // runs and every element rests in its final state; the CSS for each part
 // was once gated on the device's Reduce Motion setting; it is ignored now.
 
@@ -90,44 +90,6 @@ function initTimeline() {
   }, { rootMargin: '25% 0px' }).observe(line);
 }
 
-// Tracks the pointer over each card for the spotlight in figures.css, and
-// for its tilt: --rx/--ry lean the card toward the pointer in 3D, and --ca
-// (0 at the centre, 1 at the corners) splits the card's big text into red and
-// cyan fringes, as a lens does at the edge of its frame.
-function initSpotlight() {
-  const TILT = 9;
-  document.querySelectorAll('.work__card').forEach((card) => {
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-    let px = 0;
-    let py = 0;
-    card.classList.add('spot');
-    card.dataset.pointer = 'fine';
-    card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect();
-      x = event.clientX - box.left;
-      y = event.clientY - box.top;
-      px = x / box.width - 0.5;
-      py = y / box.height - 0.5;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        card.style.setProperty('--mx', `${x}px`);
-        card.style.setProperty('--my', `${y}px`);
-        card.style.setProperty('--rx', `${(-py * TILT).toFixed(2)}deg`);
-        card.style.setProperty('--ry', `${(px * TILT).toFixed(2)}deg`);
-        card.style.setProperty('--ca', Math.min(1, Math.hypot(px, py) * 1.6).toFixed(3));
-      });
-    }, { passive: true });
-    card.addEventListener('pointerleave', () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      ['--rx', '--ry', '--ca'].forEach((name) => card.style.removeProperty(name));
-    });
-  });
-}
-
 // Contact's pills lean up to 6px toward the pointer, and settle on leave.
 function initMagnets() {
   const MAX = 6;
@@ -161,7 +123,6 @@ export function initMotion() {
   initTitles();
   initTimeline();
   if (FINE.matches) {
-    initSpotlight();
     initMagnets();
   }
 }

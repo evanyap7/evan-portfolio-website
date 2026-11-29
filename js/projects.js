@@ -79,9 +79,10 @@ export function initProjects() {
     stack.hidden = !p.stack.length;
   };
 
-  // The name fills the stage: one word across it, or a long name on several
-  // lines, with the figures moved to the stage's edges (editions.css).
-  const fitOnce = () => {
+  // The name fills the stage: one word across it, or a long name on two
+  // lines. Never three: the size comes down until it holds to two.
+  const fitName = () => {
+    if (!stage.clientWidth) return;
     const cs = getComputedStyle(stage);
     const w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     // On a phone the name shares the first screen with the figures, so it
@@ -92,26 +93,16 @@ export function initProjects() {
     for (let i = 0; i < 9; i += 1) {
       const mid = (lo + hi) / 2;
       name.style.fontSize = `${mid}px`;
-      if (name.scrollWidth <= Math.ceil(w) + 1 && name.offsetHeight <= h) lo = mid;
+      // Two lines of the name's own leading (0.84, editions.css) and a little slack.
+      if (name.scrollWidth <= Math.ceil(w) + 1 && name.offsetHeight <= Math.min(h, mid * 1.9)) lo = mid;
       else hi = mid;
     }
     name.style.fontSize = `${Math.floor(lo)}px`;
-    return Math.floor(lo);
-  };
-  const fitName = () => {
-    if (!stage.clientWidth) return;
-    stage.classList.remove('long');
-    if (fitOnce() * 1.3 < name.offsetHeight) {
-      stage.classList.add('long');
-      fitOnce();
-    }
   };
 
   const render = (p) => {
     const next = MARKS[(MARKS.indexOf(p) + 1) % MARKS.length];
     $('p-mark').textContent = `Mark ${p.mark} of ${LAST}`;
-    const now = $('p-now');
-    if (now) now.textContent = `${p.mark} / ${LAST} · ${p.name}`;
     $('p-role').textContent = p.role;
     name.textContent = p.name;
     stats.forEach((stat, i) => {

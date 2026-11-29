@@ -62,7 +62,7 @@
   --bg: var(--grey-950);
   --band: var(--grey-950);    /* each section's own background */
   --card: var(--grey-900);    /* nav, plates, the foot of a card */
-  --card-top: var(--grey-800); /* the head of a card's gradient */
+  --card-top: var(--grey-800); /* a linked panel under the pointer */
   --line: hsl(var(--h) 60% 85% / 0.1);
   --line-2: hsl(var(--h) 60% 85% / 0.19);
   --edge: hsl(var(--h) 60% 85% / 0.07); /* the hairline where bands meet */
