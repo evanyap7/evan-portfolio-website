@@ -19,7 +19,7 @@ test('loadConfig returns owner, thresholds, model and base branch', () => {
   }
 });
 
-test('committed state seeds six public repos as published, slugs exist in projects.js', () => {
+test('committed state has the seeded public repos as published, slugs exist in projects.js', () => {
   const expected = {
     'evans-trading-agent': 'trading-agent',
     'telegram-personal-assistant': 'assistant-bot',
@@ -27,9 +27,11 @@ test('committed state seeds six public repos as published, slugs exist in projec
     'Parallel-Match': 'parallel-match',
     'univers-homepage-revamp': 'website-revamp',
     WatchPartyyy: 'watchpartyyy',
+    chaperone: 'chaperone',
   };
   const { repos } = loadState();
-  assert.deepEqual(Object.keys(repos).sort(), Object.keys(expected).sort());
+  // The updater adds repos as they are published, so these must be present, not the only ones.
+  for (const repo of Object.keys(expected)) assert.ok(repo in repos, repo);
   const src = readFileSync(new URL('../../js/projects.js', import.meta.url), 'utf8');
   for (const [repo, slug] of Object.entries(expected)) {
     assert.equal(repos[repo].slug, slug);

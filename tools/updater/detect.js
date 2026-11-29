@@ -12,7 +12,7 @@ const MAX_PAGES = 10;
 const CHORE_RE = /^(chore|docs|ci|style|test)(\([^)]*\))?!?:/i;
 
 /**
- * Public, non-fork, non-archived repos, minus deny; restricted to allow when allow is non-empty.
+ * Public, non-archived repos (forks included), minus deny; restricted to allow when allow is non-empty.
  * @param {Config} config
  * @param {GhClient} gh
  * @returns {Promise<Repo[]>}
@@ -27,7 +27,7 @@ export async function listEligibleRepos(config, gh) {
     if (batch.length < PER_PAGE) break;
   }
   return raw
-    .filter((r) => !r.private && !r.fork && !r.archived)
+    .filter((r) => !r.private && !r.archived)
     .filter((r) => !config.deny.includes(r.name))
     .filter((r) => config.allow.length === 0 || config.allow.includes(r.name))
     .map((r) => ({
@@ -39,6 +39,7 @@ export async function listEligibleRepos(config, gh) {
       topics: r.topics ?? [],
       language: r.language ?? null,
       homepage: r.homepage || null,
+      fork: !!r.fork,
     }));
 }
 

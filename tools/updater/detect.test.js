@@ -13,7 +13,7 @@ const raw = (name, over = {}) => ({
   pushed_at: '2026-02-01T00:00:00Z', default_branch: 'main', topics: [], language: 'JS', ...over,
 });
 
-test('listEligibleRepos drops private, fork, archived and denied repos', async () => {
+test('listEligibleRepos keeps forks and drops private, archived and denied repos', async () => {
   const gh = {
     async json(path) {
       assert.ok(path.startsWith('users/evanyap7/repos'));
@@ -21,7 +21,9 @@ test('listEligibleRepos drops private, fork, archived and denied repos', async (
     },
   };
   const repos = await listEligibleRepos(config, gh);
-  assert.deepEqual(repos.map((r) => r.name), ['ok', 'ok2']);
+  assert.deepEqual(repos.map((r) => r.name), ['ok', 'frk', 'ok2']);
+  assert.equal(repos[1].fork, true);
+  assert.equal(repos[0].fork, false);
   assert.equal(repos[0].fullName, 'evanyap7/ok');
   assert.equal(repos[0].pushedAt, '2026-02-01T00:00:00Z');
   assert.equal(repos[0].defaultBranch, 'main');

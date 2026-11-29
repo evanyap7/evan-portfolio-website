@@ -3,7 +3,7 @@ import { extractClaims } from './context.js';
 import { loadConfig } from './config.js';
 
 /**
- * @typedef {import('./context.js').RepoContext & { homepage?: string }} DraftContext
+ * @typedef {import('./context.js').RepoContext & { homepage?: string, fork?: boolean }} DraftContext
  * @typedef {{ name: string, role: string, blurb: string, line: [string,string,string], sub: string,
  *   chips: [string,string][], rows: [string,string][], stack: string[], overview: string,
  *   how: [string,string][], decisions: [string,string][], evidence: [string,string][], limits: string, built: string,
@@ -55,6 +55,7 @@ Rules:
 - "evidence" are up to six results [what was measured, the result in words with its figure]. Only results stated in the data, such as tests passing, scores or benchmarks. An empty list if there are none.
 - "limits" is one paragraph on what those results do not show and what the project does not handle, from the data. An empty string if the data gives none.
 - "built" is one paragraph on how it was built: the tools, models and services used and which parts they did. Do not say "solo", "alone", "team" or how many people built it, and do not invent a role.
+- If the metadata says "fork: yes", the repository is a fork of someone else's project and the README is probably theirs. Describe the project plainly, do not say or imply that it was designed or built from scratch here, and in "built" describe it as a fork.
 - No em dashes anywhere. Write short, plain sentences, with no marketing words.
 Return the result through the provided tool.`;
 
@@ -183,6 +184,7 @@ export async function draftMark(ctx, call = callClaude) {
     '<metadata>',
     `name: ${ctx.name}`,
     `description: ${ctx.description}`,
+    `fork: ${ctx.fork ? 'yes' : 'no'}`,
     `languages: ${(ctx.languages ?? []).join(', ')}`,
     `topics: ${(ctx.topics ?? []).join(', ')}`,
     `recent commits:\n${(ctx.commits ?? []).slice(0, 15).map((c) => `- ${String(c).split('\n')[0]}`).join('\n')}`,

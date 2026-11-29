@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { applyNewMark, AnchorError, escapeHtml, lastSuitModels, nextNumeral, SlugExistsError, spaceLine } from './write-site.js';
 import { pickSuit } from './suit.js';
 import { sanitizeSvg, UnsafeSvgError } from './art.js';
@@ -12,11 +13,21 @@ import { sanitizeSvg, UnsafeSvgError } from './art.js';
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURES = ['js/marks.js', 'js/hall.js', 'js/projects.js', 'index.html', 'tests/checks.js', 'tests/run.js', 'sitemap.xml', 'work', 'case-studies', 'css', 'img/art'];
 
-/** A temp copy of the site files the writer touches, inside its own parent dir. */
-function fixture() {
+// The site as it was with seven Marks (Other builds VII), so the exact positions below stay true
+// after the updater adds more. It needs full history (CI checks out with fetch-depth 0).
+const FROZEN = '449b6a0';
+
+/** A temp copy of the site files the writer touches, inside its own parent dir; frozen unless live. */
+function fixture({ live = false } = {}) {
   const parent = mkdtempSync(join(tmpdir(), 'write-site-'));
   const root = join(parent, 'site');
-  for (const rel of FIXTURES) cpSync(join(REPO, rel), join(root, rel), { recursive: true });
+  if (live) {
+    for (const rel of FIXTURES) cpSync(join(REPO, rel), join(root, rel), { recursive: true });
+  } else {
+    mkdirSync(root);
+    const tar = execFileSync('git', ['-C', REPO, 'archive', FROZEN, ...FIXTURES], { maxBuffer: 1 << 30 });
+    execFileSync('tar', ['-x', '-C', root], { input: tar });
+  }
   return { parent, root, done: () => rmSync(parent, { recursive: true, force: true }) };
 }
 
@@ -190,6 +201,24 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.ok(sitemap.includes('  <url><loc>https://www.evanyap.com/work/tiny-queue</loc></url>\n</urlset>'), 'sitemap lists the page last');
 
     assert.equal(nextNumeral(f.root), 'VIII');
+  } finally {
+    f.done();
+  }
+});
+
+test('on the live site a new Mark goes in just before Other builds, whatever the count', async () => {
+  const f = fixture({ live: true });
+  try {
+    const before = await marksOf(f.root);
+    const n = before.length;
+    assert.equal(before.at(-1).name, 'Other builds');
+    assert.equal(nextNumeral(f.root), before.at(-1).mark, 'the new Mark takes Other builds\' numeral');
+    const res = applyNewMark(f.root, draft(), spec(), art());
+    const after = await marksOf(f.root);
+    assert.equal(after.length, n + 1);
+    assert.deepEqual([after.at(-2).name, after.at(-2).mark], ['Tiny Queue', res.numeral]);
+    assert.equal(after.at(-1).name, 'Other builds');
+    assert.deepEqual(after.slice(0, n - 1).map((m) => m.name), before.slice(0, n - 1).map((m) => m.name));
   } finally {
     f.done();
   }

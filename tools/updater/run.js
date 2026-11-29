@@ -480,7 +480,8 @@ async function draftOne(c, state, repo, kind, opts = {}) {
     return { outcome: 'needs-attention', detail: `no work/${slug}.html to edit, so this changed repo cannot be drafted`, slug };
   }
 
-  const ctx = await c.collectContext(repo, c.gh, kind === 'changed' ? prev.pushedAt : undefined);
+  // A fork's README is usually the original author's; the drafter is told so it claims no authorship.
+  const ctx = { ...(await c.collectContext(repo, c.gh, kind === 'changed' ? prev.pushedAt : undefined)), fork: !!repo.fork };
   const readmeHash = repo.readmeHash ?? ctx.readmeHash;
   let written;
   let claims;
@@ -809,11 +810,12 @@ async function regenerate(args, d) {
   if (prior.kind === 'changed' && !state.repos[name]) throw new Error(`${name} is not on the site yet`);
 
   const live = await c.gh.json(`repos/${c.config.owner}/${name}`);
-  if (!live || live.private || live.fork || live.archived) throw new Error(`${name} is not an eligible repo`);
+  if (!live || live.private || live.archived) throw new Error(`${name} is not an eligible repo`);
   if (String(live.full_name).toLowerCase() !== `${c.config.owner}/${name}`.toLowerCase()) throw new Error(`Unexpected repo ${live.full_name}`);
   const repo = {
     name, fullName: live.full_name, description: live.description ?? '', pushedAt: live.pushed_at,
     defaultBranch: live.default_branch, topics: live.topics ?? [], language: live.language ?? null,
+    homepage: live.homepage || null, fork: !!live.fork,
   };
   const o = { repo: name, kind: prior.kind };
   try {

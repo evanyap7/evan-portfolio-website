@@ -199,3 +199,13 @@ test('system prompt has no years or digits for the model to copy', () => {
   assert.doesNotMatch(SYSTEM, /\d/);
   assert.match(SYSTEM, /not (?:include|invent)[^.]*(years|dates|numbers)/i);
 });
+
+test('a fork is flagged to the drafter so it claims no authorship', async () => {
+  const seen = [];
+  const spy = async ({ system, user }) => (seen.push({ system, user }), good());
+  await draftMark({ ...ctx, fork: true }, spy);
+  await draftMark(ctx, spy);
+  assert.match(seen[0].user, /<metadata>[\s\S]*\nfork: yes\n[\s\S]*<\/metadata>/);
+  assert.match(seen[1].user, /\nfork: no\n/);
+  assert.match(seen[0].system, /fork: yes/);
+});
