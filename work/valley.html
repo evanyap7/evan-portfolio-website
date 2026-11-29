@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valley | Evan Yap</title>
+  <meta name="description" content="Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.">
+  <meta name="theme-color" content="#04070a">
+  <meta property="og:title" content="Valley | Evan Yap">
+  <meta property="og:description" content="Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.evanyap.com/work/valley">
+  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.evanyap.com/work/valley">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='8' y='20' width='16' height='3' rx='1.5' fill='%23fafafa'/%3E%3C/svg%3E">
+
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/figures.css">
+  <link rel="stylesheet" href="/css/project.css">
+
+  <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
+</head>
+<body data-mark="viii" style="--suit: #6f3520">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <span class="progress" aria-hidden="true" data-progress></span>
+
+  <header class="nav">
+    <a class="wordmark" href="/" aria-label="Evan Yap, home">evan<span class="wordmark__dot">.</span></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="/#about">About</a>
+      <a href="/#experience">Experience</a>
+      <a href="/#work">Projects</a>
+      <a href="/#toolkit">Toolkit</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <div class="nav__end">
+      <a class="pill pill--solid nav__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <button class="pill nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Menu" hidden data-menu>
+    <ul class="menu__links">
+      <li><a href="/#about">About</a></li>
+      <li><a href="/#experience">Experience</a></li>
+      <li><a href="/#work">Projects</a></li>
+      <li><a href="/#toolkit">Toolkit</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+    <p class="menu__more">
+      <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↓</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a class="pill" href="/#contact" data-contact-link data-contact-text>Email</a>
+    </p>
+  </nav>
+
+  <main id="main" class="project">
+    <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
+    <header class="project__head">
+      <h1 class="project__title vt-valley">Valley</h1>
+      <p class="project__lede">Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.</p>
+      <p class="mono label">Hackathon · iOS · 2026</p>
+      <dl class="stats">
+        <div><dt>Hackathon build time</dt><dd><span data-count>48 hours</span></dd></div>
+        <div><dt>UI languages: English, 简体中文, Bahasa Melayu, தமிழ்</dt><dd><span data-count>4</span></dd></div>
+        <div><dt>Group plans: 7 days and 30 days</dt><dd><span data-count>2</span></dd></div>
+      </dl>
+    </header>
+    <figure class="card reel project__figure">
+      <figcaption class="reel__bar"><span class="reel__name">Mark VIII · Orange and gold</span></figcaption>
+      <div class="reel__scene reel__scene--plate"><img src="/img/art/valley.svg" width="2400" height="1600" decoding="async" alt=""></div>
+    </figure>
+    <div class="rows project__body">
+      <div><h2 class="mono">Overview</h2><div class="prose">
+        <p class="project__summary">A shared Bible reading plan with live translated reflections, made for the Indigitous #HACK SG hackathon.</p>
+        <p>In many Singaporean families and church groups, people read the Bible in different languages. Grandma may read Chinese, the kids English, a friend Malay or Tamil. Most reading apps assume one shared language, so someone gets left out of the plan and the conversation. Valley was built at Indigitous #HACK SG for the YouVersion BridgeWord challenge. It lets a group follow one plan while each person reads and writes in their own language.</p>
+      </div></div>
+      <div><h2 class="mono">What it does</h2><dl class="facts">
+        <div><dt>Platform</dt><dd>iOS app in Swift and SwiftUI</dd></div>
+        <div><dt>Bible text</dt><dd>YouVersion Platform SDK, licensed text first</dd></div>
+        <div><dt>Backend</dt><dd>Supabase Postgres, Realtime and an Edge Function</dd></div>
+        <div><dt>Translation</dt><dd>Apple on-device first, then Gemma through Ollama</dd></div>
+        <div><dt>Offline</dt><dd>Runs on seeded demo data with no backend</dd></div>
+        <div><dt>Event</dt><dd>Indigitous #HACK SG, YouVersion BridgeWord challenge</dd></div>
+      </dl></div>
+      <div><h2 class="mono">How it works</h2><div class="prose">
+        <ol>
+          <li><strong>Set a language profile.</strong> Onboarding asks which languages a person lives in. A shared profile store tells every screen which languages that person reads.</li>
+          <li><strong>Start or join a group.</strong> Anyone can start a group, pick a plan and invite friends. The group shows who has read today and how the week is going.</li>
+          <li><strong>Read the plan.</strong> Scripture comes from a licensed translation where one exists. A machine-translated day is labelled and links back to the original.</li>
+          <li><strong>Write a reflection.</strong> A reader writes in their own language. The app retries once if the connection drops mid-send.</li>
+          <li><strong>Translate it.</strong> Apple&#39;s on-device translation is tried first. If it is not available, a Supabase Edge Function calls Gemma running in Ollama on a laptop.</li>
+          <li><strong>Deliver it live.</strong> Supabase Realtime sends the check-ins and reflections, so the whole group sees them as they arrive.</li>
+        </ol>
+      </div></div>
+      <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
+        <li><strong>Licensed Scripture first.</strong> Bible text is never machine-translated when a licensed version exists, and anything machine-made is labelled. The cost is a fallback to English where no licensed version exists, such as Malay.</li>
+        <li><strong>UI follows the person, content follows the group.</strong> Each person sees the interface in their profile language while the plan follows the group. This needs a shared language profile that every screen reads.</li>
+        <li><strong>Run offline on seeded data.</strong> The app works with no backend, so bad Wi-Fi cannot break a demo. Groups started offline only last until the app is quit.</li>
+        <li><strong>Open-weight model on a laptop.</strong> Gemma runs in Ollama and needs no API key, reached through a Cloudflare tunnel. The laptop must stay awake and online, and an optional hosted fallback exists.</li>
+        <li><strong>Built for older readers.</strong> VoiceOver labels, large touch targets and calm motion serve readers like the Ah Ma persona.</li>
+      </ul></div></div>
+      <div><h2 class="mono">Limits</h2><div class="prose">
+        <p>The personas (Sarah, Wei and Ah Ma) and the eight friends are made up, and there are no real accounts. The database uses an open demo policy. Translation depends on a laptop model. There is no licensed Malay Bible, so the app falls back to English. Malay and Tamil strings and plans have not been checked by a native speaker. Apple&#39;s on-device translator does not handle Tamil.</p>
+      </div></div>
+      <div><h2 class="mono">How I built it</h2><div class="prose">
+        <p>This repository is a fork of the original hackathon repo, kept as a personal copy. The README credits the language profile, Home, Community, group flows, integration and the pitch to the fork&#39;s owner. The Bible reader is credited to Jiawei. The plans, Supabase backend and translation pipeline are credited to Kynaston. The app uses SwiftUI, the YouVersion SDK, Supabase, and Gemma in Ollama. It started from the SDK&#39;s sample app.</p>
+      </div></div>
+      <div><h2 class="mono">Stack</h2><p class="stack">Swift · SwiftUI · YouVersion Platform SDK · Supabase · Supabase Realtime · PostgreSQL · TypeScript · Gemma · Ollama · Cloudflare tunnel</p></div>
+      <div><h2 class="mono">Links</h2><p class="links">
+          <a class="pill" href="https://youtu.be/yOhnSBFlQps" target="_blank" rel="noopener">Live site <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="pill" href="https://github.com/evanyap7/Valley" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        </p></div>
+    </div>
+    <a class="next" data-mark="ix" href="/work/others.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Dragon Tiles</span> <span aria-hidden="true">→</span></span>
+    </a>
+  </main>
+
+  <footer class="footer">
+    <p class="mono">© 2026 Evan Yap</p>
+    <a class="wordmark" href="/" aria-label="Evan Yap, home">evan<span class="wordmark__dot">.</span></a>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -51,6 +51,22 @@
           "#d87064"
         ]
       }
+    },
+    "Valley": {
+      "slug": "valley",
+      "status": "published",
+      "pushedAt": "2026-11-29T11:31:20Z",
+      "readmeHash": "d43111f22987fa79367a02c0f36225d055067b1994cc61205dae3190688412ea",
+      "draft": {
+        "id": "valley-1795954123",
+        "regen": 0,
+        "kind": "new",
+        "model": "mark-1",
+        "colours": [
+          "#6f3520",
+          "#d8d264"
+        ]
+      }
     }
   }
 }
