@@ -134,7 +134,7 @@ function createTimeline(reel, scene) {
     [LOOP_MS, { opacity: 0 }],
   ]);
   draw('progress', 0, LOOP_MS, { easing: 'linear' });
-  scene({ track, pop, fade, draw, travel, jolt, count, ease: EASE });
+  scene({ reel, track, pop, fade, draw, travel, jolt, count, ease: EASE });
 
   return {
     animations,

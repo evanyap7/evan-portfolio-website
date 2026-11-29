@@ -238,4 +238,33 @@ function gate({ track, pop, fade, draw, travel, jolt }) {
   fade('summary', 6600);
 }
 
-export const SCENES = { chain, ledger, rating, market, fork, sync, gate };
+// Generated project pages: the steps of "How it works", in order. The page's
+// SVG decides how many there are. A dot runs down the rail, each step lights
+// and is ticked as the dot reaches it, then the key figure counts up.
+function steps({ reel, track, pop, fade, travel, count }) {
+  const nodes = [...reel.querySelectorAll('[data-step]')].map((node) => [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]);
+  const last = nodes.length - 1;
+  const start = 1100;
+  const hop = Math.min(1400, 4400 / last);
+  const path = [];
+
+  nodes.forEach(([x, y], i) => {
+    const n = i + 1;
+    const shown = 250 + i * 90;
+    const at = start + i * hop;
+    track(`row${n}`, [[shown, { opacity: 0, translate: '-12px 0px' }], [shown + 400, { opacity: 1, translate: '0px 0px' }]]);
+    track(`box${n}`, [[at, { stroke: LINE }], [at + 100, { stroke: OK }], [at + 600, { stroke: OK }], [at + 800, { stroke: LINE }]]);
+    pop(`ok${n}`, at);
+    path.push([at, x, y], [at + (i < last ? hop - 350 : 400), x, y]);
+  });
+  fade('rail', 600);
+  travel('dot', path);
+
+  const done = start + last * hop + 500;
+  const figure = reel.querySelector('[data-a="figure"]');
+  const { to, pre = '', post = '' } = figure.dataset;
+  fade('key', done);
+  if (to) count('figure', done + 100, 1200, Number(to), (value) => `${pre}${value}${post}`);
+}
+
+export const SCENES = { chain, ledger, rating, market, fork, sync, gate, steps };

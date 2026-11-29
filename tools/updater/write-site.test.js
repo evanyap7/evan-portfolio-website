@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
-import { applyNewMark, AnchorError, escapeHtml, existingSuits, FIGURE, lastSuitModels, linkLabel, nextNumeral, SlugExistsError, spaceLine } from './write-site.js';
+import { applyNewMark, AnchorError, escapeHtml, existingSuits, FIGURE, lastSuitModels, linkLabel, nextNumeral, REEL_LABEL_MAX, reelFigure, SlugExistsError, spaceLine } from './write-site.js';
 import { pickSuit } from './suit.js';
 import { sanitizeSvg, UnsafeSvgError } from './art.js';
 
@@ -68,7 +68,6 @@ const spec = () => pickSuit({ name: 'tiny-queue' }, ['mark-50', 'mark-7']);
 const art = (over = {}) => ({
   svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1500"><rect width="2400" height="1500" fill="#123456"/></svg>',
   focus: '39% 50%',
-  caption: 'Bars over a dark field',
   ...over,
 });
 
@@ -167,9 +166,14 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.ok(page.includes('<body data-mark="vii">'), 'no inline --suit: the colour is the css rule');
     assert.doesNotMatch(page, /style="--suit/);
     assert.ok(page.includes('<p class="mono label">Open source library · Developer</p>'), 'the page label, not the card role');
-    assert.ok(page.includes('<figcaption class="reel__bar"><span class="reel__name">Bars over a dark field</span></figcaption>'));
-    assert.doesNotMatch(page, /reel__name">Mark /);
-    assert.ok(page.includes('src="/img/art/tiny-queue.svg" width="2400" height="1500"'), 'the plate fits the 1.6:1 frame');
+    assert.ok(page.includes('<figure class="card reel project__figure" data-reel="steps">'), 'the animated diagram, as on the hand-made pages');
+    assert.ok(page.includes('<span class="reel__name">Tiny Queue, step by step</span>'));
+    assert.ok(page.includes('data-reel-clock') && page.includes('data-reel-toggle'));
+    assert.equal((page.match(/ data-step /g) ?? []).length, 3, 'one node on the rail per step');
+    assert.ok(page.includes('>Enqueue</text>') && page.includes('>Retry</text>'));
+    assert.ok(page.includes('data-a="figure" data-to="3"'));
+    assert.doesNotMatch(page, /reel__scene--plate|img\/art\//, 'the plate stays on the home page');
+    assert.doesNotMatch(page, /\{\{/);
     assert.ok(page.includes('<h1 class="project__title vt-tiny-queue">Tiny Queue</h1>'));
     assert.ok(page.includes('<a class="next" data-mark="viii" href="/work/others.html">'));
     assert.ok(page.includes('<span class="next__pre">Next</span> Dragon Tiles</span>'));
@@ -461,8 +465,7 @@ test('unsafe art, a bad focus or a bad suit is refused before anything is writte
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { liveUrl: 'http://plain.example.dev' }), /live/);
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { parentUrl: 'https://evil.example/x/y' }), /original repo/);
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { parentUrl: 'javascript:alert(1)' }), /original repo/);
-    assert.throws(() => applyNewMark(f.root, draft(), spec(), art({ caption: 'Mark VIII · Rust and gold' })), /caption/);
-    assert.throws(() => applyNewMark(f.root, draft(), spec(), art({ caption: undefined })), /caption/);
+    assert.throws(() => applyNewMark(f.root, draft({ how: [['Enqueue', 'A job is stored.'], ['Run', 'A worker runs it.']] }), spec(), art()), /how: fewer than 3/);
     assert.throws(() => applyNewMark(f.root, draft({ chips: [['48 hours', 'to build'], ['3', 'a'], ['4', 'b']] }), spec(), art()), /chips: figure "48 hours" must be a bare number/);
     assert.throws(() => applyNewMark(f.root, draft({ label: undefined }), spec(), art()), /label/);
     assert.deepEqual(snapshot(f.root), before);
@@ -534,4 +537,69 @@ test('existingSuits reads every suit\'s model and hue from js/hall.js', () => {
   } finally {
     f.done();
   }
+});
+
+// ---------------------------------------------------------------- the page's animated diagram
+
+const steps = (n) => Array.from({ length: n }, (_, i) => [`Step heading ${i + 1}`, 'What happens.']);
+const ids = (svg, re) => [...svg.matchAll(re)].map((m) => m[1]);
+
+test('reelFigure draws every part the "steps" scene animates, for three to seven steps', () => {
+  for (const n of [3, 4, 5, 6, 7]) {
+    const svg = reelFigure({ name: 'Tiny Queue', how: steps(n), chips: [['3', 'retry strategies']] });
+    const want = Array.from({ length: n }, (_, i) => String(i + 1));
+    for (const part of ['progress', 'stage', 'rail', 'dot', 'key', 'figure']) assert.equal(svg.split(`data-a="${part}"`).length, 2, `${part} once for ${n} steps`);
+    assert.deepEqual(ids(svg, /data-a="row(\d)"/g), want);
+    assert.deepEqual(ids(svg, /data-a="box(\d)"/g), want);
+    assert.deepEqual(ids(svg, /data-a="ok(\d)"/g), want);
+    const nodes = ids(svg, /data-step cx="40" cy="([\d.]+)"/g).map(Number);
+    assert.equal(nodes.length, n);
+    assert.ok(nodes.every((y, i) => y > 14 && y < 242 && (i === 0 || y > nodes[i - 1])), 'the nodes run down the board, above the stat');
+    const boxes = [...svg.matchAll(/data-a="box\d" x="64" y="([\d.]+)" width="392" height="(\d+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    assert.ok(boxes.every(([y, h], i) => h >= 26 && h <= 38 && (i === 0 || y >= boxes[i - 1][0] + boxes[i - 1][1] + 6)), 'rows are tall enough to read and never touch');
+    assert.ok(boxes[0][0] >= 14 && boxes.at(-1)[0] + boxes.at(-1)[1] <= 242, 'the rows stay clear of the stat');
+  }
+});
+
+test('reelFigure refuses fewer than three or more than seven steps', () => {
+  for (const n of [0, 2, 8]) assert.throws(() => reelFigure({ name: 'X', how: steps(n), chips: [] }), /three to seven/);
+});
+
+test('reelFigure labels each row with its heading, or "Step N" when the heading cannot fit', () => {
+  const long = 'x'.repeat(REEL_LABEL_MAX + 1);
+  const svg = reelFigure({ name: 'X', how: [['Read the plan.', 'a'], [long, 'b'], ['x'.repeat(REEL_LABEL_MAX), 'c'], ['', 'd']], chips: [] });
+  assert.ok(svg.includes('>Read the plan</text>'), 'the trailing full stop is dropped');
+  assert.ok(svg.includes('>Step 2</text>') && !svg.includes(long));
+  assert.ok(svg.includes(`>${'x'.repeat(REEL_LABEL_MAX)}</text>`));
+  assert.ok(svg.includes('>Step 4</text>'));
+  assert.match(svg, /aria-label="Animated diagram\. X in 4 steps: Read the plan, Step 2, x+, Step 4\./);
+  const wide = reelFigure({ name: 'X', how: [['CONFIGURE THE DEPLOY PIPELINES', 'a'], ['读取计划并翻译成四种语言再发送给整个小组', 'b'], ['Deploy to AWS with Terraform', 'c']], chips: [] });
+  assert.ok(wide.includes('>Step 1</text>') && wide.includes('>Step 2</text>'), 'under the character limit but too wide for the row');
+  assert.ok(wide.includes('>Deploy to AWS with Terraform</text>'));
+});
+
+test('reelFigure shows the first stat whose caption fits one line, else the step count', () => {
+  const tooLong = 'ms median to load licensed Chinese verse text, in rehearsal on an iPhone over 5G';
+  const fits = reelFigure({ name: 'X', how: steps(3), chips: [['575', tooLong], ['48', 'hours to build it, at Indigitous #HACK SG'], ['4', 'languages']] });
+  assert.ok(fits.includes('data-a="figure" data-to="48" data-pre="" data-post="" x="448" y="285">48</text>'));
+  assert.ok(fits.includes('>hours to build it, at Indigitous #HACK SG</text>') && !fits.includes(tooLong));
+  const none = reelFigure({ name: 'X', how: steps(5), chips: [['575', tooLong]] });
+  assert.ok(none.includes('data-to="5"') && none.includes('>steps, from first to last</text>'));
+});
+
+test('reelFigure counts up only a whole number, keeping its "~", "%", "+" or "x"', () => {
+  const figure = (f) => /data-a="figure"([^>]*)>([^<]*)</.exec(reelFigure({ name: 'X', how: steps(3), chips: [[f, 'of them']] }));
+  assert.match(figure('~74%')[1], /data-to="74" data-pre="~" data-post="%"/);
+  assert.match(figure('3x')[1], /data-to="3" data-pre="" data-post="x"/);
+  for (const still of ['30/30', '1,200', '4.5']) {
+    assert.doesNotMatch(figure(still)[1], /data-to/, still);
+    assert.equal(figure(still)[2], still);
+  }
+});
+
+test('reelFigure escapes the name, the headings and the stat', () => {
+  const svg = reelFigure({ name: 'A <b> & "C"', how: [['Read <it>', 'a'], ['Two & two', 'b'], ['"Quote"', 'c']], chips: [['3', 'a <i> & "b"']] });
+  assert.doesNotMatch(svg, /<b>|<it>|<i>/);
+  assert.ok(svg.includes('A &lt;b&gt; &amp;') && svg.includes('>Read &lt;it&gt;</text>') && svg.includes('>Two &amp; two</text>'));
+  assert.match(svg, /aria-label="Animated diagram\. A &lt;b&gt; &amp; &quot;C&quot; in 3 steps: [^"]*Then the key figure: 3 a &lt;i&gt; &amp; &quot;b&quot;\.">/, 'a quote in the text cannot end the label early');
 });

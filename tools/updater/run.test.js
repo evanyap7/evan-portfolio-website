@@ -105,7 +105,7 @@ function deps(over = {}) {
     lastSuitModels: () => [],
     existingSuits: () => [],
     fetchParent: async () => { throw new Error('unexpected fetchParent'); },
-    generateArt: async () => ({ svg: '<svg/>', focus: '50% 50%', caption: 'Bars over a dark field' }),
+    generateArt: async () => ({ svg: '<svg/>', focus: '50% 50%' }),
     applyNewMark: (r, draft) => {
       writeFileSync(join(r, `work/${draft.slug}.html`), 'page');
       return { changed: ['js/marks.js', 'index.html', `work/${draft.slug}.html`, `img/art/${draft.slug}.svg`], numeral: 'VIII' };

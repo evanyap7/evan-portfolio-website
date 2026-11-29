@@ -53,7 +53,7 @@ Rules:
 - "role" is a short label for the project's card in the form context · discipline · year, such as "Hackathon · Full-stack" or "Open source · Backend". Add the year as a third part only if it is in the data.
 - "label" is the case-study page's label in the form event or setting · role · month and year, such as "Campus hackathon · Team lead" or "Course project · Backend". Name the event or setting as specifically as the data does, never a bare "Hackathon" or "iOS". Add the role only if the README states one, and the month and year (as "Mar" and the year) only if they are in the data.
 - "overview" is one paragraph of two to five sentences, at most about a hundred and twenty words: why it exists, who it is for and the setting (a hackathon, a course, a client), as far as the data says.
-- "how" is three to seven ordered steps [short heading, one or two sentences] describing how it works, in the order the work happens.
+- "how" is three to seven ordered steps [heading, one or two sentences] describing how it works, in the order the work happens. Each heading is a plain phrase of at most thirty characters that stands on its own, such as "Read the plan", because the headings also label the steps in the page's animated diagram.
 - "decisions" are two to five design choices [the choice as a short heading, then why, and what it costs].
 - "evidence" are up to six results [what was measured, the result in words with its figure]. Only results stated in the data, such as tests passing, scores or benchmarks. An empty list if there are none.
 - "limits" is one paragraph of at most about ninety words on what those results do not show and what the project does not handle, from the data. An empty string if the data gives none.

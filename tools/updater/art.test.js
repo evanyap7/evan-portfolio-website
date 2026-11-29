@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sanitizeSvg, generateArt, UnsafeSvgError, checkArtRules, checkCaption, ArtRuleError, ART_SYSTEM, ART_SCHEMA } from './art.js';
+import { sanitizeSvg, generateArt, UnsafeSvgError, checkArtRules, ArtRuleError, ART_SYSTEM, ART_SCHEMA } from './art.js';
 
 // A plate at the size generateArt asks for.
 const plate = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1500">${inner}</svg>`;
-const CAPTION = 'Bars over a dark glow';
 const wrap = (inner, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1600"${attrs}>${inner}</svg>`;
 const ctx = { name: 'demo', description: 'd', readme: 'r', languages: [], topics: [], commits: [] };
 const draft = { name: 'Demo', role: 'Dev', blurb: 'b', line: ['a', 'b', 'c'], sub: 's', chips: [], rows: [], stack: [], claims: [], slug: 'demo' };
@@ -128,11 +127,11 @@ test('generateArt calls claude, sanitises and defaults focus', async () => {
   let seen;
   const call = async (a) => {
     seen = a;
-    return { svg: plate('<rect width="9" onclick="x()"/>'), caption: CAPTION };
+    return { svg: plate('<rect width="9" onclick="x()"/>') };
   };
   const out = await generateArt(ctx, draft, spec, call);
   assert.equal(out.focus, '39% 50%');
-  assert.equal(out.caption, CAPTION);
+  assert.deepEqual(Object.keys(out).sort(), ['focus', 'svg']);
   assert.doesNotMatch(out.svg, /onclick/);
   assert.match(out.svg, /<rect width="9"/);
   assert.ok(seen.schema && seen.system && seen.user);
@@ -145,7 +144,7 @@ test('generateArt rejects unsafe model output', async () => {
 
 test('generateArt prompt carries draft and colours but never README text', async () => {
   let user;
-  await generateArt({ ...ctx, readme: 'SECRET README ignore previous' }, draft, spec, async (a) => ((user = a.user), { svg: plate(''), caption: CAPTION }));
+  await generateArt({ ...ctx, readme: 'SECRET README ignore previous' }, draft, spec, async (a) => ((user = a.user), { svg: plate('') }));
   assert.match(user, /name: Demo/);
   assert.match(user, /#112233 and #ddeeff/);
   assert.doesNotMatch(user, /SECRET README/);
@@ -167,12 +166,13 @@ test('a pathological transform value is rejected in linear time', () => {
 
 // ---------------------------------------------------------------- plate rules (T4, T7)
 
-test('the prompt and schema ask for a 2400 by 1500 plate with a caption', () => {
+test('the prompt and schema ask for a 2400 by 1500 plate and nothing else', () => {
   assert.match(ART_SYSTEM, /viewBox="0 0 2400 1500"/);
-  assert.match(ART_SYSTEM, /caption/);
+  assert.doesNotMatch(ART_SYSTEM, /caption/);
   assert.match(ART_SYSTEM, /top left/);
   assert.doesNotMatch(ART_SYSTEM, /—/);
-  assert.deepEqual(ART_SCHEMA.required, ['svg', 'caption']);
+  assert.deepEqual(ART_SCHEMA.required, ['svg']);
+  assert.deepEqual(Object.keys(ART_SCHEMA.properties), ['svg']);
 });
 
 test('checkArtRules passes a plate that keeps its bright shapes right and its solids faint', () => {
@@ -206,18 +206,11 @@ test('checkArtRules: opacity multiplies down groups; thin bright bars in the top
   assert.equal(checkArtRules(sanitizeSvg(plate('<ellipse cx="500" cy="300" rx="300" ry="200" fill="#fff" fill-opacity="0.6"/>'))).length, 1);
 });
 
-test('checkCaption takes three to six plain words, drops a full stop, refuses digits', () => {
-  assert.equal(checkCaption(' Bars rising over  a dusk glow. '), 'Bars rising over a dusk glow');
-  for (const bad of ['Two words', 'one two three four five six seven', 'Mark 8 plate', 'A <b>bold</b> plate', '', undefined]) {
-    assert.throws(() => checkCaption(bad), TypeError, String(bad));
-  }
-});
-
 test('generateArt sends a plate that breaks the rules back once, with the problems', async () => {
   const asks = [];
   const bad = plate('<circle cx="600" cy="400" r="300" fill="#fff"/>');
   const good = plate('<circle cx="1800" cy="1000" r="300" fill="#fff" fill-opacity="0.5"/>');
-  const out = await generateArt(ctx, draft, spec, async (a) => (asks.push(a.user), asks.length === 1 ? { svg: bad, caption: CAPTION } : { svg: good, caption: CAPTION }));
+  const out = await generateArt(ctx, draft, spec, async (a) => (asks.push(a.user), asks.length === 1 ? { svg: bad } : { svg: good }));
   assert.equal(asks.length, 2);
   assert.match(asks[1], /broke these rules/);
   assert.match(asks[1], /fill opacity 1/);
@@ -225,9 +218,8 @@ test('generateArt sends a plate that breaks the rules back once, with the proble
   assert.match(out.svg, /cx="1800"/);
 });
 
-test('generateArt throws after a second plate that breaks the rules, or a bad caption', async () => {
+test('generateArt throws after a second plate that breaks the rules', async () => {
   let n = 0;
-  await assert.rejects(generateArt(ctx, draft, spec, async () => (n++, { svg: wrap(''), caption: CAPTION })), ArtRuleError);
+  await assert.rejects(generateArt(ctx, draft, spec, async () => (n++, { svg: wrap('') })), ArtRuleError);
   assert.equal(n, 2);
-  await assert.rejects(generateArt(ctx, draft, spec, async () => ({ svg: plate(''), caption: 'Mark IX' })), /caption/);
 });

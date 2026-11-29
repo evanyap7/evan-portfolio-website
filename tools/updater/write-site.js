@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { validate } from './claude.js';
 import { DRAFT_SCHEMA, slugify } from './draft-mark.js';
-import { checkCaption, sanitizeSvg } from './art.js';
+import { sanitizeSvg } from './art.js';
 import { MODELS } from './suit.js';
 
 const TEMPLATE = fileURLToPath(new URL('./templates/work-page.html', import.meta.url));
@@ -312,8 +312,101 @@ function sections(d) {
   return { how, decisions, evidence, built };
 }
 
+// The diagram is drawn on the reels' 480 by 320 board: the rows between ROWS_TOP and
+// ROWS_TOP + ROWS_H, the rail down the left, the key stat under the rows. Few rows are
+// ROW_MAX_H tall and up to ROW_MAX_GAP apart; many rows shrink until ROW_MIN_GAP separates them.
+const ROWS_TOP = 14;
+const ROWS_H = 228;
+const ROW_MIN_GAP = 6;
+const ROW_MAX_GAP = 18;
+const ROW_MAX_H = 38;
+const RAIL_X = 40;
+const ROW_X = 64;
+const ROW_W = 392;
+const TICK_X = 436;
+/** A step heading longer than this does not fit its row beside the number and the tick. */
+export const REEL_LABEL_MAX = 32;
+/** The width a heading has in its row, from its left edge to just short of the tick. */
+const LABEL_ROOM = TICK_X - 21 - (ROW_X + 48);
+
+/**
+ * Roughly how wide a string is at the diagram's 16px text size, in board units. It runs a little
+ * over the width Chrome measures, so text that passes fits. It catches headings in capitals or
+ * in wide scripts, which a character count lets through.
+ */
+function textWidth(s) {
+  return [...s].reduce((w, ch) => w + (/[^\x00-\u024f]/.test(ch) ? 16 : /[MW]/.test(ch) ? 18 : /[mw@%]/.test(ch) ? 15 : /[A-Z0-9#&]/.test(ch) ? 11 : /[iljtfrI .,;:'!|()-]/.test(ch) ? 5 : 9), 0);
+}
+
+/**
+ * The page's animated diagram, in the same frame as work/assistant-bot.html: the How it works
+ * headings in order on a rail, then one stat. js/scenes.js ("steps") plays it; it is drawn finished,
+ * so it reads with no script. A heading too long for its row becomes "Step N". The stat is the first
+ * whose caption fits on one line beside its figure, else the number of steps.
+ * @param {{ name: string, how: [string, string][], chips: [string, string][] }} d cleaned text, not yet escaped
+ */
+export function reelFigure({ name, how, chips }) {
+  const n = how.length;
+  if (n < 3 || n > 7) throw new TypeError(`The page diagram needs three to seven "how" steps, not ${n}`);
+  const e = escapeHtml;
+  const num = (v) => String(Math.round(v * 10) / 10);
+  const labels = how.map(([h], i) => {
+    const label = h.replace(/[.!?:]+$/, '');
+    return label && label.length <= REEL_LABEL_MAX && textWidth(label) <= LABEL_ROOM ? label : `Step ${i + 1}`;
+  });
+  // The caption is set at 15px from x 32; the figure at 32px, about 22 a character, ends at x 448.
+  const fits = ([f, c]) => textWidth(c) * 15 / 16 <= 448 - 32 - 24 - f.length * 22;
+  const [figure, caption] = chips.find(fits) ?? [String(n), 'steps, from first to last'];
+  const counted = /^(~?)(\d+)([%+x×]?)$/.exec(figure);
+  const count = counted ? ` data-to="${counted[2]}" data-pre="${counted[1]}" data-post="${counted[3]}"` : '';
+
+  const h = Math.min(ROW_MAX_H, Math.floor((ROWS_H - (n - 1) * ROW_MIN_GAP) / n));
+  const gap = Math.min(ROW_MAX_GAP, (ROWS_H - n * h) / (n - 1));
+  const top = ROWS_TOP + (ROWS_H - n * h - (n - 1) * gap) / 2;
+  const mids = labels.map((_, i) => top + i * (h + gap) + h / 2);
+  const tick = Math.min(11, h / 2 - 3);
+  const rows = labels.map((label, i) => {
+    const k = i + 1;
+    const [y, text] = [num(mids[i] - h / 2), num(mids[i] + 5.5)];
+    return [
+      `      <g data-a="row${k}"><rect class="reel__box" data-a="box${k}" x="${ROW_X}" y="${y}" width="${ROW_W}" height="${h}" rx="${num(Math.min(12, h / 2))}"/>`
+        + `<text class="reel__text reel__text--note reel__text--mono reel__text--start" x="${ROW_X + 18}" y="${text}">0${k}</text>`
+        + `<text class="reel__text reel__text--start" x="${ROW_X + 48}" y="${text}">${e(label)}</text></g>`,
+      `      <g data-a="ok${k}"><circle class="is-signal" cx="${TICK_X}" cy="${num(mids[i])}" r="${num(tick)}"/><path class="reel__glyph" d="M${TICK_X - 4.5} ${num(mids[i] + 0.5)}l3 3 6-6.5"/></g>`,
+    ].join('\n');
+  });
+  const rail = [
+    `      <g data-a="rail">`,
+    `      <path class="reel__wire" d="M${RAIL_X} ${num(mids[0])}V${num(mids[n - 1])}"/>`,
+    ...mids.map((m) => `      <path class="reel__wire" d="M${RAIL_X} ${num(m)}H${ROW_X}"/><circle class="reel__box" data-step cx="${RAIL_X}" cy="${num(m)}" r="4.5"/>`),
+    `      </g>`,
+  ];
+  const label = `Animated diagram. ${name} in ${n} steps: ${labels.join(', ')}. Then the key figure: ${figure} ${caption}.`;
+  return [
+    `    <figure class="card reel project__figure" data-reel="steps">`,
+    `      <figcaption class="reel__bar">`,
+    `      <span class="reel__name">${e(name)}, step by step</span>`,
+    `      <span class="reel__clock" data-reel-clock aria-hidden="true" hidden></span>`,
+    `      <button class="reel__toggle" type="button" data-reel-toggle aria-pressed="false" hidden><span class="visually-hidden">Pause animation</span></button>`,
+    `      </figcaption>`,
+    `      <svg class="reel__scene" viewBox="0 0 480 320" role="img" aria-label="${e(label)}">`,
+    `      <path class="reel__rail reel__draw" data-a="progress" pathLength="1" d="M26 310H454"/>`,
+    `      <g data-a="stage">`,
+    ...rail,
+    ...rows,
+    `      <g data-a="dot" opacity="0"><circle class="is-signal-soft" r="13"/><circle class="is-signal" r="6.5"/></g>`,
+    `      <g data-a="key">`,
+    `      <text class="reel__text reel__text--note reel__text--start" x="32" y="279">${e(caption)}</text>`,
+    `      <text class="reel__text reel__text--num reel__text--xl reel__text--end reel__text--key" data-a="figure"${count} x="448" y="285">${e(figure)}</text>`,
+    `      </g>`,
+    `      </g>`,
+    `      </svg>`,
+    `    </figure>`,
+  ].join('\n');
+}
+
 /** next: { mark, href, name } for the page's Next link; name is HTML already. */
-function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl, caption }) {
+function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl }) {
   const e = escapeHtml;
   const stats = d.chips.map(([f, c]) => `        <div><dt>${e(c)}</dt><dd><span data-count>${e(f)}</span></dd></div>`).join('\n');
   const facts = d.rows.map(([h, x]) => `        <div><dt>${e(h)}</dt><dd>${e(x)}</dd></div>`).join('\n');
@@ -326,7 +419,7 @@ function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl,
   const links = pills.length ? `      <div><h2 class="mono">Links</h2><p class="links">\n${pills.join('\n')}\n        </p></div>\n` : '';
   const values = {
     name: e(d.name), blurb: e(d.blurb), label: e(d.label), sub: e(d.sub), overview: e(d.overview),
-    slug, markId: numeral.toLowerCase(), caption: e(caption),
+    slug, markId: numeral.toLowerCase(), reel: reelFigure(d),
     stats, facts, ...sections(d), stack, links,
     nextMark: next.mark, nextHref: next.href, nextName: next.name,
   };
@@ -486,7 +579,7 @@ const shifted = (old, now, slug, index) =>
  * @param {string} root site root
  * @param {import('./draft-mark.js').MarkDraft} draft
  * @param {import('./suit.js').SuitSpec} spec
- * @param {{ svg: string, focus: string, caption: string }} art
+ * @param {{ svg: string, focus: string }} art
  * @param {{ sourceUrl?: string, liveUrl?: string, parentUrl?: string }} [opts] a github.com repo URL for the
  *   Source link; an https URL for the live link (labelled by host); a fork's parent github.com URL for Original repo
  * @returns {{ changed: string[], numeral: string }}
@@ -499,7 +592,6 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl, paren
   const svg = sanitizeSvg(art?.svg);
   if (sourceUrl !== undefined && !SOURCE.test(String(sourceUrl))) throw new TypeError(`Invalid source URL: ${sourceUrl}`);
   if (parentUrl !== undefined && !SOURCE.test(String(parentUrl))) throw new TypeError(`Invalid original repo URL: ${parentUrl}`);
-  const caption = checkCaption(art?.caption);
   const live = liveUrl === undefined ? undefined : checkLive(liveUrl);
 
   const slug = slugify(draft.slug || draft.name);
@@ -619,7 +711,7 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl, paren
   out['index.html'] = html;
   out['sitemap.xml'] = insertSitemap(src['sitemap.xml'], slug);
 
-  out[pageFile] = page(readFileSync(TEMPLATE, 'utf8'), { slug, numeral, d, next, sourceUrl, liveUrl: live, parentUrl, caption });
+  out[pageFile] = page(readFileSync(TEMPLATE, 'utf8'), { slug, numeral, d, next, sourceUrl, liveUrl: live, parentUrl });
   out[artFile] = svg;
 
   // Re-read every edited block before anything touches the disk.

@@ -240,6 +240,7 @@ test('the prompt asks for first-person, README-sourced credit and never "the REA
 });
 
 test('the prompt asks for bare-number figures and a separate page label', () => {
+  assert.match(SYSTEM, /Each heading is a plain phrase of at most thirty characters/);
   assert.match(SYSTEM, /The figure is a bare number and nothing else/);
   assert.match(SYSTEM, /Put the unit or the noun in the caption/);
   assert.match(SYSTEM, /"label" is the case-study page's label in the form event or setting · role · month and year/);
