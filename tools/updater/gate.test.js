@@ -311,6 +311,29 @@ test('runGate: reduced passes scope and slug, has a shorter timeout, and reports
   assert.deepEqual(Object.keys(run.calls[1].opts.env).sort(), ['CHECK_TIMEOUT_MS', 'CI', 'PATH']);
 });
 
+test('runGate: reduced passes when no single check fails in both runs, and fails when one does', async () => {
+  const twice = (a, b) => {
+    let n = 0;
+    return runner((c, args) => (npmArg(args).includes('browser') ? { stdout: (n += 1) === 1 ? a : b, code: 1 } : {}));
+  };
+  const one = 'FAIL 1 of 471\nFAIL | 393×852 | timeline nodes light as each role is seen | 2 lit\n';
+  const other = 'FAIL 2 of 471\nFAIL | 1440×800 | cover: a sheet over the hero marks it covered | false\nFAIL | 1440×800 | cover: the hero clip stops while covered | playing\n';
+  const flaky = await runGate('/r', twice(one, other), { scope: 'reduced', slug: 'x' });
+  assert.equal(flaky.ok, true);
+  assert.deepEqual(flaky.flaky.sort(), ['1440×800 cover: a sheet over the hero marks it covered', '1440×800 cover: the hero clip stops while covered', '393×852 timeline nodes light as each role is seen']);
+  assert.match(flaky.log, /no check failed in both runs/);
+  // The same check failing both times is a break, even with a different measured detail.
+  const overflow = (w) => `FAIL 1 of 471\nFAIL | 393×852 /work/valley.html | no horizontal scroll | scroll ${w} vs client 393\n`;
+  assert.equal((await runGate('/r', twice(overflow(428), overflow(430)), { scope: 'reduced', slug: 'x' })).ok, false);
+  // A run whose failures cannot all be read counts as a break.
+  assert.equal((await runGate('/r', twice(one, 'FAIL 3 of 471\nFAIL | 1440×800 | pause | true\n'), { scope: 'reduced', slug: 'x' })).ok, false);
+  assert.equal((await runGate('/r', twice('FAIL 1 of 300\n', one), { scope: 'reduced', slug: 'x' })).ok, false);
+  // A failed fallback counts too.
+  const fb = 'PASS 471\nFAIL fallback, three.js blocked: lab true, work shows false, nothing it should hide true\n';
+  assert.equal((await runGate('/r', twice(fb, fb), { scope: 'reduced', slug: 'x' })).ok, false);
+  assert.equal((await runGate('/r', twice(fb, one), { scope: 'reduced', slug: 'x' })).ok, true);
+});
+
 test('runGate: reduced still needs the PASS line, and a failure line or TIMEOUT still fails it', async () => {
   const gate = (stdout, code = 0) => runGate('/r', runner((c, a) => (npmArg(a).includes('browser') ? { stdout, code } : {})), { scope: 'reduced', slug: 'x' });
   assert.equal((await gate('')).ok, false);

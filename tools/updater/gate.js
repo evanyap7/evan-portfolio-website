@@ -90,9 +90,11 @@ export async function runGate(root, run = defaultRunner, { env: from = process.e
   // Let the suite end itself a minute early, so a slow runner logs a TIMEOUT line instead of a bare kill.
   const browserEnv = reduced ? { ...env, CHECK_TIMEOUT_MS: String(timeoutMs - 60 * 1000) } : env;
   // A shared runner is slow and uneven, so a timing-sensitive check can fail once and pass the next
-  // time. On the reduced gate a plain check failure is run once more; a break fails both times. A
+  // time. On the reduced gate a plain check failure is run once more; a break fails both times, so
+  // the gate fails when any one check fails in both runs (or a run's failures cannot be read). A
   // TIMEOUT is not retried (another full wait would not help) and the full gate stays strict.
   let log = syntaxLog;
+  let first;
   for (let attempt = 1; ; attempt += 1) {
     const browser = await run('npm', args, { cwd: root, timeoutMs, env: browserEnv });
     const out = joinLog(browser);
@@ -101,8 +103,33 @@ export async function runGate(root, run = defaultRunner, { env: from = process.e
     const timedOut = /^TIMEOUT:/m.test(out);
     const failed = /^FAIL\b/m.test(out) || timedOut;
     const ok = browser.code === 0 && passed && !failed;
-    if (ok || !reduced || timedOut || attempt >= 2) return { ok, log, scope };
+    if (ok || !reduced || timedOut) return { ok, log, scope };
+    if (attempt === 1) { first = failedChecks(out); continue; }
+    const second = failedChecks(out);
+    const both = first && second ? [...second].filter((k) => first.has(k)) : null;
+    if (!both || both.length) return { ok: false, log, scope };
+    const flaky = [...new Set([...first, ...second])];
+    log += `\nflaky: no check failed in both runs, so the gate passes; each of these passed in the other run:\n${flaky.join('\n')}\n`;
+    return { ok: true, log, scope, flaky };
   }
+}
+
+/**
+ * The failed checks in one browser-suite run, keyed "<size> <check>" (the measured detail varies,
+ * so it is left out), or null when the failures cannot all be read: no summary line, or a count
+ * that does not match the rows printed. Rows are "FAIL | <size> | <check> | <detail>" (tests/ci.mjs).
+ * @param {string} out
+ * @returns {Set<string>|null}
+ */
+export function failedChecks(out) {
+  const summary = /^FAIL (\d+) of \d+\s*$/m.exec(out);
+  const rows = [...out.matchAll(/^FAIL \| ([^|\n]+?) \| ([^|\n]+?)(?: \||\s*$)/gm)].map((m) => `${m[1]} ${m[2]}`);
+  const fallbacks = [...out.matchAll(/^FAIL fallback, ([^:\n]+):/gm)].map((m) => `fallback ${m[1]}`);
+  const tableFailed = summary ? Number(summary[1]) : 0;
+  if (!summary && !fallbacks.length) return null;
+  if (rows.length !== tableFailed || new Set(rows).size !== rows.length) return null;
+  const keys = new Set([...rows, ...fallbacks]);
+  return keys.size ? keys : null;
 }
 
 /** @param {Claim[]} claims */

@@ -48,7 +48,8 @@ try {
     }
   }
 
-  const rows = await page.$$eval('tr.fail', (trs) => trs.map((tr) => tr.textContent.trim().replace(/\s+/g, ' ')));
+  // Cells are kept apart (status | size | check | detail) so the updater's gate can tell checks apart.
+  const rows = await page.$$eval('tr.fail', (trs) => trs.map((tr) => [...tr.cells].map((td) => td.textContent.trim().replace(/\s+/g, ' ')).join(' | ')));
   if (rows.length) console.error(rows.join('\n'));
   if (failedRequests.length) console.error(`${failedRequests.length} failed requests:\n${[...new Set(failedRequests)].slice(0, 20).join('\n')}`);
   if (finished) {
