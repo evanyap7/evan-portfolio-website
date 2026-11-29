@@ -311,6 +311,15 @@ test('a gate failure opens no PR, sends no approval request, and goes down the f
   assert.ok(!clean.includes('.'), 'clean is limited to written paths');
 });
 
+test('with UPDATER_KEEP_FAILED a gate-failed draft and its full log are kept before the reset', async () => {
+  const keep = mkdtempSync(join(tmpdir(), 'keep-'));
+  const d = deps({ runGate: async () => ({ ok: false, log: 'FAIL no horizontal scroll' }) });
+  d.env = { ...d.env, UPDATER_KEEP_FAILED: keep };
+  assert.equal(await main([], d), 1);
+  assert.equal(readFileSync(join(keep, 'new-thing', 'work', 'new-thing.html'), 'utf8'), 'page');
+  assert.match(readFileSync(join(keep, 'new-thing', 'gate.log'), 'utf8'), /no horizontal scroll/);
+});
+
 test('an unsafe path from the generator stops that repo before anything is staged', async () => {
   const d = deps({ applyNewMark: () => ({ changed: ['js/marks.js', '../outside.txt'], numeral: 'VIII' }) });
   assert.equal(await main([], d), 1);

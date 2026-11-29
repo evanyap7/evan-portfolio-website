@@ -21,9 +21,9 @@
  * here before use and only ever reach git as argv entries, never through a shell.
  */
 import { createHmac } from 'node:crypto';
-import { appendFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadConfig, loadState, saveState } from './config.js';
 import { listEligibleRepos, enrichRepos, classify } from './detect.js';
@@ -455,6 +455,29 @@ async function postToEgo(c, payload) {
 const tail = (text, n) => String(text ?? '').split('\n').slice(-n).join('\n');
 
 /**
+ * The tree is reset after each repo, so a draft that failed the gate would be lost. With
+ * UPDATER_KEEP_FAILED set (the workflow uploads it as an artifact), its files and the full gate
+ * log are copied to <dir>/<slug>/ first. Best effort: a copy that fails never changes the outcome.
+ */
+function keepFailedDraft(c, slug, paths, log) {
+  const dir = c.env.UPDATER_KEEP_FAILED;
+  if (!dir) return;
+  try {
+    const out = join(dir, slug);
+    for (const p of paths) {
+      const from = join(c.root, p);
+      if (!existsSync(from)) continue;
+      mkdirSync(dirname(join(out, p)), { recursive: true });
+      cpSync(from, join(out, p));
+    }
+    writeFileSync(join(out, 'gate.log'), String(log ?? ''));
+    console.error(`updater: kept the failed draft in ${out}`);
+  } catch (err) {
+    console.error(`updater: could not keep the failed draft: ${err?.message ?? err}`);
+  }
+}
+
+/**
  * Drafts one repo into the working tree, gates it and opens its PR.
  * @returns {Promise<{ outcome: string, detail?: string, slug?: string, baseline?: object }>}
  */
@@ -526,6 +549,7 @@ async function draftOne(c, state, repo, kind, opts = {}) {
   if (!gate.ok) {
     // A dry run never reaches EGO, so print the reason where the Actions log shows it.
     console.error(`updater: gate output (last lines)\n${tail(gate.log, 60)}`);
+    keepFailedDraft(c, slug, paths, gate.log);
     await c.notifyFailure({ repo: name, slug, kind, id, reason: 'quality gate failed', log: tail(gate.log, 60) });
     return { outcome: 'gate-failed', detail: 'quality gate failed; no PR opened', slug };
   }

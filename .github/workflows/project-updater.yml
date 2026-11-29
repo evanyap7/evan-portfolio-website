@@ -87,6 +87,8 @@ jobs:
           # The full browser suite does not finish on this runner within the gate's timeout, so the
           # gate runs a reduced scope here; the PR body says so. Evan runs the full suite locally.
           UPDATER_GATE_SCOPE: reduced
+          # A draft that fails the gate is copied here (with the full gate log) before the reset.
+          UPDATER_KEEP_FAILED: ${{ runner.temp }}/updater-failed
         run: |
           set -euo pipefail
           args=()
@@ -105,3 +107,11 @@ jobs:
               echo "::error::Unexpected trigger"; exit 1 ;;
           esac
           node tools/updater/run.js "${args[@]}"
+      - name: Keep any gate-failed draft
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: updater-failed-drafts
+          path: ${{ runner.temp }}/updater-failed
+          if-no-files-found: ignore
+          retention-days: 7
