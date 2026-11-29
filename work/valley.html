@@ -27,7 +27,7 @@
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
 </head>
-<body data-mark="viii" style="--suit: #6f3520">
+<body data-mark="viii">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -61,21 +61,21 @@
     </p>
   </nav>
 
-  <main id="main" class="project">
+  <main id="main" class="project project--generated">
     <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
     <header class="project__head">
       <h1 class="project__title vt-valley">Valley</h1>
       <p class="project__lede">Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.</p>
-      <p class="mono label">Hackathon · iOS · 2026</p>
+      <p class="mono label">Indigitous #HACK SG · Team lead · Nov 2026</p>
       <dl class="stats">
-        <div><dt>Hackathon build time</dt><dd><span data-count>48 hours</span></dd></div>
+        <div><dt>hours to build it, at Indigitous #HACK SG</dt><dd><span data-count>48</span></dd></div>
         <div><dt>UI languages: English, 简体中文, Bahasa Melayu, தமிழ்</dt><dd><span data-count>4</span></dd></div>
-        <div><dt>Group plans: 7 days and 30 days</dt><dd><span data-count>2</span></dd></div>
+        <div><dt>ms median to load licensed Chinese verse text, in rehearsal on an iPhone over 5G (N = 30)</dt><dd><span data-count>575</span></dd></div>
       </dl>
     </header>
     <figure class="card reel project__figure">
-      <figcaption class="reel__bar"><span class="reel__name">Mark VIII · Orange and gold</span></figcaption>
-      <div class="reel__scene reel__scene--plate"><img src="/img/art/valley.svg" width="2400" height="1600" decoding="async" alt=""></div>
+      <figcaption class="reel__bar"><span class="reel__name">One plan, read in four languages</span></figcaption>
+      <div class="reel__scene reel__scene--plate"><img src="/img/art/valley.svg" width="2400" height="1500" decoding="async" alt=""></div>
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
@@ -95,7 +95,7 @@
           <li><strong>Set a language profile.</strong> Onboarding asks which languages a person lives in. A shared profile store tells every screen which languages that person reads.</li>
           <li><strong>Start or join a group.</strong> Anyone can start a group, pick a plan and invite friends. The group shows who has read today and how the week is going.</li>
           <li><strong>Read the plan.</strong> Scripture comes from a licensed translation where one exists. A machine-translated day is labelled and links back to the original.</li>
-          <li><strong>Write a reflection.</strong> A reader writes in their own language. The app retries once if the connection drops mid-send.</li>
+          <li><strong>Write a reflection.</strong> A reader writes in their own language. If a reflection fails to send, the app retries it.</li>
           <li><strong>Translate it.</strong> Apple&#39;s on-device translation is tried first. If it is not available, a Supabase Edge Function calls Gemma running in Ollama on a laptop.</li>
           <li><strong>Deliver it live.</strong> Supabase Realtime sends the check-ins and reflections, so the whole group sees them as they arrive.</li>
         </ol>
@@ -107,16 +107,24 @@
         <li><strong>Open-weight model on a laptop.</strong> Gemma runs in Ollama and needs no API key, reached through a Cloudflare tunnel. The laptop must stay awake and online, and an optional hosted fallback exists.</li>
         <li><strong>Built for older readers.</strong> VoiceOver labels, large touch targets and calm motion serve readers like the Ah Ma persona.</li>
       </ul></div></div>
-      <div><h2 class="mono">Limits</h2><div class="prose">
-        <p>The personas (Sarah, Wei and Ah Ma) and the eight friends are made up, and there are no real accounts. The database uses an open demo policy. Translation depends on a laptop model. There is no licensed Malay Bible, so the app falls back to English. Malay and Tamil strings and plans have not been checked by a native speaker. Apple&#39;s on-device translator does not handle Tamil.</p>
+      <div><h2 class="mono">Evidence</h2><div class="prose">
+        <dl class="facts">
+          <div><dt>Verse loading</dt><dd>Licensed Chinese verse text loaded in a median of 575 ms, p90 696 ms, with no failures (N = 30), against a 1.5 s target.</dd></div>
+          <div><dt>Translation</dt><dd>A study aid translated from English to Malay on 20 verses in a median of 1250 ms, p90 2041 ms, with no failures or timeouts.</dd></div>
+          <div><dt>Deadlines</dt><dd>A real call with a 0.5 s deadline gave up after 507 ms, so &ldquo;Try again&rdquo; is reachable. A call cancelled at 0.2 s stopped 213 ms after it started.</dd></div>
+        </dl>
+        <details class="more"><summary>Limits</summary>
+          <p>All of these numbers come from one overnight rehearsal on 29 Nov 2026, on an iPhone 15 over 5G. The venue network was not measured, and nobody has rated the Malay output. The personas (Sarah, Wei and Ah Ma) and the eight friends are made up, and there are no real accounts. The database uses an open demo policy. Translation depends on a laptop model. There is no licensed Malay Bible, so the app falls back to English. The Malay and Tamil strings, and the Chinese, Malay and Tamil plans, have not been checked by a native speaker. Apple&#39;s on-device translator does not handle Tamil.</p>
+        </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>This repository is a fork of the original hackathon repo, kept as a personal copy. The README credits the language profile, Home, Community, group flows, integration and the pitch to the fork&#39;s owner. The Bible reader is credited to Jiawei. The plans, Supabase backend and translation pipeline are credited to Kynaston. The app uses SwiftUI, the YouVersion SDK, Supabase, and Gemma in Ollama. It started from the SDK&#39;s sample app.</p>
+        <p>I led a team of three over the 48 hours of Indigitous #HACK SG and wrote about 80% of the commits. I built the language profile that every screen reads, onboarding, Home, Community and the group flows. Then I merged the reader and plans work and hardened it for a live demo: offline messaging, retry when a reflection fails to send, legible text in dark mode, 44 pt touch targets, shared motion tokens and VoiceOver labels. I also built the on-device probes, ran the overnight rehearsal on an iPhone over 5G, and made the demo script, slides and film. Jiawei built the Bible reader and the other-language pane. Kynaston built the plans, the Supabase backend and the translation pipeline. The original team repo is JWHaan/Valley, and the Source link is my copy of it. The app started from the YouVersion SDK&#39;s sample app.</p>
       </div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Swift · SwiftUI · YouVersion Platform SDK · Supabase · Supabase Realtime · PostgreSQL · TypeScript · Gemma · Ollama · Cloudflare tunnel</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
-          <a class="pill" href="https://youtu.be/yOhnSBFlQps" target="_blank" rel="noopener">Live site <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="pill" href="https://youtu.be/yOhnSBFlQps" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
           <a class="pill" href="https://github.com/evanyap7/Valley" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          <a class="pill" href="https://github.com/JWHaan/Valley" target="_blank" rel="noopener">Original team repo <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </p></div>
     </div>
     <a class="next" data-mark="ix" href="/work/others.html">

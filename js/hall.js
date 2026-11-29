@@ -25,7 +25,7 @@ const SUITS = [
   { id: 'website-revamp', mark: 'V', hue: 268, spec: { model: 'mark-7-lite', paint: { base: 0x5b2ba3, accent: 0x9aa1ad } } },
   { id: 'v-bay', mark: 'VI', hue: 44, spec: { model: 'mark-50', tone: 0x2e2f35, paint: { base: 0x1d1e22, accent: 0xd3a339, metal: 0.7, rough: 0.35 } } },
   { id: "chaperone", mark: "VII", hue: 314, spec: { model: "mark-7-lite", paint: { base: 0x6f205c, accent: 0xd87064, metal: 0.6, rough: 0.45 } } },
-  { id: "valley", mark: "VIII", hue: 16, spec: { model: "mark-1", paint: { base: 0x6f3520, accent: 0xd8d264, metal: 0.35, rough: 0.6 } } },
+  { id: "valley", mark: "VIII", hue: 19, spec: { model: "mark-7-lite", paint: { base: 0xa4471c, accent: 0xe0a63c, metal: 0.45, rough: 0.5 } } },
   { id: 'others', mark: 'IX', hue: 218, spec: { model: 'mark-7', paint: { base: 0x1b3a78, accent: 0x8fa3bd, metal: 0.75, rough: 0.38 } } },
 ];
 const HINT = 'Drag to turn';
