@@ -239,8 +239,11 @@ export async function openDraftPr(opts) {
     ...(gateLog ? ['', '## Gate log (last lines)', '', '```', tail(gateLog, PR_LOG_LINES), '```'] : []),
   ].join('\n');
   const { call } = ghFetch(opts);
-  // Ready for review, not a GitHub draft: the gate has passed, and EGO's Approve refuses to merge a
-  // draft PR (reason "pr-draft"). "Draft" in this module means "awaiting Evan's approval".
+  // Ready for review, not a GitHub draft, because EGO's Approve refuses to merge a draft PR (reason
+  // "pr-draft"). That does not mean the page is checked: on GitHub's runner the gate is reduced
+  // (about 480 checks, not the full suite) and a check counts as failed only if it fails in both
+  // runs, so a check that fails once passes. The body says so; run `npm run check:browser` locally
+  // before approving. "Draft" in this module means "awaiting Evan's approval".
   const res = await call('POST', 'pulls', { title, head: branch, base: baseBranch, body, draft: false });
   if (res.status === 422) {
     const detail = await res.json().catch(() => ({}));

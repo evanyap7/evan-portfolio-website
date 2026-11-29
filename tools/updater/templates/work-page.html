@@ -27,7 +27,7 @@
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
 </head>
-<body data-mark="{{markId}}" style="--suit: {{suit}}">
+<body data-mark="{{markId}}">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -66,14 +66,14 @@
     <header class="project__head">
       <h1 class="project__title vt-{{slug}}">{{name}}</h1>
       <p class="project__lede">{{blurb}}</p>
-      <p class="mono label">{{role}}</p>
+      <p class="mono label">{{label}}</p>
       <dl class="stats">
 {{stats}}
       </dl>
     </header>
     <figure class="card reel project__figure">
-      <figcaption class="reel__bar"><span class="reel__name">Mark {{mark}} · {{paint}}</span></figcaption>
-      <div class="reel__scene reel__scene--plate"><img src="/img/art/{{slug}}.svg" width="2400" height="1600" decoding="async" alt=""></div>
+      <figcaption class="reel__bar"><span class="reel__name">{{caption}}</span></figcaption>
+      <div class="reel__scene reel__scene--plate"><img src="/img/art/{{slug}}.svg" width="2400" height="1500" decoding="async" alt=""></div>
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">

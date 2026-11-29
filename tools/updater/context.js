@@ -34,6 +34,27 @@ export async function fetchReadme(repo, gh) {
   }
 }
 
+const FULL_NAME = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+
+/**
+ * A fork's parent repository as "owner/name", from `repo.parent` when the caller has it, else
+ * from GET repos/{fullName} (the listing does not carry it). Undefined for a repo that is not a
+ * fork, a name that does not look like owner/name, or any failure: the draft goes ahead without it.
+ * @param {{ fullName: string, fork?: boolean, parent?: string }} repo
+ * @param {{ json: (path: string) => Promise<any> }} gh
+ * @returns {Promise<string|undefined>}
+ */
+export async function fetchParent(repo, gh) {
+  if (!repo?.fork) return undefined;
+  const ok = (n) => (typeof n === 'string' && FULL_NAME.test(n) ? n : undefined);
+  if (ok(repo.parent)) return repo.parent;
+  try {
+    return ok((await gh.json(`repos/${repo.fullName}`))?.parent?.full_name);
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * @param {Repo} repo
  * @param {GhClient} gh

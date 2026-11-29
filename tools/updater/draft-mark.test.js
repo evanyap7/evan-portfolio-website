@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { draftMark, slugify, filterUrls, SYSTEM } from './draft-mark.js';
+import { draftMark, slugify, filterUrls, SYSTEM, DRAFT_SCHEMA } from './draft-mark.js';
 import { callClaude, DraftSchemaError, validate } from './claude.js';
 
 const ctx = {
@@ -16,6 +16,7 @@ const ctx = {
 const good = () => ({
   name: 'Cool Project',
   role: 'Developer',
+  label: 'Open source · Developer',
   blurb: 'A tiny tool.',
   line: ['Small and ', 'fast', '.'],
   sub: 'Does one thing.',
@@ -208,4 +209,49 @@ test('a fork is flagged to the drafter so it claims no authorship', async () => 
   assert.match(seen[0].user, /<metadata>[\s\S]*\nfork: yes\n[\s\S]*<\/metadata>/);
   assert.match(seen[1].user, /\nfork: no\n/);
   assert.match(seen[0].system, /fork: yes/);
+});
+
+test('a fork names its parent in the metadata; a parent on a non-fork is not passed on', async () => {
+  const seen = [];
+  const spy = async ({ user }) => (seen.push(user), good());
+  await draftMark({ ...ctx, fork: true, parent: 'someone/hack-2025' }, spy);
+  await draftMark({ ...ctx, fork: false, parent: 'someone/hack-2025' }, spy);
+  await draftMark({ ...ctx, fork: true }, spy);
+  assert.match(seen[0], /\nfork: yes\nparent: someone\/hack-2025\n/);
+  assert.match(seen[1], /\nparent: \n/);
+  assert.match(seen[2], /\nfork: yes\nparent: \n/);
+});
+
+test("a fork's parent counts as grounding for its digits, only for a fork", async () => {
+  const r = { ...good(), built: 'I forked someone/hack-2025 and built the backend.' };
+  const d = await draftMark({ ...ctx, fork: true, parent: 'someone/hack-2025' }, fake(r));
+  assert.match(d.built, /hack-2025/);
+  await assert.rejects(draftMark({ ...ctx, fork: false, parent: 'someone/hack-2025' }, fake(r)));
+});
+
+test('the prompt asks for first-person, README-sourced credit and never "the README"', () => {
+  assert.match(SYSTEM, /"built" is one paragraph[^\n]*first person/);
+  assert.match(SYSTEM, /role, a team size or a share of the work only if the README states it/);
+  assert.match(SYSTEM, /credit every named teammate with exactly what the README says/);
+  assert.match(SYSTEM, /Never refer to "the README" or "this repository"/);
+  assert.match(SYSTEM, /named in "parent"\. Name the parent in "built"/);
+  assert.match(SYSTEM, /speaks in the first person about the owner's own role[^\n]*report that role as stated/);
+  assert.doesNotMatch(SYSTEM, /Do not say "solo", "alone", "team"/);
+});
+
+test('the prompt asks for bare-number figures and a separate page label', () => {
+  assert.match(SYSTEM, /The figure is a bare number and nothing else/);
+  assert.match(SYSTEM, /Put the unit or the noun in the caption/);
+  assert.match(SYSTEM, /"label" is the case-study page's label in the form event or setting · role · month and year/);
+  assert.match(SYSTEM, /never a bare "Hackathon"/);
+  assert.match(SYSTEM, /"role" is a short label for the project's card/);
+  assert.doesNotMatch(SYSTEM, /—/);
+});
+
+test('label is a required draft field', async () => {
+  assert.ok(DRAFT_SCHEMA.required.includes('label'));
+  const { label: _l, ...noLabel } = good();
+  await assert.rejects(draftMark(ctx, fake(noLabel)), DraftSchemaError);
+  const d = await draftMark(ctx, fake(good()));
+  assert.equal(d.label, 'Open source · Developer');
 });

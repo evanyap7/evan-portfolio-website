@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { collectContext, extractClaims, hashReadme, NoUsableContentError } from './context.js';
+import { collectContext, extractClaims, fetchParent, hashReadme, NoUsableContentError } from './context.js';
 
 const repo = { name: 'demo', fullName: 'evanyap7/demo', description: 'A demo', topics: ['ai'], defaultBranch: 'main' };
 
@@ -88,4 +88,19 @@ test('collectContext accepts a description alone', async () => {
   const ctx = await collectContext(repo, fakeGh({ readme: '' }));
   assert.equal(ctx.readme, '');
   assert.equal(ctx.description, 'A demo');
+});
+
+test('fetchParent names a fork\'s parent and never throws', async () => {
+  const asked = [];
+  const gh = { json: async (p) => { asked.push(p); return { parent: { full_name: 'someone/valley' } }; } };
+  assert.equal(await fetchParent({ fork: false, fullName: 'evanyap7/x' }, gh), undefined);
+  assert.equal(asked.length, 0);
+  assert.equal(await fetchParent({ fork: true, fullName: 'evanyap7/x', parent: 'known/parent' }, gh), 'known/parent');
+  assert.equal(asked.length, 0);
+  assert.equal(await fetchParent({ fork: true, fullName: 'evanyap7/x' }, gh), 'someone/valley');
+  assert.deepEqual(asked, ['repos/evanyap7/x']);
+  const bad = { json: async () => ({ parent: { full_name: 'not a name"><script>' } }) };
+  assert.equal(await fetchParent({ fork: true, fullName: 'evanyap7/x' }, bad), undefined);
+  const down = { json: async () => { throw new Error('502'); } };
+  assert.equal(await fetchParent({ fork: true, fullName: 'evanyap7/x' }, down), undefined);
 });

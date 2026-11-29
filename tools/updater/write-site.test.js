@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
-import { applyNewMark, AnchorError, escapeHtml, lastSuitModels, nextNumeral, SlugExistsError, spaceLine } from './write-site.js';
+import { applyNewMark, AnchorError, escapeHtml, existingSuits, FIGURE, lastSuitModels, linkLabel, nextNumeral, SlugExistsError, spaceLine } from './write-site.js';
 import { pickSuit } from './suit.js';
 import { sanitizeSvg, UnsafeSvgError } from './art.js';
 
@@ -47,6 +47,7 @@ function snapshot(dir) {
 const draft = (over = {}) => ({
   name: 'Tiny Queue',
   role: 'Developer · Open source',
+  label: 'Open source library · Developer',
   blurb: 'A small job queue for Node with retries and a dashboard.',
   line: ['Small and ', 'fast', ' by design.'],
   sub: 'Jobs retry with backoff until they succeed or give up.',
@@ -65,8 +66,9 @@ const draft = (over = {}) => ({
 });
 const spec = () => pickSuit({ name: 'tiny-queue' }, ['mark-50', 'mark-7']);
 const art = (over = {}) => ({
-  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1600"><rect width="2400" height="1600" fill="#123456"/></svg>',
+  svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1500"><rect width="2400" height="1500" fill="#123456"/></svg>',
   focus: '39% 50%',
+  caption: 'Bars over a dark field',
   ...over,
 });
 
@@ -153,6 +155,7 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.match(g, /<li data-reveal><a class="card work__card" id="work-tiny-queue" href="work\/tiny-queue\.html"/);
     assert.ok(g.indexOf('id="work-tiny-queue"') < g.indexOf('id="work-watchpartyyy"'), 'the card sits before Other builds');
     assert.ok(g.indexOf('id="work-v-bay"') < g.indexOf('id="work-tiny-queue"'));
+    assert.match(g, /id="work-tiny-queue"[\s\S]*?<span class="mono label">Developer · Open source<\/span>/, 'the card keeps the role');
     assert.equal((g.match(/<li /g) ?? []).length, 9);
     assert.match(g, /<h3 class="work__name vt-tiny-queue" id="name-tiny-queue">Tiny Queue<\/h3>/);
     assert.match(g, /<p class="work__line">Small and fast by design\.<\/p>/);
@@ -161,7 +164,12 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
 
     const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
     assert.ok(page.includes('<title>Tiny Queue | Evan Yap</title>'));
-    assert.ok(page.includes(`<body data-mark="vii" style="--suit: ${s.colours[0]}">`));
+    assert.ok(page.includes('<body data-mark="vii">'), 'no inline --suit: the colour is the css rule');
+    assert.doesNotMatch(page, /style="--suit/);
+    assert.ok(page.includes('<p class="mono label">Open source library · Developer</p>'), 'the page label, not the card role');
+    assert.ok(page.includes('<figcaption class="reel__bar"><span class="reel__name">Bars over a dark field</span></figcaption>'));
+    assert.doesNotMatch(page, /reel__name">Mark /);
+    assert.ok(page.includes('src="/img/art/tiny-queue.svg" width="2400" height="1500"'), 'the plate fits the 1.6:1 frame');
     assert.ok(page.includes('<h1 class="project__title vt-tiny-queue">Tiny Queue</h1>'));
     assert.ok(page.includes('<a class="next" data-mark="viii" href="/work/others.html">'));
     assert.ok(page.includes('<span class="next__pre">Next</span> Dragon Tiles</span>'));
@@ -175,6 +183,7 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.ok(page.includes('<h2 class="mono">How I built it</h2>'));
     assert.ok(page.includes('href="https://tiny-queue.example.dev/" target="_blank" rel="noopener">Live site'));
     assert.ok(page.includes('href="https://github.com/evanyap7/tiny-queue"'));
+    assert.doesNotMatch(page, /Original repo/, 'not a fork');
     assert.equal((page.match(/<span data-count>/g) ?? []).length, 3);
     assert.ok(!page.includes('{{'), 'no placeholder left');
     assert.equal(readFileSync(join(f.root, 'img/art/tiny-queue.svg'), 'utf8'), sanitizeSvg(art().svg), 'the sanitised plate');
@@ -232,7 +241,11 @@ test('with no Other builds last, a new Mark is appended and leads back to Mark I
     assert.equal(nextNumeral(f.root), 'VIII');
     const res = applyNewMark(f.root, draft(), spec(), art());
     assert.equal(res.numeral, 'VIII');
-    assert.ok(!res.changed.includes('css/project.css'));
+    // With no inline style on the page, the appended Mark's colour is its own css rule.
+    assert.ok(res.changed.includes('css/project.css'));
+    const css = readFileSync(join(f.root, 'css/project.css'), 'utf8');
+    assert.ok(css.includes(`[data-mark="vii"] { --suit: #1b3a78; }\n[data-mark="viii"] { --suit: ${spec().colours[0]}; }\n`), 'after the last suit rule');
+    assert.ok(readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8').includes('<body data-mark="viii">'));
     const marks = await marksOf(f.root);
     assert.equal(marks.at(-1).name, 'Tiny Queue');
     assert.equal(literal(f.root, 'js/projects.js', 'const SLUGS = {', '\n};')['tiny-queue'], 7);
@@ -311,10 +324,10 @@ test('a generated page opts into the overflow-safe layout that hand-written page
   try {
     const handWritten = ['work', 'case-studies'].flatMap((dir) => readdirSync(join(f.root, dir))
       .filter((name) => name.endsWith('.html')).map((name) => join(dir, name)));
-    applyNewMark(f.root, draft({ chips: [['4 languages', 'in the UI'], ['WWWWWWWWWWWW', 'a wide figure'], ['80%', 'of commits']] }), spec(), art());
+    applyNewMark(f.root, draft({ chips: [['4', 'languages in the UI'], ['173/173', 'checks passing'], ['~80%', 'of commits']] }), spec(), art());
     const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
     assert.match(page, /<main id="main" class="project project--generated">/);
-    assert.match(page, /<dd><span data-count>WWWWWWWWWWWW<\/span><\/dd>/);
+    assert.match(page, /<dd><span data-count>173\/173<\/span><\/dd>/);
     for (const rel of handWritten) {
       assert.doesNotMatch(readFileSync(join(f.root, rel), 'utf8'), /project--generated/, `${rel} must keep its own layout`);
     }
@@ -357,7 +370,7 @@ test('markup in a repo name is escaped everywhere and never reaches the HTML as 
   try {
     const evil = '<script>x</script>';
     const indexBefore = readFileSync(join(f.root, 'index.html'), 'utf8');
-    applyNewMark(f.root, draft({ slug: evil, name: evil, role: `"><img src=x onerror=alert(1)>`, rows: [[evil, evil]], stack: [evil] }), spec(), art());
+    applyNewMark(f.root, draft({ slug: evil, name: evil, role: `"><img src=x onerror=alert(1)>`, label: `"><img src=x onerror=alert(1)>`, rows: [[evil, evil]], stack: [evil] }), spec(), art());
     const page = readFileSync(join(f.root, 'work/script-x-script.html'), 'utf8');
     const index = readFileSync(join(f.root, 'index.html'), 'utf8');
     for (const html of [page, index]) {
@@ -446,6 +459,12 @@ test('unsafe art, a bad focus or a bad suit is refused before anything is writte
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { sourceUrl: 'javascript:alert(1)' }), /source/);
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { liveUrl: 'javascript:alert(1)' }), /live/);
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { liveUrl: 'http://plain.example.dev' }), /live/);
+    assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { parentUrl: 'https://evil.example/x/y' }), /original repo/);
+    assert.throws(() => applyNewMark(f.root, draft(), spec(), art(), { parentUrl: 'javascript:alert(1)' }), /original repo/);
+    assert.throws(() => applyNewMark(f.root, draft(), spec(), art({ caption: 'Mark VIII · Rust and gold' })), /caption/);
+    assert.throws(() => applyNewMark(f.root, draft(), spec(), art({ caption: undefined })), /caption/);
+    assert.throws(() => applyNewMark(f.root, draft({ chips: [['48 hours', 'to build'], ['3', 'a'], ['4', 'b']] }), spec(), art()), /chips: figure "48 hours" must be a bare number/);
+    assert.throws(() => applyNewMark(f.root, draft({ label: undefined }), spec(), art()), /label/);
     assert.deepEqual(snapshot(f.root), before);
   } finally {
     f.done();
@@ -461,6 +480,57 @@ test('a symlinked folder that leads outside the site is refused', () => {
     symlinkSync(outside, join(f.root, 'img/art'));
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art()), /outside/);
     assert.deepEqual(readdirSync(outside), []);
+  } finally {
+    f.done();
+  }
+});
+
+// ---------------------------------------------------------------- figures, links, suits (T1, T3, T6)
+
+test('a stat figure is a bare number, its unit in the caption', () => {
+  for (const ok of ['48', '279', '30/30', '173/173', '~74%', '0.65', '1,200', '3x', '10×', '100+', '40%']) assert.match(ok, FIGURE, ok);
+  for (const bad of ['48 hours', '4 languages', 'Top 5', '$350M', '24–36', 'two', '~', '%', '3 x', '1/']) assert.doesNotMatch(bad, FIGURE, bad);
+});
+
+test('the live link is labelled by its host, and an unreadable URL is a live site', () => {
+  assert.equal(linkLabel('https://www.youtube.com/watch?v=abc'), 'Demo video');
+  assert.equal(linkLabel('https://youtu.be/abc'), 'Demo video');
+  assert.equal(linkLabel('https://m.youtube.com/watch?v=abc'), 'Demo video');
+  assert.equal(linkLabel('https://vimeo.com/123'), 'Demo video');
+  assert.equal(linkLabel('https://www.loom.com/share/x'), 'Demo video');
+  assert.equal(linkLabel('https://apps.apple.com/app/id1'), 'App Store');
+  assert.equal(linkLabel('https://testflight.apple.com/join/x'), 'App Store');
+  assert.equal(linkLabel('https://notyoutube.com/x'), 'Live site');
+  assert.equal(linkLabel('https://tiny-queue.example.dev/'), 'Live site');
+  assert.equal(linkLabel('not a url'), 'Live site');
+  assert.equal(linkLabel(undefined), 'Live site');
+});
+
+test("a fork's page links its original repo, and a video homepage reads Demo video", () => {
+  const f = fixture();
+  try {
+    applyNewMark(f.root, draft(), spec(), art(), {
+      sourceUrl: 'https://github.com/evanyap7/tiny-queue',
+      liveUrl: 'https://youtu.be/abc123',
+      parentUrl: 'https://github.com/someone/tiny-queue',
+    });
+    const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
+    assert.ok(page.includes('href="https://youtu.be/abc123" target="_blank" rel="noopener">Demo video'));
+    assert.doesNotMatch(page, />Live site/);
+    assert.ok(page.includes('href="https://github.com/someone/tiny-queue" target="_blank" rel="noopener">Original repo'));
+    assert.ok(page.indexOf('>Source') < page.indexOf('>Original repo'), 'after Source');
+  } finally {
+    f.done();
+  }
+});
+
+test('existingSuits reads every suit\'s model and hue from js/hall.js', () => {
+  const f = fixture();
+  try {
+    const suits = existingSuits(f.root);
+    assert.equal(suits.length, 7);
+    assert.ok(suits.every((s) => typeof s.model === 'string' && Number.isFinite(s.hue)));
+    assert.deepEqual(suits.slice(-2).map((s) => s.model), lastSuitModels(f.root));
   } finally {
     f.done();
   }

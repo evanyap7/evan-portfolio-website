@@ -27,12 +27,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadConfig, loadState, saveState } from './config.js';
 import { listEligibleRepos, enrichRepos, classify } from './detect.js';
-import { collectContext, fetchReadme, hashReadme } from './context.js';
+import { collectContext, fetchParent, fetchReadme, hashReadme } from './context.js';
 import { callClaude } from './claude.js';
 import { draftMark, slugify } from './draft-mark.js';
 import { pickSuit } from './suit.js';
 import { generateArt } from './art.js';
-import { applyNewMark, lastSuitModels } from './write-site.js';
+import { applyNewMark, existingSuits, lastSuitModels } from './write-site.js';
 import { proposeUpdate, applyEdits } from './update-existing.js';
 import {
   runGate, REDUCED_GATE_NOTE, buildClaimsFile, findOpenDraftPr, openDraftPr, pollPreviewUrl, screenshotPreview, publishScreenshot, defaultRunner,
@@ -266,7 +266,7 @@ function withDefaults(deps) {
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     log: (...a) => console.error(...a),
     notifyFailure: makeNotifier(env),
-    listEligibleRepos, enrichRepos, collectContext, draftMark, pickSuit, lastSuitModels, generateArt,
+    listEligibleRepos, enrichRepos, collectContext, fetchParent, draftMark, pickSuit, lastSuitModels, existingSuits, generateArt,
     applyNewMark, proposeUpdate, applyEdits, runGate, findOpenDraftPr, openDraftPr, pollPreviewUrl, screenshotPreview, publishScreenshot,
     ...deps,
     env,
@@ -503,8 +503,10 @@ async function draftOne(c, state, repo, kind, opts = {}) {
     return { outcome: 'needs-attention', detail: `no work/${slug}.html to edit, so this changed repo cannot be drafted`, slug };
   }
 
-  // A fork's README is usually the original author's; the drafter is told so it claims no authorship.
-  const ctx = { ...(await c.collectContext(repo, c.gh, kind === 'changed' ? prev.pushedAt : undefined)), fork: !!repo.fork };
+  // A fork's README may be the original author's or the owner's own; the drafter is told it is a
+  // fork and of what (parent), so it names the parent and claims only the role the README states.
+  const parent = repo.fork ? await c.fetchParent(repo, c.gh) : undefined;
+  const ctx = { ...(await c.collectContext(repo, c.gh, kind === 'changed' ? prev.pushedAt : undefined)), fork: !!repo.fork, ...(parent ? { parent } : {}) };
   const readmeHash = repo.readmeHash ?? ctx.readmeHash;
   let written;
   let claims;
@@ -512,12 +514,13 @@ async function draftOne(c, state, repo, kind, opts = {}) {
   if (kind === 'new') {
     const draft = await c.draftMark(ctx, call);
     if (draft.slug !== slug) throw new Error(`Draft slug ${JSON.stringify(draft.slug)} is not ${slug}`);
-    const spec = c.pickSuit(ctx, c.lastSuitModels(c.root));
+    const spec = c.pickSuit(ctx, c.lastSuitModels(c.root), c.existingSuits(c.root));
     const art = await c.generateArt(ctx, draft, spec, call);
     c.dirty.add(`work/${slug}.html`).add(`img/art/${slug}.svg`);
     // The repo's homepage becomes the Live site link, when it is an https address.
     const liveUrl = /^https:\/\//.test(repo.homepage ?? '') ? repo.homepage : undefined;
-    written = c.applyNewMark(c.root, draft, spec, art, { sourceUrl: `https://github.com/${repo.fullName}`, liveUrl }).changed;
+    const parentUrl = parent ? `https://github.com/${parent}` : undefined;
+    written = c.applyNewMark(c.root, draft, spec, art, { sourceUrl: `https://github.com/${repo.fullName}`, liveUrl, parentUrl }).changed;
     claims = draft.claims;
     look = { colours: spec.colours, model: spec.model };
   } else {
@@ -839,7 +842,7 @@ async function regenerate(args, d) {
   const repo = {
     name, fullName: live.full_name, description: live.description ?? '', pushedAt: live.pushed_at,
     defaultBranch: live.default_branch, topics: live.topics ?? [], language: live.language ?? null,
-    homepage: live.homepage || null, fork: !!live.fork,
+    homepage: live.homepage || null, fork: !!live.fork, ...(live.parent?.full_name ? { parent: live.parent.full_name } : {}),
   };
   const o = { repo: name, kind: prior.kind };
   try {

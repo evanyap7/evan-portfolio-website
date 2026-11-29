@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { validate } from './claude.js';
 import { DRAFT_SCHEMA, slugify } from './draft-mark.js';
-import { sanitizeSvg } from './art.js';
+import { checkCaption, sanitizeSvg } from './art.js';
 import { MODELS } from './suit.js';
 
 const TEMPLATE = fileURLToPath(new URL('./templates/work-page.html', import.meta.url));
@@ -126,6 +126,14 @@ export function lastSuitModels(root) {
   return suits.slice(-2).map((s) => s?.spec?.model).filter((m) => typeof m === 'string');
 }
 
+/** Model and hue of every suit in js/hall.js, so pickSuit keeps a new Mark apart from them. */
+export function existingSuits(root) {
+  const suits = block(read(root, BLOCKS.suits.file), BLOCKS.suits).value;
+  return suits
+    .map((s) => ({ model: s?.spec?.model, hue: s?.hue }))
+    .filter((s) => typeof s.model === 'string' && Number.isFinite(s.hue));
+}
+
 // ---------------------------------------------------------------- validation
 
 /** Collapses whitespace and replaces em dashes, which the site allows nowhere. */
@@ -143,16 +151,30 @@ export function spaceLine(parts) {
   });
 }
 
+/**
+ * A stat figure is a bare number: digits with optional . , or / between them, an optional
+ * leading ~, and an optional trailing % + x or ×. The unit ("hours", "languages") goes in the
+ * caption, since a stat cell does not wrap and a figure like "48 hours" overflows it.
+ */
+export const FIGURE = /^~?\d+(?:[.,/]\d+)*[%+x×]?$/;
+const FIGURE_MAX = 8;
+
 const points = (list) => list.map(([h, x]) => [clean(h), clean(x)]).filter(([h, x]) => h && x);
 
 function checkDraft(draft) {
   const { claims, ...rest } = draft ?? {};
   const problems = validate(rest, DRAFT_SCHEMA);
   if (problems.length) throw new TypeError(`Draft is invalid: ${problems.join('; ')}`);
-  for (const [fig] of draft.chips) if (clean(fig).length > 12) throw new TypeError(`Draft chips: figure "${fig}" is longer than 12 characters`);
+  for (const [fig] of draft.chips) {
+    const f = clean(fig);
+    if (!FIGURE.test(f) || f.length > FIGURE_MAX) {
+      throw new TypeError(`Draft chips: figure "${fig}" must be a bare number such as 48, 30/30, ~74% or 3x, with its unit in the caption`);
+    }
+  }
   return {
     name: clean(draft.name),
     role: clean(draft.role),
+    label: clean(draft.label),
     blurb: clean(draft.blurb),
     line: spaceLine(draft.line.map(cleanPart)),
     sub: clean(draft.sub),
@@ -189,6 +211,23 @@ function checkSpec(spec) {
 }
 
 const SOURCE = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
+
+const VIDEO_HOSTS = ['youtube.com', 'youtu.be', 'vimeo.com', 'loom.com'];
+const APP_HOSTS = ['apps.apple.com', 'testflight.apple.com'];
+const onHost = (host, list) => list.some((h) => host === h || host.endsWith(`.${h}`));
+
+/** The link's label, from where it points: a demo video, the App Store, or a live site. */
+export function linkLabel(u) {
+  let host;
+  try {
+    host = new URL(String(u)).hostname.toLowerCase();
+  } catch {
+    return 'Live site';
+  }
+  if (onHost(host, VIDEO_HOSTS)) return 'Demo video';
+  if (onHost(host, APP_HOSTS)) return 'App Store';
+  return 'Live site';
+}
 
 // ---------------------------------------------------------------- JS writers
 
@@ -274,19 +313,20 @@ function sections(d) {
 }
 
 /** next: { mark, href, name } for the page's Next link; name is HTML already. */
-function page(template, { slug, numeral, d, s, next, sourceUrl, liveUrl }) {
+function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl, caption }) {
   const e = escapeHtml;
   const stats = d.chips.map(([f, c]) => `        <div><dt>${e(c)}</dt><dd><span data-count>${e(f)}</span></dd></div>`).join('\n');
   const facts = d.rows.map(([h, x]) => `        <div><dt>${e(h)}</dt><dd>${e(x)}</dd></div>`).join('\n');
   const stack = d.stack.length ? `      <div><h2 class="mono">Stack</h2><p class="stack">${d.stack.map(e).join(' · ')}</p></div>\n` : '';
   const pills = [
-    liveUrl && `          <a class="pill" href="${e(liveUrl)}" target="_blank" rel="noopener">Live site ${NEW_TAB}</a>`,
+    liveUrl && `          <a class="pill" href="${e(liveUrl)}" target="_blank" rel="noopener">${linkLabel(liveUrl)} ${NEW_TAB}</a>`,
     sourceUrl && `          <a class="pill" href="${e(sourceUrl)}" target="_blank" rel="noopener">Source ${NEW_TAB}</a>`,
+    parentUrl && `          <a class="pill" href="${e(parentUrl)}" target="_blank" rel="noopener">Original repo ${NEW_TAB}</a>`,
   ].filter(Boolean);
   const links = pills.length ? `      <div><h2 class="mono">Links</h2><p class="links">\n${pills.join('\n')}\n        </p></div>\n` : '';
   const values = {
-    name: e(d.name), blurb: e(d.blurb), role: e(d.role), sub: e(d.sub), overview: e(d.overview),
-    slug, mark: numeral, markId: numeral.toLowerCase(), suit: s.colours[0], paint: e(s.paintName),
+    name: e(d.name), blurb: e(d.blurb), label: e(d.label), sub: e(d.sub), overview: e(d.overview),
+    slug, markId: numeral.toLowerCase(), caption: e(caption),
     stats, facts, ...sections(d), stack, links,
     nextMark: next.mark, nextHref: next.href, nextName: next.name,
   };
@@ -295,6 +335,16 @@ function page(template, { slug, numeral, d, s, next, sourceUrl, liveUrl }) {
     return values[key];
   });
   return out;
+}
+
+const SUIT_RULE = /^\[data-mark="[a-z]+"\] \{ --suit: #[0-9a-f]{6}; \}\n/gm;
+
+/** Adds `sel { --suit: colour; }` after the last one-line suit rule in css/project.css. */
+function addSuitRule(css, sel, colour) {
+  const last = [...css.matchAll(SUIT_RULE)].at(-1);
+  if (!last) throw new AnchorError(CSS, '[data-mark="i"] { --suit: #rrggbb; }');
+  const at = last.index + last[0].length;
+  return `${css.slice(0, at)}${sel} { --suit: ${colour}; }\n${css.slice(at)}`;
 }
 
 /** Lists the page in sitemap.xml by its canonical address, before </urlset>. */
@@ -436,17 +486,20 @@ const shifted = (old, now, slug, index) =>
  * @param {string} root site root
  * @param {import('./draft-mark.js').MarkDraft} draft
  * @param {import('./suit.js').SuitSpec} spec
- * @param {{ svg: string, focus: string }} art
- * @param {{ sourceUrl?: string, liveUrl?: string }} [opts] a github.com repo URL for the Source link; an https URL for Live site
+ * @param {{ svg: string, focus: string, caption: string }} art
+ * @param {{ sourceUrl?: string, liveUrl?: string, parentUrl?: string }} [opts] a github.com repo URL for the
+ *   Source link; an https URL for the live link (labelled by host); a fork's parent github.com URL for Original repo
  * @returns {{ changed: string[], numeral: string }}
  */
-export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl } = {}) {
+export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl, parentUrl } = {}) {
   const d = checkDraft(draft);
   const s = checkSpec(spec);
   const focus = String(art?.focus ?? '');
   if (!/^\d{1,3}% \d{1,3}%$/.test(focus)) throw new TypeError(`Art focus "${focus}" must look like "39% 50%"`);
   const svg = sanitizeSvg(art?.svg);
   if (sourceUrl !== undefined && !SOURCE.test(String(sourceUrl))) throw new TypeError(`Invalid source URL: ${sourceUrl}`);
+  if (parentUrl !== undefined && !SOURCE.test(String(parentUrl))) throw new TypeError(`Invalid original repo URL: ${parentUrl}`);
+  const caption = checkCaption(art?.caption);
   const live = liveUrl === undefined ? undefined : checkLive(liveUrl);
 
   const slug = slugify(draft.slug || draft.name);
@@ -462,8 +515,9 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl } = {}
   const numeral = toRoman(index + 1);
   const oldTotal = toRoman(marks.length);
   const newTotal = toRoman(marks.length + 1);
+  // Every Mark's colour is a [data-mark] rule in css/project.css; the page carries no inline style.
+  src[CSS] = read(root, CSS);
   if (insert) {
-    src[CSS] = read(root, CSS);
     for (const dir of PAGE_DIRS) {
       if (!existsSync(join(root, dir))) continue;
       for (const f of readdirSync(join(root, dir)).sort()) if (SITE_PAGE.test(`${dir}/${f}`)) src[`${dir}/${f}`] = read(root, `${dir}/${f}`);
@@ -521,6 +575,8 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl } = {}
       const css = src[CSS].split(oldSel).join(newSel);
       const ls = css.lastIndexOf('\n', at) + 1;
       out[CSS] = css.slice(0, ls) + `${oldSel} { --suit: ${s.colours[0]}; }\n` + css.slice(ls);
+    } else {
+      out[CSS] = addSuitRule(src[CSS], oldSel, s.colours[0]);
     }
 
     // The tail's own pages, and every Next link into the tail, move up a numeral.
@@ -549,6 +605,9 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl } = {}
     out['tests/checks.js'] = append(out['tests/checks.js'], BLOCKS.markOf, slugLine);
     out['tests/run.js'] = append(src['tests/run.js'], BLOCKS.pages, `  '/${pageFile}',`);
     html = insertCard(html, card(slug, d));
+    const sel = `[data-mark="${numeral.toLowerCase()}"]`;
+    if (src[CSS].includes(sel)) throw new AnchorError(CSS, `${sel} is already in use`);
+    out[CSS] = addSuitRule(src[CSS], sel, s.colours[0]);
     const href = String(marks[0].links?.[0]?.[1] ?? '');
     if (!/^[a-z0-9/-]+\.html$/.test(href)) throw new Error(`js/marks.js: Mark I's case-study link "${href}" is not a site page`);
     next = { mark: String(marks[0].mark).toLowerCase(), href: `/${href}`, name: escapeHtml(marks[0].name) };
@@ -560,7 +619,7 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl } = {}
   out['index.html'] = html;
   out['sitemap.xml'] = insertSitemap(src['sitemap.xml'], slug);
 
-  out[pageFile] = page(readFileSync(TEMPLATE, 'utf8'), { slug, numeral, d, s, next, sourceUrl, liveUrl: live });
+  out[pageFile] = page(readFileSync(TEMPLATE, 'utf8'), { slug, numeral, d, next, sourceUrl, liveUrl: live, parentUrl, caption });
   out[artFile] = svg;
 
   // Re-read every edited block before anything touches the disk.

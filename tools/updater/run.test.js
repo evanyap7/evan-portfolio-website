@@ -103,7 +103,9 @@ function deps(over = {}) {
     draftMark: async (ctx) => DRAFT(ctx.name),
     pickSuit: () => SPEC,
     lastSuitModels: () => [],
-    generateArt: async () => ({ svg: '<svg/>', focus: '50% 50%' }),
+    existingSuits: () => [],
+    fetchParent: async () => { throw new Error('unexpected fetchParent'); },
+    generateArt: async () => ({ svg: '<svg/>', focus: '50% 50%', caption: 'Bars over a dark field' }),
     applyNewMark: (r, draft) => {
       writeFileSync(join(r, `work/${draft.slug}.html`), 'page');
       return { changed: ['js/marks.js', 'index.html', `work/${draft.slug}.html`, `img/art/${draft.slug}.svg`], numeral: 'VIII' };
@@ -324,6 +326,66 @@ test('an unsafe path from the generator stops that repo before anything is stage
   const d = deps({ applyNewMark: () => ({ changed: ['js/marks.js', '../outside.txt'], numeral: 'VIII' }) });
   assert.equal(await main([], d), 1);
   assert.equal(d.opened.length, 0);
+});
+
+/** applyNewMark that records its arguments and writes the page. */
+function recordingApply(seen) {
+  return (r, draft, spec, art, opts) => {
+    seen.push({ draft, spec, art, opts });
+    writeFileSync(join(r, `work/${draft.slug}.html`), 'page');
+    return { changed: ['js/marks.js', 'index.html', `work/${draft.slug}.html`, `img/art/${draft.slug}.svg`], numeral: 'VIII' };
+  };
+}
+
+test('a fork names its parent to the drafter and links the original repo on the page', async () => {
+  const seen = [];
+  const ctxs = [];
+  const asked = [];
+  const d = deps({
+    fetchParent: async (r) => { asked.push(r.fullName); return 'someone/valley'; },
+    draftMark: async (ctx) => { ctxs.push(ctx); return DRAFT(ctx.name); },
+    applyNewMark: recordingApply(seen),
+  });
+  d.repos = [repo('new-thing', { fork: true })];
+  assert.equal(await main(['--dry-run'], d), 0);
+  assert.deepEqual(asked, ['evanyap7/new-thing']);
+  assert.equal(ctxs[0].fork, true);
+  assert.equal(ctxs[0].parent, 'someone/valley');
+  assert.equal(seen[0].opts.parentUrl, 'https://github.com/someone/valley');
+  assert.equal(seen[0].opts.sourceUrl, 'https://github.com/evanyap7/new-thing');
+});
+
+test('a repo that is not a fork never looks up a parent and gets no original repo link', async () => {
+  const seen = [];
+  const ctxs = [];
+  const d = deps({
+    draftMark: async (ctx) => { ctxs.push(ctx); return DRAFT(ctx.name); },
+    applyNewMark: recordingApply(seen),
+  });
+  assert.equal(await main(['--dry-run'], d), 0);
+  assert.equal('parent' in ctxs[0], false);
+  assert.equal(seen[0].opts.parentUrl, undefined);
+});
+
+test('a fork whose parent cannot be found is still drafted, without an original repo link', async () => {
+  const seen = [];
+  const d = deps({ fetchParent: async () => undefined, applyNewMark: recordingApply(seen) });
+  d.repos = [repo('new-thing', { fork: true })];
+  assert.equal(await main(['--dry-run'], d), 0);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].opts.parentUrl, undefined);
+});
+
+test('the suit picker is given the suits already on the site', async () => {
+  const got = [];
+  const existing = [{ model: 'mark-1', hue: 30 }, { model: 'mark-7', hue: 4 }];
+  const d = deps({
+    existingSuits: () => existing,
+    lastSuitModels: () => ['mark-7'],
+    pickSuit: (ctx, neighbours, have) => { got.push({ neighbours, have }); return SPEC; },
+  });
+  assert.equal(await main(['--dry-run'], d), 0);
+  assert.deepEqual(got, [{ neighbours: ['mark-7'], have: existing }]);
 });
 
 test('in --dry-run a repo that already has an open draft PR is skipped without a Claude or EGO call', async () => {
