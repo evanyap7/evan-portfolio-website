@@ -2,9 +2,9 @@
 
 **Live:** <https://www.evanyap.com>
 
-An Iron Man themed portfolio, built as **Editions**: the home page is a deck of paper sheets that slide up over a dark hero. Projects are suits, one per Mark (the last, "Other builds", gathers the smaller ones), each a 3D model you drag to turn. Every project has its own page, and five of them (E.G.O, the research agent, Parallel Match, the Univers revamp and Chaperone) carry a full write-up: overview, how it works, trade-offs, evidence with its limits, my part, stack and links. Plain HTML, CSS and JavaScript as ES modules: no framework and no build step. The only npm packages are dev tools for the checks. three.js and the fonts load from CDNs. The site animates whatever the device's Reduce Motion setting says; the Pause background button stops the scene.
+An Iron Man themed portfolio, built as **Editions**: the home page is a deck of paper sheets that slide up over a dark hero. Projects are suits, one per Mark (the last, "Other builds", gathers the smaller ones), each a 3D model you drag to turn. Every project has its own page, and five of them (E.G.O, the research agent, Parallel Match, the Univers revamp and Chaperone) carry a full write-up: overview, how it works, trade-offs, evidence with its limits, my part, stack and links. Plain HTML, CSS and JavaScript as ES modules: no framework and no build step. The only npm packages are dev tools for the checks. three.js and the fonts load from CDNs. The site animates whatever the device's Reduce Motion setting says.
 
-![The hero: the Hall of Armor behind Evan's name and headline, with the section rail along the bottom](docs/hero.png)
+![The hero: Evan's name set across the screen with his portrait standing in front of it, the pitch at the bottom left and the resume button at the top right](docs/hero.png)
 
 ![The Projects chapter: a picker of the projects, the project's name set huge behind its suit, and three figures](docs/projects.png)
 
@@ -13,10 +13,9 @@ An Iron Man themed portfolio, built as **Editions**: the home page is a deck of 
 - **A deck of sheets.** The hero stays put while the next sheet covers it and darkens it a little. The suit and its figures drift at their own rates. On a phone nothing floats: the opener keeps only the picker, the name and the suit, because the sheet right below repeats the figures.
 - **Eight suits, one per Mark.** Pick a project and the suit assembles from the code that draws it, then stands there to drag or turn with the arrow keys. A plain list of every project sits below the picker for browsers without it, and for crawlers.
 - **A case study per project.** Claims are limited to what the repos show, and each page says what its numbers do not prove (a self-written eval set, synthetic data, no accuracy claim).
-- **The reactor is the door.** A first visit finds the room dark ("Systems offline"). Press and hold the reactor (or hold Space on it) and it charges; at 100% the room comes up. It never opens by itself, so the resume and email stay reachable throughout.
-- **A room that answers the pointer.** A shot per section that leans away from the cursor, a light that follows it and dust that parts round it.
+- **A suit under the pointer.** The portrait stands in front of the name. Move the pointer over the hero, or tap the portrait, and a red and gold suit shows over it through a circle, with the helmet open on the face.
 - **Looping project diagrams** drawn as inline SVG, played only while on screen, each with a pause button.
-- **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 7,000 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, the gate, the scene, the picker and the project pages. It also runs with the device asking for Reduce Motion (ignored) and with three.js blocked.
+- **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 8,600 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, that the page opens with nothing to press first, the hero and its suit, the picker and the project pages. It also runs with the device asking for Reduce Motion (ignored) and with three.js blocked.
 
 ## How it was built
 
@@ -39,9 +38,9 @@ npm run check:browser            # the full headless-Chrome suite, about 8 minut
 | --- | --- |
 | `index.html` | Main page: hero, About, Projects, Experience, Toolkit, Contact |
 | `work/`, `case-studies/` | One page per project, and the trading agent case study |
-| `css/` | `base.css` (tokens), `layout.css`, `home.css`, `editions.css` (the sheets and the Projects opener), `project.css` (project pages and the write-up styles), `figures.css`, `reactor.css`, `lab.css` |
-| `js/` | `main.js` starts everything; `reactor*.js` the hero's 3D model; `gate.js`, `motion.js`, `reel.js` + `scenes.js` (diagram player) |
-| `js/lab.js`, `js/scene-gl.js`, `img/scene/` | The scene: a shot per section with its depth map, drawn in depth (the camera's lean, push and travel, the reactor's light), About's spots, and the door |
+| `css/` | `base.css` (tokens), `layout.css`, `home.css`, `editions.css` (the sheets and the Projects opener), `project.css` (project pages and the write-up styles), `figures.css`, `lab.css` |
+| `js/` | `main.js` starts everything; `motion.js`, `reel.js` + `scenes.js` (diagram player) |
+| `js/lab.js`, `js/helmet.js`, `img/evan-holo.webp`, `img/evan-suit.webp` | The hero: the live page's state, the portrait cutout, and the suit the pointer uncovers over it |
 | `js/marks.js`, `js/projects.js`, `js/deck.js` | The seven projects' data, the picker, and the sheets covering the hero |
 | `js/suit.js`, `js/hall-*.js`, `models/hall/` | The live suit (code that forms into a 3D model) and the suit models |
 | `img/`, `resume/` | Icons, logos, share image, resume PDF |

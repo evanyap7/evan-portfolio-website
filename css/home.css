@@ -2,7 +2,7 @@
 
 /* Hero -------------------------------------------------------------- */
 /* The hero's base: its box, name, lede and pills are laid out in
-   editions.css; the arc reactor in it (reactor.css) sets its own --core. */
+   editions.css. */
 .hero {
   display: flex;
   flex-direction: column;
@@ -12,15 +12,13 @@
   min-height: calc(100svh - var(--nav) - var(--nav-top));
   position: relative;
   isolation: isolate;
-  /* Clipped at the sides only, so the reactor's glow may spill above and
-     below and never ends in a hard line. */
+  /* Clipped at the sides only. */
   overflow: hidden;
   overflow: clip visible;
   padding: 32px var(--gutter) 64px;
   text-align: center;
 }
 
-/* The reactor's canvas reaches past its stage; the words sit over it. */
 .hero__title,
 .hero__lede,
 .hero__actions {
@@ -92,7 +90,7 @@
 
 /* Load: the words rise in under the headline, once. */
 @media all {
-  .hero > :not(.hero__stage, .hero__title) {
+  .hero > :not(.hero__title) {
     animation: rise 900ms var(--ease-out) backwards;
   }
 

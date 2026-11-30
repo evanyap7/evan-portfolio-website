@@ -1,12 +1,12 @@
-/* The home page as an "Editions" release page: a boxed hero with a section
-   index, a rail that docks once the hero has passed, and sections that are
+/* The home page as an "Editions" release page: a hero of one screen (the
+   name, the portrait), a rail that docks once the hero has passed, and sections that are
    sheets, each sliding up over the one before. Projects is one chapter that
    holds every Mark (dark opener, light content, dark interlude).
 
    Loaded last, on the home page only: it restyles what base.css, layout.css,
-   home.css, reactor.css, lab.css and fx.css set up, and leaves those files
+   home.css, lab.css and fx.css set up, and leaves those files
    (which the project pages share) alone. The hero's rules use its id so they
-   outrank the `:root.lab .hero` rules in lab.css and reactor.css. */
+   outrank the `:root.lab .hero` rules in lab.css. */
 
 :root {
   --rail: 72px;
@@ -31,52 +31,53 @@
 :root:root { scroll-padding-top: 0; }
 html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 
-/* Hero ---------------------------------------------------------------- */
-#top { display: grid; align-items: stretch; justify-content: stretch; min-height: 100svh; padding: var(--pad); text-align: left; }
-#top::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    linear-gradient(180deg, hsl(var(--h) 45% 3% / 0.5) 0%, hsl(var(--h) 45% 3% / 0.1) 34%, hsl(var(--h) 45% 3% / 0.35) 62%, hsl(var(--h) 45% 3% / 0.92) 100%),
-    linear-gradient(90deg, hsl(var(--h) 45% 3% / 0.6) 0%, transparent 55%); }
+/* Hero ----------------------------------------------------------------
+   One screen: the name set as wide as the box, the portrait standing in
+   front of it from the foot of the screen, a small row above and the pitch
+   below. The parts are the box's own grid items, so a narrow screen can put
+   them in another order. --name is the name's type size, the measure the
+   rest is set from: 0.218 of the box's width makes "EVAN YAP" fill it. */
+#top { --name: min((100vw - 2 * var(--pad)) * 0.218, 46svh); display: grid; align-items: stretch; justify-content: stretch; min-height: 100svh; padding: var(--pad); text-align: left; background: var(--ink); }
 /* The next sheet's shadow: the hero and the opener darken as they are covered. */
 #top::after, .opener::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--ink); opacity: calc(var(--cover, 0) * 0.72); pointer-events: none; }
-/* The arc reactor is a toy in the hero, never in the way: it takes the
-   room the box leaves free (the 1fr row), and is sized from that room, so it
-   never pushes the name or the index. On a wide screen it stands to the right
-   of the name; narrower, it sits above it. Too little room and it goes. */
-:root.lab #top > .box { max-width: none; }
 
-.box { position: relative; z-index: 2; display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); min-width: 0; scale: calc(1 - var(--cover, 0) * 0.04); transform-origin: 50% 35%; }
-.box__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px var(--pad); color: var(--text); }
-.box__top span:first-child { margin-right: auto; }
-.pause { white-space: nowrap; margin: -8px 0; padding: 7px 11px; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--text); background: hsl(0 0% 100% / 0.1); border: 0; border-radius: 6px; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
-.pause:hover { background: var(--text); color: var(--bg); }
-#top .hero__stage { position: relative; z-index: 2; grid-row: 2; display: grid; place-items: center; align-content: center; gap: 10px; min-height: 0; max-width: none; height: auto; margin: 0; container-type: size; pointer-events: none; }
-#top .hero__stage .reactor { --core: min(clamp(104px, 30vw, 150px), 64cqh); position: relative; top: auto; left: auto; translate: none; width: calc(var(--core) * 1.5); margin: calc(var(--core) * -0.25); }
-#top .reactor__hit { pointer-events: auto; }
-/* A short stage keeps the reactor and drops its line; too short for a 44px
-   button, the reactor goes and the words keep the room. */
-@container (max-height: 150px) {
-  #top .hero__stage .reactor { --core: min(clamp(104px, 30vw, 150px), 92cqh); }
-  #top .hero__stage .reactor__status { display: none; }
-}
-@container (max-height: 52px) { #top .hero__stage > * { display: none; } }
-@media (min-width: 1024px) {
-  #top .hero__stage { grid-row: 2 / 4; grid-column: 1; justify-self: end; width: 40%; }
-  #top .hero__stage .reactor { --core: min(clamp(170px, 17vw, 260px), 56cqh); }
-}
-.box__mid { grid-row: 3; align-self: end; min-width: 0; padding: var(--pad); padding-bottom: clamp(20px, 3vw, 44px); }
-#top .hero__title { margin: 0 0 0 -0.04em; font: 900 clamp(64px, 13vw, 232px)/0.84 var(--display); letter-spacing: -0.055em; color: var(--text); text-wrap: nowrap; }
-#top .hero__lede { max-width: 18ch; margin: clamp(16px, 2vw, 28px) 0 0; font: 500 clamp(22px, 2.5vw, 38px)/1.12 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
-#top .hero__actions { justify-content: flex-start; margin-top: clamp(20px, 2.4vw, 32px); font-size: 17px; }
+.box { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 24px; min-width: 0; min-height: calc(100svh - 2 * var(--pad)); scale: calc(1 - var(--cover, 0) * 0.04); transform-origin: 50% 35%; }
+.box > * { position: relative; z-index: 3; min-width: 0; margin: 0; }
+/* The role's two halves wrap as wholes. The dot between them sits in the
+   second half's left padding, and the line is shifted and clipped by that
+   much, so a half that starts a line shows no dot before it. */
+.box__role { --dot: 0.9em; grid-area: 1 / 1; align-self: center; display: flex; flex-wrap: wrap; max-width: 30ch; margin-left: calc(var(--dot) * -1); color: var(--text-2); clip-path: inset(0 0 0 var(--dot)); }
+.box__role > span { position: relative; padding-left: var(--dot); }
+.box__dot { position: absolute; left: 0; width: var(--dot); text-align: center; }
+.box__nav { grid-area: 1 / 2; align-self: center; display: flex; gap: clamp(4px, 1.4vw, 20px); }
+.box__nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font: 500 17px/1 var(--font-sans); color: var(--text); text-decoration: none; border-radius: 6px; transition: background-color 0.2s; }
+.box__nav a:hover { background: hsl(0 0% 100% / 0.1); }
+#top .hero__actions { grid-area: 1 / 3; align-self: center; justify-self: end; justify-content: flex-end; align-items: center; flex-wrap: nowrap; gap: 6px; margin: 0; font-size: 17px; }
+/* One button, the resume; the email beside it is a plain link. */
+#top .hero__actions .pill:not(.pill--solid) { padding-inline: 14px; border-color: transparent; }
+#top .hero__actions .pill:not(.pill--solid):hover { background: hsl(0 0% 100% / 0.1); }
 
-#top .box > * { grid-column: 1; }
-#top .index { grid-row: 4; }
-.index { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.index__cell { display: grid; align-content: end; height: 100%; min-height: 112px; padding: 12px 14px 14px; text-decoration: none; color: var(--text-2); transition: background-color 0.25s, color 0.25s; }
-.index__cell:hover, .index__cell:focus-visible { background: var(--text); color: var(--bg); }
-.index__cell:focus-visible, .inter__next:focus-visible { outline-color: var(--bg); outline-offset: -5px; }
-.index__cell > span { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; font: 500 clamp(17px, 1.32vw, 19px)/1.15 var(--font-sans); letter-spacing: -0.015em; }
-.index small { font: 400 15px/1.2 var(--font-sans); color: var(--muted); }
+#top .hero__title { grid-area: 2 / 1 / 3 / -1; z-index: 1; margin: clamp(10px, 1.6vw, 24px) 0 0; font: 900 var(--name)/0.8 var(--display); letter-spacing: -0.045em; text-transform: uppercase; text-align: center; text-wrap: nowrap; color: var(--text);
+  /* The E's side bearing and the tracking after the P leave the letters right of centre. */
+  translate: -0.048em 0; }
+
+/* The portrait: a cutout, as tall as the room under the top row, with its
+   head over the foot of the letters. Its own edges cut the suit off at the
+   sides, so those fade into the ground. */
+.hero__figure { grid-area: 3 / 1 / 5 / -1; z-index: 2; align-self: stretch; justify-self: center; height: auto; min-height: min(300px, 70svh); aspect-ratio: 880 / 1000; margin: calc(var(--name) * -0.3) 0 calc(-1 * var(--pad)); }
+.hero__portrait, .hero__helmet { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.hero__portrait { -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
+/* The suit, through a circle that follows the pointer (helmet.js sets
+   where and how wide). Its picture (1232 x 1120) is the portrait's plus 120
+   rows on top for the raised faceplate and 132 and 220 columns at the sides
+   for the whole shoulders, so it starts higher and stands wider. */
+.hero__helmet { left: -15%; width: 140%; top: -12%; height: 112%; opacity: 0; transition: opacity 0.35s ease;
+  -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent);
+  mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent); }
+.hero__figure.is-revealing .hero__helmet { opacity: 1; transition-duration: 0.15s; }
+
+#top .hero__lede { grid-area: 4 / 1; align-self: end; max-width: 18ch; margin: 0; padding-bottom: clamp(4px, 1vw, 14px); font: 500 clamp(20px, 2.1vw, 32px)/1.14 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
+.inter__next:focus-visible { outline-color: var(--bg); outline-offset: -5px; }
 
 
 /* Rail ---------------------------------------------------------------- */
@@ -287,17 +288,38 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* Narrow: the rail becomes a top bar ------------------------------------ */
 @media (max-width: 1023px) {
   :root:root { scroll-padding-top: var(--bar); }
-  #top .hero__title { font-size: clamp(64px, 19vw, 132px); }
-  .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .index li:last-child { grid-column: 1 / -1; }
-  .index__cell { min-height: 48px; padding: 13px 12px 14px; }
-  .box__top span + span { display: none; }
-  .pause { margin: -12px 0; padding: 12px 14px; }
+  /* The hero in one column: the row above the name, the name, the portrait
+     in the room that is left, then the pitch and the two actions on the
+     plain ground under it. The portrait no longer reaches the foot of the
+     screen, so its lower edge fades out. */
+  .box { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; column-gap: 16px; }
+  .box__role { grid-area: 1 / 1; }
+  .box__nav { grid-area: 1 / 2; margin-right: -10px; }
+  #top .hero__title { grid-area: 3 / 1 / 4 / -1; }
+  .hero__figure { grid-area: 4 / 1 / 5 / -1; min-height: min(240px, 60svh); margin-bottom: 0; }
+  .hero__portrait {
+    -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(#000 72%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(#000 72%, transparent);
+    mask-composite: intersect; }
+  /* The suit ends at the same foot. Its last rows are already in shadow, so
+     a short fade is enough, and it leaves the chest light whole. */
+  .hero__helmet {
+    -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), linear-gradient(#000 90%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), linear-gradient(#000 90%, transparent);
+    mask-composite: intersect; }
+  #top .hero__lede { grid-area: 5 / 1; max-width: 22ch; }
+  #top .hero__actions { grid-area: 6 / 1 / 7 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; padding-top: 12px; }
 }
 @media (max-width: 599px) {
-  .box__top { align-items: start; padding-block: 14px; }
-  .box__top span:first-child { font-size: 0.8125rem; line-height: 1.4; max-width: 30ch; }
-  .pause { margin-block: -6px; }
+  /* A phone sets the name on two lines, each word as wide as the screen
+     allows ("EVAN" is 2.5 of its own size wide), and the head over less of it. */
+  #top { --name: min((100vw - 2 * var(--pad)) * 0.39, 18svh); }
+  .box__role { grid-area: 1 / 1 / 2 / -1; max-width: none; }
+  .box__nav { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin: 4px 0 0 -10px; }
+  #top .hero__title { justify-self: center; width: min-content; text-wrap: wrap; translate: -0.025em 0; }
+  .hero__figure { margin-top: calc(var(--name) * -0.2); }
 }
 @media (max-width: 1023px) {
   .nav.rail { inset: 0 0 auto 0; grid-template-columns: 1fr auto; grid-template-rows: none; align-items: center; justify-items: start; width: auto; height: var(--bar); padding: 0 8px 0 16px; border-right: 0; translate: 0 -100%; }
@@ -374,5 +396,4 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 }
 
 /* Small muted text over photographs reads as the body colour, not the muted grey. */
-.opener__hint, .index small { color: var(--text-2); }
-.index__cell:hover small, .index__cell:focus-visible small { color: inherit; }
+.opener__hint { color: var(--text-2); }

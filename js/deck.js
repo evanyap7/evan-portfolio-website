@@ -2,8 +2,7 @@
 // frame. The rail docks once the hero has passed; on a screen that pins them,
 // the hero and the Projects opener darken and draw back a little as the next
 // sheet covers them; and the suit and its figures drift at their own rates.
-// It also tells the scene (lab.js) when the hero is covered, so the hero's
-// loop does not play behind a sheet.
+// It also marks the page `hero-covered` once a sheet hides the hero.
 
 import { whenActive } from './gate.js';
 
@@ -51,7 +50,6 @@ export function initDeck() {
     if (now !== covered) {
       covered = now;
       root.classList.toggle('hero-covered', now);
-      document.dispatchEvent(new CustomEvent('deck:cover', { detail: now }));
     }
 
     if (!drifters.length || !stage) return;
