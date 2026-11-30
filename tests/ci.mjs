@@ -62,8 +62,8 @@ try {
   }
 
   // The fallbacks, each on a fresh page of its own: with reduced motion, and
-  // with three.js failing to load from the CDN. The scene needs neither, so
-  // it stays; reduced motion keeps the Projects picker, and a failed fetch
+  // with three.js failing to load from the CDN. The live page needs neither,
+  // so it stays; reduced motion keeps the Projects picker, and a failed fetch
   // leaves the Mark's still in place of a live suit.
   const fallbacks = [
     { name: 'device asks for reduced motion (ignored)', options: { reducedMotion: 'reduce' }, settle: 1500, shows: '#work .opener__name' },

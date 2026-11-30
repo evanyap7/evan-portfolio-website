@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutPhoto', 'proof', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'reactor', 'scene', 'scenePause', 'sceneCover', 'openerStage', 'picker'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutPhoto', 'proof', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -30,13 +30,11 @@ const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targ
 
 // One-off runs: a size, a URL and the checks to run there. The `gate*`
 // runs keep their old names but now check the opposite: the site is open on
-// load and the reactor is an optional toy that blocks nothing.
+// load, with nothing to press first.
 const EXTRA = [
   ...PAGES.flatMap((src) => SIZES.map(([width, height]) => ({ width, height, src, names: PAGE_CHECKS }))),
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
-  { width: 1440, height: 800, src: '/', names: ['gateKeys'] },
-  { width: 393, height: 852, src: '/', names: ['gateKeys'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },
   { width: 393, height: 852, src: '/', names: ['gateWaits'] },
   { width: 1440, height: 800, src: '/', names: ['discovery'] },

@@ -276,8 +276,8 @@ h1, h2, h3, h4 {
   color: var(--dim);
 }
 
-/* The device's Reduce Motion setting is ignored (the Pause background
-   button is the visitor's control), so this block never matches. */
+/* The device's Reduce Motion setting is ignored, so this block never
+   matches. */
 @media not all {
   *,
   *::before,

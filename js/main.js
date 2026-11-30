@@ -5,6 +5,7 @@ import { initDeck } from './deck.js';
 import { initFx } from './fx.js';
 import { initGate } from './gate.js';
 import { initGlide } from './glide.js';
+import { initHelmet } from './helmet.js';
 import { initHud } from './hud.js';
 import { initIndex } from './index.js';
 import { initKit } from './kit.js';
@@ -12,7 +13,6 @@ import { initLab } from './lab.js';
 import { initMenu } from './menu.js';
 import { initMotion } from './motion.js';
 import { initProjects } from './projects.js';
-import { initReactor } from './reactor.js';
 import { initReveal } from './reveal.js';
 import { initSuit } from './suit.js';
 
@@ -58,7 +58,7 @@ initCopy();
 initReveal();
 initMotion();
 initFx();
-initReactor();
+initHelmet();
 // The suit listens for the picker's choice, so it is set up first: a link to
 // one project picks its Mark as the picker starts.
 initSuit();

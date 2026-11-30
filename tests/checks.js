@@ -3,8 +3,8 @@
 // a list of { name, pass, detail }. run.js decides which checks run where.
 
 const WIDE = 1024;
-// The sections in page order. Only the hero has a shot in the scene; the rest
-// are sheets laid over it.
+// The sections in page order. The hero is the dark ground; the rest are
+// sheets laid over it.
 const SECTIONS = ['top', 'about', 'experience', 'work', 'toolkit', 'contact'];
 const CARDS = ['assistant-bot', 'trading-agent', 'website-revamp', 'parallel-match', 'research-agent', 'v-bay', 'chaperone', 'valley', 'watchpartyyy', 'others'];
 // The Mark each old card link (#work-<slug>) picks in the Projects picker
@@ -51,10 +51,12 @@ export function removed(win) {
     '.mark', '.mark__stroke', '.ambient', '.project__row', '.project__panel', '.project__icons', '.others__icons',
     '.keyboard', '.marquee', '[data-kinetic]', '[data-shader]', '[data-tabs]', '.chip', '.credentials',
     '[data-wave]', '.wave', '.tag img',
+    // The arc reactor that sat on the hero's portrait, and its colour cells.
+    '[data-reactor]', '.reactor', '[data-reactor-hit]', '[data-reactor-status]', '.hero__stage', '[data-hue]', '.cells',
   ];
-  const files = ['sheets.css', 'keyboard.css', 'marquee.css', 'hero.css', 'sections.css', 'contact.css', 'motion.css'];
+  const files = ['sheets.css', 'keyboard.css', 'marquee.css', 'hero.css', 'sections.css', 'contact.css', 'motion.css', 'reactor.css'];
   const hrefs = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'));
-  const scripts = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => /\/(lean|work|wave)\.js/.test(name));
+  const scripts = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => /\/(lean|work|wave|reactor|reactor-scene)\.js/.test(name));
   const blurred = [...doc.querySelectorAll('body *')].filter((el) => {
     const style = win.getComputedStyle(el);
     return (style.backdropFilter && style.backdropFilter !== 'none') || (style.webkitBackdropFilter && style.webkitBackdropFilter !== 'none');
@@ -63,7 +65,7 @@ export function removed(win) {
   return [
     ...gone.map((selector) => result(`removed: ${selector}`, !doc.querySelector(selector))),
     result('removed: old stylesheets', !hrefs.some((href) => files.some((file) => href.endsWith(file))), hrefs.join(' ')),
-    result('removed: lean.js, work.js and wave.js', scripts.length === 0, scripts.join(' ')),
+    result('removed: lean.js, work.js, wave.js and the reactor scripts', scripts.length === 0, scripts.join(' ')),
     result('removed: Switzer and Fragment Mono', !fonts),
     result('no backdrop-filter', blurred.length === 0, `${blurred.length} elements`),
   ];
@@ -86,7 +88,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .index__cell, .marks button, .pause, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -103,7 +105,7 @@ export function targets(win) {
 }
 
 // No paper, desk or pastel colour survives in a stylesheet or a diagram,
-// and the page is near-black (tinted by the reactor's hue).
+// and the page is near-black.
 export function palette(win) {
   const doc = win.document;
   let css = '';
@@ -510,32 +512,6 @@ export function proof(win) {
   return [result('About proof strip: four counted figures with labels', items.length === 4 && items.every((item) => item.querySelector('dd [data-count]') && item.querySelector('dt')?.textContent.trim()))];
 }
 
-// The hero's arc reactor: its still is decorative, the reactor is one
-// labelled button, and the colour cells are gone.
-export function reactor(win) {
-  const doc = win.document;
-  const root = doc.querySelector('[data-reactor]');
-  if (!root) return [result('reactor present', false)];
-  const poster = root.querySelector('.reactor__poster');
-  const hit = root.querySelector('[data-reactor-hit]');
-  return [
-    result('reactor still is decorative', poster && poster.getAttribute('alt') === '' && poster.complete && poster.naturalWidth > 0),
-    // The live canvas, once there, must paint above the still.
-    result('live reactor paints above the still', !root.querySelector('canvas') || (parseInt(win.getComputedStyle(root.querySelector('canvas')).zIndex, 10) || 0) > (parseInt(win.getComputedStyle(poster).zIndex, 10) || 0), root.querySelector('canvas') ? win.getComputedStyle(root.querySelector('canvas')).zIndex : 'no canvas'),
-    result('reactor is a labelled button', hit?.tagName === 'BUTTON' && /hold/i.test(hit.getAttribute('aria-label') || '')),
-    result('no colour cells', !doc.querySelector('[data-hue], .cells')),
-  ];
-}
-
-// Presses and holds the reactor for ms, then lets go.
-async function holdReactor(win, ms) {
-  const hit = win.document.querySelector('[data-reactor-hit]');
-  const at = { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true };
-  hit.dispatchEvent(new win.PointerEvent('pointerdown', at));
-  await wait(ms);
-  hit.dispatchEvent(new win.PointerEvent('pointerup', at));
-}
-
 // The site is open on load: no gate, nothing hidden, inert or scroll locked,
 // and the resume and email are in reach on the first screen. A fresh visit
 // (no session) gets exactly what a return visit gets.
@@ -550,61 +526,26 @@ export async function gate(win) {
     return Boolean(top && (top === el || el.contains(top)));
   };
   const locked = [root, doc.body].some((el) => win.getComputedStyle(el).overflowY === 'hidden');
+  // The hero wipes in from the top over its first second, so its bottom row
+  // is not yet drawn, and cannot be hit, until that has run. "At once" means
+  // with no gate to pass, so the links are tested once the entrance is over.
+  const entering = () => (doc.querySelector('#top .box')?.getAnimations() ?? []).some((animation) => animation.playState === 'running');
+  await until(() => !entering(), 3000);
   return [
     result('open: no gate markup or "offline" copy', !doc.querySelector('[data-gate], .gate, [data-gate-meter]') && !/systems offline/i.test(doc.body.textContent)),
     result('open: never gated', !root.classList.contains('gated') && !root.classList.contains('gate-ready')),
-    // The rail docks once the hero is passed (the hero's own index is the
-    // nav on the first screen), but it is never inert or taken out.
+    // The rail docks once the hero is passed (the hero's own row of links is
+    // the nav on the first screen), but it is never inert or taken out.
     result('open: nav not inert', !doc.querySelector('.nav').inert && !doc.querySelector('.nav').closest('[inert]') && win.getComputedStyle(doc.querySelector('.nav')).display !== 'none'),
     result('open: every section shown and not inert', [...doc.querySelectorAll('main > section')].every((section) => !section.inert && win.getComputedStyle(section).visibility !== 'hidden' && win.getComputedStyle(section).display !== 'none')),
     result('open: the page scrolls', !locked && doc.documentElement.scrollHeight > win.innerHeight * 2),
-    result('open: name, pitch and index on the first screen', [...doc.querySelectorAll('.hero__title, .hero__lede, #top .index')].every((el) => !hidden(el))),
+    result('open: name, pitch and nav on the first screen', ['.hero__title', '.hero__lede', '#top .box__nav'].every((selector) => !hidden(doc.querySelector(selector)))),
     result('open: resume reachable at once', reachable(doc.querySelector('.hero__actions a[href$=".pdf"]'))),
     result('open: email reachable at once', reachable(doc.querySelector('.hero__actions [data-contact-link]'))),
   ];
 }
 
-// The reactor is an optional toy beside the name: a 44px button that covers
-// none of the hero's words or links, and a hold (pointer, or Space on its
-// button) fires a pulse. Using it, or not, changes nothing else.
-export async function gateKeys(win) {
-  const doc = win.document;
-  const root = doc.documentElement;
-  const hero = doc.querySelector('#top');
-  const hit = doc.querySelector('[data-reactor-hit]');
-  // Measured against the words themselves, not their boxes: the name's box
-  // runs the width of the hero, its letters do not.
-  const overlap = (a, b) => {
-    const p = a.getBoundingClientRect();
-    const range = doc.createRange();
-    range.selectNodeContents(b);
-    return [...range.getClientRects()].some((q) => q.width && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom);
-  };
-  const words = [...doc.querySelectorAll('.hero__title, .hero__lede, .hero__actions, #top .index, #top .box__top')];
-  const out = [
-    result('toy: reactor shown, at least 44px and in reach', hit && shown(hit) && !hit.closest('[inert]') && hit.offsetHeight >= 44 && hit.offsetWidth >= 44, hit ? `${hit.offsetWidth}×${hit.offsetHeight}` : 'missing'),
-    result('toy: covers none of the hero\'s words or links', hit && words.every((el) => !shown(el) || !overlap(hit, el)), words.filter((el) => shown(el) && overlap(hit, el)).map((el) => el.className).join(', ')),
-    result('toy: says what it does', /hold/i.test(doc.querySelector('[data-reactor-status]')?.textContent ?? '')),
-  ];
-  const pulsed = () => hero.classList.contains('is-pulsed') || Boolean(doc.querySelector('.reactor__wave'));
-  hero.classList.remove('is-pulsed');
-  await holdReactor(win, 700);
-  const byPointer = await until(pulsed, 800);
-  hero.classList.remove('is-pulsed');
-  hit.focus();
-  hit.dispatchEvent(new win.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-  await wait(600);
-  hit.dispatchEvent(new win.KeyboardEvent('keyup', { key: ' ', bubbles: true }));
-  const byKey = await until(() => hero.classList.contains('is-pulsed'), 800);
-  out.push(
-    result('toy: holding it fires a pulse', byPointer),
-    result('toy: holding Space on it fires a pulse', byKey),
-    result('toy: using it locks nothing', !root.classList.contains('gated') && win.getComputedStyle(doc.body).overflowY !== 'hidden'),
-  );
-  return out;
-}
-
-// Nothing waits on the reactor: with no input at all the page stays open,
+// Nothing waits on the visitor: with no input at all the page stays open,
 // and a scroll, a click elsewhere or typing changes nothing.
 export async function gateWaits(win) {
   const doc = win.document;
@@ -655,98 +596,105 @@ export async function discovery(win) {
   ];
 }
 
-// The scene: a photograph of the workshop fixed behind the hero; the other
-// sections are sheets laid over it. Every browser that runs modules gets it;
-// reduced motion keeps it, still: no clip, no drift.
-export async function scene(win) {
+// The hero: the portrait stands in front of the name on a flat ground, with
+// no scene behind it. A suit with its helmet open lies over the portrait
+// (taller and wider than it, by the raised faceplate and the shoulders), out
+// of sight until a pointer is over the hero or a finger taps the portrait, and
+// then it shows only through a circle at that spot.
+export async function hero(win) {
   const doc = win.document;
   const root = doc.documentElement;
-  const still = win.matchMedia('not all').matches;
   const ready = await until(() => root.classList.contains('lab-ready'), 6000);
-  const scenes = doc.querySelectorAll('.scene');
-  const el = scenes[0];
-  const style = el && win.getComputedStyle(el);
-  const box = el?.getBoundingClientRect();
-  // The visible width. Headless Chrome reports root.clientWidth without the
-  // scrollbar it still lays out, so the visual viewport is the honest number.
-  const vw = Math.round(win.visualViewport?.width ?? root.clientWidth);
-  const vh = root.clientHeight;
-  const shots = [...doc.querySelectorAll('.scene__shot')].map((shot) => shot.dataset.shot).join(',');
-  const moving = Boolean(doc.querySelector('.scene__video'));
+  const top = doc.getElementById('top');
+  const figure = doc.querySelector('#top [data-helmet]');
+  const portrait = figure?.querySelector('.hero__portrait');
+  const helmet = figure?.querySelector('.hero__helmet');
+  if (!portrait || !helmet) return [result('hero: the portrait and its suit are there', false, 'missing')];
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  const revealing = () => figure.classList.contains('is-revealing');
+  const opacity = () => Number(win.getComputedStyle(helmet).opacity);
+  const leave = () => top.dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
+  // An earlier check's pointer, or the one sweep after load, may have it open.
+  leave();
+  await until(() => !revealing(), 4000);
+  const rest = await until(() => opacity() === 0, 1000);
+  const name = doc.querySelector('.hero__title').getBoundingClientRect();
+  const a = portrait.getBoundingClientRect();
+  const b = helmet.getBoundingClientRect();
+  // The suit shares the portrait's foot, starts above its head and stands a
+  // little past its sides, by the shoulders.
+  const same = Math.abs(a.bottom - b.bottom) <= 1
+    && b.top < a.top && a.top - b.top < a.height * 0.2
+    && b.left < a.left && a.left - b.left < a.width * 0.25
+    && b.right > a.right && b.right - a.right < a.width * 0.35;
+  const style = win.getComputedStyle(helmet);
+  const masked = /radial-gradient/.test(`${style.maskImage} ${style.webkitMaskImage}`);
+  // A mouse over the face.
+  const x = a.left + a.width * 0.52;
+  const y = a.top + a.height * 0.2;
+  const at = () => parseFloat(helmet.style.getPropertyValue('--mx'));
+  figure.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y }));
+  const opened = revealing() && await until(() => opacity() > 0.9, 1000);
+  // The circle's place is counted from the suit's own left edge.
+  const placed = await until(() => Math.abs(at() - (x - b.left)) <= 2, 1500);
+  leave();
+  const closed = !revealing();
+  // A finger on the face.
+  figure.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
+  const tapped = revealing();
+  const tapClosed = await until(() => !revealing(), 2500);
   return [
-    result('scene is ready within 6 s', ready && root.classList.contains('lab')),
-    result('one scene', scenes.length === 1, `${scenes.length}`),
-    result('scene is fixed, hidden from readers and lets clicks through',
-      style?.position === 'fixed' && el.getAttribute('aria-hidden') === 'true' && style.pointerEvents === 'none',
-      style ? `${style.position} ${el.getAttribute('aria-hidden')} ${style.pointerEvents}` : 'missing'),
-    result('scene fills the screen', box && Math.abs(box.width - vw) <= 1 && Math.abs(box.height - vh) <= 1,
-      box ? `${Math.round(box.width)}×${Math.round(box.height)} of ${vw}×${vh}` : 'missing'),
-    result('one shot, the hero\'s', shots === 'top', shots),
-    result(still ? 'reduced motion: no clip' : 'the hero clip is there', still ? !doc.querySelector('.scene__video') : moving),
+    result('hero is ready within 6 s', ready && root.classList.contains('lab')),
+    result('hero: no scene behind it', !doc.querySelector('.scene, .scene__video, [data-scene-pause]')),
+    result('hero: the portrait is loaded, shown and described', portrait.complete && portrait.naturalWidth > 0 && shown(portrait) && portrait.alt.trim().length > 0,
+      `${portrait.naturalWidth}×${portrait.naturalHeight}`),
+    result('hero: the portrait stands over the foot of the name', a.top < name.bottom && a.bottom > name.bottom,
+      `portrait ${Math.round(a.top)}–${Math.round(a.bottom)}, name to ${Math.round(name.bottom)}`),
+    result('hero: the suit lies over the portrait, hidden from readers', same && helmet.getAttribute('aria-hidden') === 'true' && helmet.alt === '',
+      `portrait ${Math.round(a.left)}–${Math.round(a.right)} by ${Math.round(a.top)}–${Math.round(a.bottom)}, suit ${Math.round(b.left)}–${Math.round(b.right)} by ${Math.round(b.top)}–${Math.round(b.bottom)}`),
+    result('hero: the suit is out of sight at rest', rest, `opacity ${opacity()}`),
+    result('hero: the suit only shows through a circle', masked),
+    result('hero: a pointer over the hero uncovers it there', opened && placed, `opened ${opened}, at ${at()} of ${Math.round(x - b.left)}`),
+    result('hero: it hides again when the pointer leaves', closed),
+    result('hero: a tap on the portrait uncovers it for a moment', tapped && tapClosed, `opened ${tapped}, closed ${tapClosed}`),
   ];
 }
 
-// The hero's loop can be paused, and played again, from a button in the hero.
-export async function scenePause(win) {
-  const doc = win.document;
-  await until(() => doc.documentElement.classList.contains('lab-ready'), 6000);
-  const button = doc.querySelector('[data-scene-pause]');
-  const video = doc.querySelector('.scene__video');
-  if (!video) return [result('pause: no clip, so no button', !button || button.hidden)];
-  if (!button) return [result('pause: the hero has a pause button', false, 'missing')];
-  const shownFirst = shown(button) && !button.hidden;
-  button.click();
-  await wait(150);
-  const held = button.getAttribute('aria-pressed') === 'true' && video.paused && /play/i.test(button.textContent);
-  button.click();
-  await until(() => !video.paused, 1500);
-  const back = button.getAttribute('aria-pressed') === 'false' && /pause/i.test(button.textContent);
-  return [
-    result('pause: the button is shown in the hero', shownFirst && Boolean(button.closest('#top'))),
-    result('pause: pressing it holds the clip', held, `pressed ${button.getAttribute('aria-pressed')}, paused ${video.paused}`),
-    result('pause: pressing again lets it play', back && !video.paused, `paused ${video.paused}`),
-  ];
-}
-
-// Once a sheet covers the hero its clip stops; back at the top it plays.
-export async function sceneCover(win) {
+// Once a sheet covers the hero the page is marked `hero-covered`; back at
+// the top the mark is gone.
+export async function heroCover(win) {
   const doc = win.document;
   const root = doc.documentElement;
   await until(() => root.classList.contains('lab-ready'), 6000);
-  const video = doc.querySelector('.scene__video');
   doc.getElementById('experience').scrollIntoView({ behavior: 'instant' });
   const covered = await until(() => root.classList.contains('hero-covered'), 1500);
-  await wait(100);
-  const stopped = !video || video.paused;
   win.scrollTo({ top: 0, behavior: 'instant' });
   const uncovered = await until(() => !root.classList.contains('hero-covered'), 1500);
-  const playing = !video || await until(() => !video.paused, 1500);
   return [
     result('cover: a sheet over the hero marks it covered', covered),
-    result('cover: the hero clip stops while covered', stopped),
-    result('cover: back at the top it is uncovered and plays', uncovered && playing, `paused ${video?.paused}`),
+    result('cover: back at the top it is uncovered', uncovered),
   ];
 }
 
-// The scene's room is lit from the start: nothing waits for the reactor.
+// The page is lit from the start: nothing has to be pressed first.
 export async function gateDoor(win) {
   const root = win.document.documentElement;
   await until(() => root.classList.contains('lab-ready'), 6000);
   const open = await until(() => root.classList.contains('door-open'), 2000);
   return [
-    result('door: open on load, without touching the reactor', open || !root.classList.contains('lab')),
+    result('door: open on load, with nothing pressed',open || !root.classList.contains('lab')),
   ];
 }
 
 // A link into the page, or a visitor already let in this session, finds the
-// door already open, with the hero's shot up.
+// door already open, with the hero as the page's stop.
 export async function sceneDoor(win) {
   const root = win.document.documentElement;
   await until(() => root.classList.contains('lab-ready'), 6000);
   const first = root.classList.contains('door-open');
   return [
     result('door: already open', first),
-    result('door: the hero\'s shot is up', root.dataset.stop === 'top', String(root.dataset.stop)),
+    result('door: the hero is the stop', root.dataset.stop === 'top', String(root.dataset.stop)),
   ];
 }
 

@@ -1,4 +1,4 @@
-// The page's live layer, on top of the scene (lab.js) and the small motions
+// The page's live layer, on top of the hero (helmet.js) and the small motions
 // (motion.js): a pulse where it clicks, buttons that lean in to it, and the
 // headline that arrives as liquid.
 //
@@ -19,7 +19,7 @@ function make(tag, className) {
   return node;
 }
 
-// A click sends a ring out from where it landed, as the reactor's pulse does.
+// A click sends a ring out from where it landed.
 function initPulse() {
   window.addEventListener('pointerdown', (event) => {
     if (event.button) return;
