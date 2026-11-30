@@ -25,6 +25,9 @@ jobs:
       # out at 20 minutes with no output. tests/ci.mjs now prints progress, every
       # failure and any failed request. Make this step blocking (remove
       # continue-on-error) only once a run here has finished with PASS.
-      - run: npx playwright install --with-deps chromium
+      # --no-install runs the locked playwright-core from npm ci, so the browser
+      # it downloads is the build the suite launches. A bare `npx playwright`
+      # fetched the newest Playwright, whose browser the locked one cannot find.
+      - run: npx --no-install playwright-core install --with-deps chromium
       - run: npm run check:browser
         continue-on-error: true
