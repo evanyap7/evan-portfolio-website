@@ -483,6 +483,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .rail__name { display: inline-flex; align-items: center; min-height: 44px; padding: 0; writing-mode: horizontal-tb; rotate: none; }
   .rail__mid { display: none; }
   .nav.rail .nav__menu { justify-self: end; min-height: 44px; padding: 0 16px; font-size: 15px; }
+  /* Reading down, the bar steps up out of the way (deck.js); it stays while the menu is open or a key has focus in it. */
+  .docked.bar-away:not(.menu-open) .nav.rail:not(:focus-within) { translate: 0 -100%; transition-duration: 0.35s; }
 
   .opener { min-height: 92svh; }
   .opener__bar > span:last-child { display: none; }
@@ -565,3 +567,16 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 
 /* Small muted text over photographs reads as the body colour, not the muted grey. */
 .opener__hint { color: var(--text-2); }
+
+/* Press feedback on a touch screen (css/layout.css has the pills' and the
+   timing): the home page's own controls give under the finger and spring back. */
+@media (hover: none) and (pointer: coarse) {
+  @supports (transition-timing-function: linear(0, 1)) {
+    .cta { transition: background-color 0.2s, scale var(--press-out); }
+    .marks button, .marks a { transition: background-color 0.25s, color 0.25s, scale var(--press-out); }
+    .kitpick__chip { transition: border-color 200ms, background-color 200ms, color 200ms, scale var(--press-out); }
+    .cta:active { scale: 0.96; transition: background-color 0.2s, scale var(--press-in); }
+    .marks button:active, .marks a:active { scale: 0.96; transition: background-color 0.25s, color 0.25s, scale var(--press-in); }
+    .kitpick__chip:active { scale: 0.96; transition: border-color 200ms, background-color 200ms, color 200ms, scale var(--press-in); }
+  }
+}

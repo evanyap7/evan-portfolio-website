@@ -23,10 +23,26 @@ export function initDeck() {
   const drifters = still ? [] : [...document.querySelectorAll('[data-drift]')];
   let covered = null;
 
+  // On a narrow screen the docked bar steps out of the way while the page is
+  // read downward, and back the moment it scrolls up, as a phone's browser
+  // bar does. Small moves (a finger settling) change nothing.
+  let lastY = window.scrollY;
+  let away = false;
+
   const frame = () => {
     const vh = window.innerHeight;
     const top = about.getBoundingClientRect().top;
     root.classList.toggle('docked', top < vh * 0.3);
+
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) >= 8) {
+      const next = narrow.matches && y > lastY && top < 0;
+      lastY = y;
+      if (next !== away) {
+        away = next;
+        root.classList.toggle('bar-away', next);
+      }
+    }
 
     const pin = pinned.matches && !still;
     hero.style.setProperty('--cover', (pin ? unit(1 - top / vh) : 0).toFixed(3));

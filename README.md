@@ -15,6 +15,7 @@ An Iron Man themed portfolio, built as **Editions**: the home page is a deck of 
 - **A case study per project.** Claims are limited to what the repos show, and each page says what its numbers do not prove (a self-written eval set, synthetic data, no accuracy claim).
 - **A suit under the pointer.** On load the name rises a word at a time and the portrait settles in front of it; the links above are there from the first frame. Move the pointer over the hero, or tap the portrait, and a red and gold suit shows over it through a circle, with the helmet open on the face. Contact ends the page on the same portrait, and there the suit is seen whole: it spreads out from the arc reactor as you arrive.
 - **Into a project's page.** In browsers with cross-document view transitions, the project's name on screen (an open row in the index, or the stage's name) becomes the title of its page as the page changes.
+- **Made for a phone.** The 3D suit sets up a step at a time, each waiting for a pause between swipes, instead of holding the page for seconds at once. The progress line and the Experience timeline run on the scroll itself where the browser can. On a phone the top bar steps out of the way while you read down and comes back as you scroll up, and buttons give under a finger and spring back.
 - **Looping project diagrams** drawn as inline SVG, played only while on screen, each with a pause button.
 - **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 9,000 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, that the page opens with nothing to press first, the hero and its suit, the picker and the project pages. It also runs with the device asking for Reduce Motion (ignored) and with three.js blocked.
 
@@ -46,7 +47,7 @@ npm run check:browser            # the full headless-Chrome suite, about 8 minut
 | `js/kit.js`, `js/kitpick.js` | The Toolkit: its fold on a phone, and the project filter (a chip per project in `js/marks.js`, from each Mark's `stack`; GSAP, from the import map in `index.html`, adds the glide) |
 | `js/finale.js` | Contact's entrance: the rows arrive in turn and the address decodes into place (GSAP's ScrambleText), and the portrait below suits up |
 | `js/demo.js` | The Projects stage's demo: at every size, a Mark can play its project at work in front of the stage (the Trading System's curves and checks, E.G.O's exchange, the Research Agent's claim check). The words are the ones on its plate in `img/art` |
-| `js/suit.js`, `js/hall-*.js`, `models/hall/` | The live suit (code that forms into a 3D model) and the suit models |
+| `js/suit.js`, `js/hall-*.js`, `js/quiet.js`, `models/hall/` | The live suit (code that forms into a 3D model, set up a step at a time in quiet moments) and the suit models |
 | `img/`, `resume/` | Icons, logos, share image, resume PDF |
 
 ## Maintaining it

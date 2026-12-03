@@ -315,6 +315,26 @@
   transform-origin: 50% 0;
 }
 
+/* Where the browser can, the scroll itself draws the line down (off the main
+   thread): the timeline's view is narrowed to a line 60% down the screen, the
+   reading line motion.js measures against elsewhere. */
+@supports (animation-timeline: view()) {
+  .timeline {
+    view-timeline: --roles block;
+    view-timeline-inset: 60% 40%;
+  }
+
+  .timeline__fill {
+    animation: timeline-fill linear both;
+    animation-timeline: --roles;
+  }
+
+  @keyframes timeline-fill {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+}
+
 .role {
   position: relative;
   display: grid;

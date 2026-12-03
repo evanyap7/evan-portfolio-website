@@ -407,10 +407,12 @@ export async function progress(win) {
   const line = win.document.querySelector('[data-progress]');
   win.scrollTo({ top: win.document.documentElement.scrollHeight, behavior: 'instant' });
   await wait(150);
-  const end = line?.style.transform ?? '';
+  // Computed, so it reads the same whether CSS (a scroll timeline) or index.js drives it.
+  const end = line ? new win.DOMMatrixReadOnly(win.getComputedStyle(line).transform).a : 0;
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
-  return [result('progress line follows the scroll', line?.getAttribute('aria-hidden') === 'true' && parseFloat(end.replace('scaleX(', '')) > 0.999, end)];
+  const start = line ? new win.DOMMatrixReadOnly(win.getComputedStyle(line).transform).a : 1;
+  return [result('progress line follows the scroll', line?.getAttribute('aria-hidden') === 'true' && end > 0.999 && start < 0.001, `scaleX ${end.toFixed(3)} at the end, ${start.toFixed(3)} at the top`)];
 }
 
 export function menu(win) {

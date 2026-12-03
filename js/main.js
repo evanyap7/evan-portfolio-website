@@ -48,6 +48,10 @@ function initReels() {
   reels.forEach((reel) => observer.observe(reel));
 }
 
+// iOS Safari shows :active (the press feedback in css/layout.css) only where
+// a touch listener is. Passive, so it never holds up a scroll.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 initGate();
 initLab();
 initHud();

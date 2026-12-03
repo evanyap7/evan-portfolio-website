@@ -12,23 +12,49 @@ import { createSuitStage } from './hall-stage.js';
 
 const VIEW = 2.85; // world units across the canvas
 
+// Builds the Hall all at once.
 export function createHall(canvas) {
+  const steps = build(canvas);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+
+// Builds the Hall a step at a time, awaiting `pause()` between steps. Each
+// step compiles GPU programs and holds the page for a moment (up to a few
+// hundred milliseconds on a phone); apart, and in quiet moments, they do not
+// stall the page's own motion.
+export async function createHallInSteps(canvas, pause) {
+  const steps = build(canvas);
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    await pause();
+  }
+}
+
+function* build(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !window.matchMedia('(pointer: coarse)').matches, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+  yield;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
   const ENV = 0.55;
   scene.environmentIntensity = ENV;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
   camera.position.set(0, 0, VIEW / 2 / Math.tan(THREE.MathUtils.degToRad(14)));
+  yield;
 
   const stage = createSuitStage(renderer);
   scene.add(stage.lights, stage.root);
+  yield;
 
   // Phones draw without multisampling: the pixel ratio already smooths edges.
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: coarse ? 0 : 4 });
@@ -44,6 +70,13 @@ export function createHall(canvas) {
   });
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  yield;
+
+  // One draw at a tiny size compiles the bloom's programs, so the first real
+  // draw does not.
+  composer.setSize(2, 2);
+  composer.render();
+  yield;
 
   let last = 0;
   let frame = 0;

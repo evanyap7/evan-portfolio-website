@@ -17,8 +17,10 @@ export function initIndex() {
     return [...named].reverse().find((section) => section.getBoundingClientRect().top <= middle) ?? named[0];
   };
 
+  // Where the scroll drives the line in CSS (css/layout.css), it is left to it.
+  const driven = Boolean(window.CSS?.supports('animation-timeline', 'scroll()'));
   const fill = () => {
-    if (!progress) return;
+    if (!progress || driven) return;
     const room = document.documentElement.scrollHeight - window.innerHeight;
     const done = room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0;
     progress.style.transform = `scaleX(${done.toFixed(4)})`;
