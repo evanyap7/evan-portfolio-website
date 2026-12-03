@@ -15,6 +15,9 @@ const MARK_OF = {
   others: 8,
 };
 const FIRST_MARK = 1;
+// The Marks with a stage of their own (`stage` in js/marks.js), in the order
+// the chapter shows them. Every other Mark is a row in the index below them.
+const STAGED = [1, 0, 2];
 // The drawing-set palette (paper, desk, ink, accent) and the pastels before it.
 const OLD_COLOURS = /#(fafaf7|e6e5e0|111214|4f5156|6c6e72|2541e6|ffb7d5|ffd98e|a9ddff|b9f2df|ff8fb1|ffe446|cdf5e6|ff9fb6|3a4a86|9b3158)\b|rgba\(17,\s*18,\s*20|rgba\(37,\s*65,\s*230/i;
 
@@ -88,7 +91,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .marks a, .more__row summary, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -226,6 +229,7 @@ export async function opener(win) {
   const title = doc.getElementById('work-title');
   const buttons = [...doc.querySelectorAll('#work .marks button')];
   const pressed = buttons.filter((b) => b.getAttribute('aria-pressed') === 'true');
+  const rows = doc.querySelectorAll('#more-work .more__row').length;
   const stage = doc.querySelector('#work .opener__stage');
   const name = doc.getElementById('p-name');
   const cta = doc.querySelector('#work .paper .cta');
@@ -236,12 +240,13 @@ export async function opener(win) {
   // (below that it is a sideways-scrolling row of chips).
   const tops = [...new Set(buttons.map((b) => b.offsetTop))];
   const oneRow = win.innerWidth >= 720
-    ? [result('Projects: every Mark in the picker on one row', buttons.length > 0 && tops.length === 1, `${buttons.length} marks on ${tops.length} row(s), tops ${tops.join(',')}`)]
+    ? [result('Projects: every staged Mark in the picker on one row', buttons.length > 0 && tops.length === 1, `${buttons.length} marks on ${tops.length} row(s), tops ${tops.join(',')}`)]
     : [];
   return [
     ...oneRow,
     result('Projects: one chapter, titled Projects', title?.tagName === 'H2' && title.textContent.trim() === 'Projects' && Boolean(title.closest('#work')), title?.textContent),
-    result('Projects: every Mark in the picker, one pressed', buttons.length === expected && pressed.length === 1, `${buttons.length} of ${expected} marks, ${pressed.length} pressed`),
+    result('Projects: every staged Mark in the picker, one pressed', buttons.map((b) => b.dataset.mark).join(',') === STAGED.join(',') && pressed.length === 1, `marks ${buttons.map((b) => b.dataset.mark).join(',')}, ${pressed.length} pressed`),
+    result('Projects: every other Mark is a row in the index', rows === expected - STAGED.length, `${rows} rows for ${expected} marks`),
     result('Projects: the Mark\'s name sits whole on its stage', Boolean(s && n) && n.left >= s.left - 1 && n.right <= s.right + 1 && name.scrollWidth <= name.clientWidth + 1,
       n ? `name ${Math.round(n.left)}–${Math.round(n.right)} in stage ${Math.round(s.left)}–${Math.round(s.right)}` : 'missing'),
     result('Projects: the sheet links to a project page that exists', code === 200, cta?.getAttribute('href')),
@@ -353,6 +358,15 @@ export async function deepLink(win) {
     return [result(`#${id} lands on its card`, card?.matches('.work__card') && top >= 0 && top < win.innerHeight / 2, `top ${Math.round(top)}`)];
   }
   const want = MARK_OF[key];
+  // A project without a stage: its row in the index is open, at the top.
+  if (!STAGED.includes(want)) {
+    const row = doc.querySelector(`#more-work .more__row[data-more="${want}"]`);
+    const at = row?.getBoundingClientRect().top ?? -1;
+    return [
+      result(`#${id} opens its row in the index`, row?.open === true, row?.querySelector('.more__name')?.textContent ?? 'missing'),
+      result(`#${id} lands on that row`, at > -2 && at < win.innerHeight / 2, `top ${Math.round(at)}`),
+    ];
+  }
   const button = doc.querySelector(`#work .marks button[data-mark="${want}"]`);
   // The opener, not the chapter: on the track a Mark's place is far down it.
   const top = doc.querySelector('#work .opener').getBoundingClientRect().top;
@@ -721,11 +735,11 @@ export async function openerStage(win) {
 // names it, says so to a screen reader, and presses the same Mark in the rail.
 export async function picker(win) {
   const doc = win.document;
-  const button = doc.querySelector('#work .marks button[data-mark="3"]');
-  if (!button) return [result('picker: Mark IV is in the picker', false, 'missing')];
+  const button = doc.querySelector('#work .marks button[data-mark="2"]');
+  if (!button) return [result('picker: Mark III is in the picker', false, 'missing')];
   const hint = doc.querySelector('.opener__hint')?.textContent.trim();
   button.click();
-  const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Parallel Match', 2000);
+  const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Decarbonisation Research Agent', 2000);
   const status = doc.getElementById('p-status')?.textContent.trim();
   const rail = [...doc.querySelectorAll('[data-rail-marks] button')];
   const railPressed = rail.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mark).join(',');
@@ -734,9 +748,9 @@ export async function picker(win) {
   await until(() => doc.getElementById('p-name')?.textContent.trim() === 'E.G.O', 2000);
   return [
     result('picker: the hint says only Drag to turn, no render passes', hint === 'Drag to turn' && !doc.querySelector('.hall__pass'), hint),
-    result('picker: choosing Mark IV names it', named && pressed === '3', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
-    result('picker: a screen reader is told which Mark', status === 'Mark IV, Parallel Match', status),
-    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '3', railPressed),
+    result('picker: choosing Mark III names it', named && pressed === '2', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
+    result('picker: a screen reader is told which Mark', status === 'Mark III, Decarbonisation Research Agent', status),
+    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '2', railPressed),
   ];
 }
 
@@ -902,5 +916,96 @@ export async function kitFrom(win) {
     result('kit link: it lands on the Toolkit', top >= -1 && top <= 120, `top ${top}`),
     result('kit link: E.G.O is picked and its chip has the focus', /^II\s*E\.G\.O$/.test(pressed) && focused, `${pressed}, focused ${focused}`),
     result('kit link: at least 44px to tap, and none for a project without a chip', tall && stray === 0, `${size}, ${stray} for Mark VI`),
+  ];
+}
+
+// The stage's demos (js/demo.js): from 1200px wide, the stages of the
+// Trading System, E.G.O and the Research Agent each play their project at
+// work at full strength. The name keeps to the left and the demo to the
+// right, neither running into the other or off the stage; every step ends up
+// shown, and a screen reader is given the whole of it as one picture. A
+// narrower screen keeps the stage as it was.
+export async function stageDemo(win) {
+  const doc = win.document;
+  const work = doc.getElementById('work');
+  const box = doc.querySelector('[data-demo]');
+  const pick = (i) => doc.querySelector(`#work .marks button[data-mark="${i}"]`);
+  const named = (name) => until(() => doc.getElementById('p-name')?.textContent.trim() === name, 2000);
+  if (!work || !box || !pick(FIRST_MARK)) return [result('demo: its place is on the stage', false, 'missing')];
+  const wide = win.innerWidth >= 1200;
+  const onTrack = () => doc.documentElement.classList.contains('marks-track');
+
+  if (!wide) {
+    pick(2).click();
+    await named('Decarbonisation Research Agent');
+    pick(FIRST_MARK).click();
+    await named('E.G.O');
+    const off = !shown(box) && !work.classList.contains('has-demo') && box.children.length === 0;
+    win.scrollTo({ top: 0, behavior: 'instant' });
+    await wait(100);
+    return [result('demo: none below 1200px wide, and the stage is as it was', off, `shown ${shown(box)}, parts ${box.children.length}`)];
+  }
+
+  const out = [];
+  // E.G.O last, so the chapter is left on the Mark the other checks expect.
+  for (const [i, title, says] of [[0, 'Systematic Trading System', 'state/KILL stops orders'], [2, 'Decarbonisation Research Agent', 'Truth rating: 72'], [FIRST_MARK, 'E.G.O', 'log lunch $14 and move my 3pm to 4']]) {
+    pick(i).click();
+    await named(title);
+    // Off the track the picker changes the Mark in place, wherever the page is.
+    if (!onTrack()) doc.querySelector('#work .opener').scrollIntoView({ behavior: 'instant' });
+    const played = await until(() => box.classList.contains('is-played'), 9000);
+    const stage = doc.querySelector('#work .opener__stage').getBoundingClientRect();
+    const name = doc.getElementById('p-name').getBoundingClientRect();
+    const figure = box.querySelector('.demo');
+    const demo = figure?.getBoundingClientRect();
+    const steps = [...box.querySelectorAll('.demo__step')];
+    const waiting = steps.filter((step) => step.classList.contains('is-wait') || !shown(step)).length;
+    const label = figure?.getAttribute('aria-label') ?? '';
+    const apart = Boolean(demo) && name.right <= demo.left && name.left >= stage.left - 1 && demo.right <= stage.right + 1 && demo.top >= stage.top - 1 && demo.bottom <= stage.bottom + 1;
+    out.push(
+      result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`),
+      result(`demo: ${title}, the name then the demo, each whole on the stage`, apart, demo ? `name to ${Math.round(name.right)}, demo ${Math.round(demo.left)}–${Math.round(demo.right)} × ${Math.round(demo.top)}–${Math.round(demo.bottom)}, stage to ${Math.round(stage.right)} × ${Math.round(stage.top)}–${Math.round(stage.bottom)}` : 'missing'),
+      result(`demo: ${title}, a screen reader is given it as one picture`, figure?.getAttribute('role') === 'img' && label.includes(says) && figure.querySelector('.demo__run')?.getAttribute('aria-hidden') === 'true', label),
+    );
+  }
+  const typed = box.querySelector('.demo__typed')?.textContent ?? '';
+  out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and move my 3pm to 4', typed));
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return out;
+}
+
+// The index (js/projects.js): the projects without a stage, a row each below
+// the last stage's sheet. The picker's link lands on it; a row opens in place
+// to that project's words and a link to a page that exists, and closes the
+// row open before it where the browser groups <details> by name.
+export async function moreIndex(win) {
+  const doc = win.document;
+  const index = doc.getElementById('more-work');
+  const link = doc.querySelector('#work .marks a');
+  const rows = [...doc.querySelectorAll('#more-work .more__row')];
+  if (!index || !link || rows.length < 2) return [result('index: it follows the stages', false, `${rows.length} rows`)];
+  link.click();
+  await wait(300);
+  const top = Math.round(index.getBoundingClientRect().top);
+  const [first, second] = rows;
+  first.querySelector('summary').click();
+  await wait(200);
+  const cta = first.querySelector('.cta');
+  const code = cta ? await win.fetch(cta.href, { cache: 'no-store' }).then((response) => response.status, () => 0) : 0;
+  const filled = first.open && shown(first.querySelector('.points li')) && first.querySelector('.paper__line')?.textContent.trim().length > 0;
+  second.querySelector('summary').click();
+  await wait(200);
+  const grouped = !('name' in win.HTMLDetailsElement.prototype) || (second.open && !first.open);
+  const names = rows.map((row) => row.querySelector('.more__name')?.textContent.trim()).join(' | ');
+  second.open = false;
+  first.open = false;
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('index: the picker\'s link lands on it', top >= -1 && top <= 120 && /^\+\d+/.test(link.textContent.trim()), `top ${top}, link "${link.textContent.trim()}"`),
+    result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
+    result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
+    result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
   ];
 }

@@ -4,9 +4,11 @@
 // `chips` the three figures on the stage, `line` the tagline in three parts
 // (the middle one is set in the serif). `art` is the plate behind the suit,
 // drawn from the project's own material: its file in img/art and where to
-// centre the crop on a narrow screen.
+// centre the crop on a narrow screen. A Mark with a `stage` has a stage of its
+// own in the chapter, in that order (E.G.O opens it); the rest are listed in
+// the index below the last stage, which is where a new Mark goes.
 export const MARKS = [
-  { mark: 'I', name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
+  { mark: 'I', stage: 2, name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
     art: { file: 'trading.svg', focus: '37% 50%' },
     chips: [['279', 'automated tests, run in CI on every push'], ['4', 'ideas tested for an edge'], ['0.65', 'best deflated Sharpe ratio, against a bar of about 0.95']],
     blurb: 'A trading system for a small Webull Singapore account, where no model can size or place an order. I tested four ideas for an edge on it, including a Claude agent. None beat holding the S&P 500, so I paused live trading with the kill switch.',
@@ -14,7 +16,7 @@ export const MARKS = [
     rows: [['279 automated tests', 'Run in CI on every push.'], ['4 ideas tested for an edge', 'Each against holding the index.'], ['0.65 deflated Sharpe ratio', 'The best across the classic quant signals, against a bar of about 0.95.']],
     stack: ['Python', 'NumPy', 'pandas', 'Pydantic', 'Claude', 'Walk-forward backtesting', 'pytest', 'Property-based testing', 'GitHub Actions CI'],
     links: [['Read the case study', 'case-studies/trading-agent.html']] },
-  { mark: 'II', name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
+  { mark: 'II', stage: 1, name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
     art: { file: 'ego.svg', focus: '0% 50%' },
     chips: [['38/39', 'test messages routed correctly'], ['37', 'intents, each with a Zod schema'], ['~74%', 'less sync time than sequential parsing']],
     blurb: 'My personal assistant on Telegram. A three-model chain tries the cheapest model first.',
@@ -22,7 +24,7 @@ export const MARKS = [
     rows: [['A three-model chain', 'The cheapest model is tried first.'], ['37 intents', 'Each one is validated by a Zod schema.'], ['38 of 39 routed correctly', 'My own set of 39 test messages, November 2026.'], ['About 74% less sync time', 'Parallel vs sequential parsing: 6 receipts, mean of 3 runs.']],
     stack: ['Next.js', 'TypeScript', 'Vercel AI SDK', 'Claude', 'Gemini (voice notes)', 'Perplexity Sonar', 'Google Cloud Pub/Sub', 'Gmail, Sheets and Calendar APIs', 'Zod'],
     links: [['Read the case study', 'work/assistant-bot.html']] },
-  { mark: 'III', name: 'Decarbonisation Research Agent', role: 'Full-stack · 2026', hue: 152, spec: { model: 'mark-7-lite', paint: { base: 0x0e7a4c, accent: 0xd7a83a } }, colours: ['#0e7a4c', '#d7a83a'], paint: 'Green and gold',
+  { mark: 'III', stage: 3, name: 'Decarbonisation Research Agent', role: 'Full-stack · 2026', hue: 152, spec: { model: 'mark-7-lite', paint: { base: 0x0e7a4c, accent: 0xd7a83a } }, colours: ['#0e7a4c', '#d7a83a'], paint: 'Green and gold',
     art: { file: 'research.svg', focus: '39% 50%' },
     chips: [['2', 'modes: research brief and claim verification'], ['3', 'verdicts, each with a 0–100 truth rating'], ['5', 'preset practice areas, from ports to renewables']],
     blurb: 'A research tool I built at Univers for energy engineers and decarbonisation consultants. It answers only from pages it fetched, as a cited brief or a verdict on an ESG claim.',
