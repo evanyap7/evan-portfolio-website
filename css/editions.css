@@ -88,15 +88,15 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .rail__name { writing-mode: vertical-rl; rotate: 180deg; padding: 6px 12px; font: 900 20px/1 var(--display); letter-spacing: -0.03em; color: var(--text); text-decoration: none; }
 .rail__mid { display: grid; align-content: center; justify-items: center; gap: 12px; }
 .rail .nav__links { display: grid; gap: 2px; font-size: inherit; }
-.rail .nav__links a, .rail__marks button { display: grid; place-items: center; width: 44px; height: 30px; min-height: 0; padding: 0; font: 500 15px/1 var(--font-sans); color: var(--muted); text-decoration: none; border-radius: 4px; transition: color 0.2s, background-color 0.2s; }
+.rail .nav__links a, .rail__marks button, .rail__marks a { display: grid; place-items: center; width: 44px; height: 30px; min-height: 0; padding: 0; font: 500 15px/1 var(--font-sans); color: var(--muted); text-decoration: none; border-radius: 4px; transition: color 0.2s, background-color 0.2s; }
 /* The sections by name, set up the rail like its name above them. */
 .rail .nav__links a { width: 32px; height: auto; padding: 10px 0; writing-mode: vertical-rl; rotate: 180deg; }
 @media (max-height: 760px) { .rail .rail__marks { display: none; } }
-.rail .nav__links a:hover, .rail__marks button:hover { color: var(--text); }
+.rail .nav__links a:hover, .rail__marks button:hover, .rail__marks a:hover { color: var(--text); }
 .rail .nav__links a[aria-current="true"] { color: var(--bg); background: var(--text); }
 .rail__marks { display: grid; gap: 2px; padding-top: 20px; }
 .rail__marks:empty { display: none; }
-.rail__marks button { height: 26px; background: none; border: 0; cursor: pointer; }
+.rail__marks button, .rail__marks a { height: 26px; background: none; border: 0; cursor: pointer; }
 .rail__marks button[aria-pressed="true"] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
 .menu { padding-top: calc(var(--bar) + 24px); }
 
@@ -164,16 +164,19 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* The Marks: one project each, in one row of equal columns however many
    there are. projects.js fills the picker and marks the page `marks-on`;
    without it the chapter shows Mark II and the list of every project below. */
-.marks { display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 0 var(--pad); }
+/* A few stages and the way to the index: each cell keeps a readable width
+   and the row starts at the left, not stretched across the screen. */
+.marks { display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 15rem); justify-content: start; gap: 2px; padding: 0 var(--pad); }
 .marks-on .marks { display: grid; }
-.marks button { display: grid; gap: 10px; align-content: space-between; min-width: 0; min-height: 70px; padding: 11px 12px 12px; text-align: left; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
-.marks button:focus-visible { outline-offset: -3px; }
+.marks button, .marks a { display: grid; gap: 10px; align-content: space-between; min-width: 0; min-height: 70px; padding: 11px 12px 12px; text-align: left; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+.marks a { text-decoration: none; }
+.marks button:focus-visible, .marks a:focus-visible { outline-offset: -3px; }
 .marks b { font: 600 15px/1 var(--font-sans); }
 /* `anywhere`, not `break-word`: a long word ("Decarbonisation") then breaks
    inside its button rather than widening the column past it when the row is
    crowded. */
 .marks span { font: 500 15px/1.15 var(--font-sans); letter-spacing: -0.01em; overflow-wrap: anywhere; hyphens: auto; }
-.marks button:hover { color: var(--text); background: hsl(var(--h) 60% 85% / 0.07); }
+.marks button:hover, .marks a:hover { color: var(--text); background: hsl(var(--h) 60% 85% / 0.07); }
 .marks button[aria-pressed="true"] { color: var(--bg); background: var(--text); }
 .marks button[aria-pressed="true"]:focus-visible { outline-color: var(--bg); outline-offset: -5px; }
 .opener__stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 3vh var(--pad); scale: calc(1 - var(--cover, 0) * 0.05); }
@@ -205,6 +208,78 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .stat { display: none; align-content: center; gap: 4px; min-width: 0; margin: 0; padding: 10px 12px; background: color-mix(in oklab, var(--suit) 34%, var(--ink)); border-radius: 10px; transition: background-color 0.6s var(--ease-out); color: var(--muted); }
 .stat b { font: 900 24px/0.95 var(--display); letter-spacing: -0.04em; color: var(--text); }
 .stat span { font: 400 14px/1.3 var(--font-sans); hyphens: manual; }
+/* The demo (js/demo.js): on a wide screen a Mark can show its project at
+   work, at full strength on the right of the stage. The name takes the left,
+   clear of the suit between them, and the plate, whose picture the demo now
+   plays, steps further back. It has no controls, so the suit under its edge
+   still turns. */
+.opener__demo { display: none; }
+@media (min-width: 1200px) {
+  /* A long name may take three lines there, so it has a little more leading. */
+  .has-demo .opener__name { justify-self: start; width: 46%; line-height: 0.94; text-align: left; }
+  .has-demo .opener__suit { left: 57%; }
+  .has-demo .opener__demo { position: absolute; top: 0; right: var(--pad); bottom: 0; z-index: 2; display: grid; align-content: center; width: clamp(300px, 31%, 480px); pointer-events: none; }
+  /* The plate steps out: the demo now plays its picture, and its words
+     would show through behind the name. The Mark's paint stays as the
+     ground, lit a little where the suit stands. */
+  .has-demo .opener__art { visibility: hidden; }
+  .has-demo .opener { background-image: radial-gradient(ellipse 44% 64% at 57% 56%, color-mix(in oklab, var(--suit) 34%, transparent), transparent 74%); }
+}
+.demo { margin: 0; font: 400 clamp(15px, 1.2vw, 18px)/1.35 var(--font-sans); color: var(--text); }
+.demo__run { display: grid; gap: 0.7em; }
+/* A short screen leaves the stage little height: the demo closes up. */
+@media (max-height: 720px) { .demo__run { gap: 0.45em; } }
+.demo :where(p, ul) { margin: 0; padding: 0; list-style: none; }
+/* The message sent: the rest of it holds its place, unseen, while it is typed. */
+.demo__out { justify-self: end; max-width: 88%; padding: 0.65em 0.95em 0.5em; border-radius: 1.1em 1.1em 0.3em 1.1em; background: color-mix(in oklab, var(--suit) 78%, var(--ink)); }
+.demo__rest { visibility: hidden; }
+.demo__out small { display: block; margin-top: 0.15em; text-align: right; font: 400 max(13px, 0.8em)/1.2 var(--font-mono); color: color-mix(in oklab, var(--text) 72%, var(--suit)); }
+/* The model chain: the one at work wears the Mark's second paint. */
+.demo__route { display: flex; gap: 0.6em; align-items: center; font: 500 max(13px, 0.8em)/1 var(--font-mono); color: var(--muted); }
+.demo__route b { padding: 0.5em 0.7em; border-radius: 0.45em; font-weight: 500; background: color-mix(in oklab, var(--text) 8%, transparent); transition: color 0.3s, background-color 0.3s; }
+.demo__route b.is-on { color: var(--ink); background: var(--suit-2); }
+.demo__route i { font-style: normal; }
+.demo__calls { display: grid; gap: 0.3em; }
+.demo__calls li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 0.7em; align-items: baseline; padding: 0.6em 0.9em; border-radius: 0.55em; font-size: max(14px, 0.92em); color: var(--text-2); background: color-mix(in oklab, var(--suit) 34%, var(--ink)); }
+.demo__calls code { font: 400 max(13px, 0.86em)/1.3 var(--font-mono); color: var(--text); }
+/* The reply: the lightest thing on the stage after the name. */
+.demo__in { justify-self: start; max-width: 94%; padding: 0.7em 0.95em 0.65em; border-radius: 1.1em 1.1em 1.1em 0.3em; font-weight: 500; color: var(--ink); background: var(--text); }
+.demo__in small { display: block; margin-top: 0.3em; font: 400 max(13px, 0.8em)/1.3 var(--font-mono); color: color-mix(in oklab, var(--ink) 72%, var(--text)); }
+.demo__step { transition: opacity 0.45s var(--ease-out), translate 0.6s var(--ease-out); }
+.demo__step.is-wait { opacity: 0; translate: 0 10px; }
+/* Shared by the demos below: the small rows of data, and the Mark's paint
+   lightened into an accent that reads on the dark stage. */
+.demo { --demo-accent: color-mix(in oklab, var(--suit) 40%, var(--text)); }
+@supports (color: oklch(from red l c h)) { .demo { --demo-accent: oklch(from var(--suit) 0.82 max(c, 0.09) h); } }
+.demo__ledger li, .demo__sources li, .demo__dropped, .demo__key, .demo__note { font-size: max(13px, 0.86em); }
+.demo :where(.demo__ledger, .demo__sources, .demo__dropped, .demo__kill, .demo__key) code { font: 500 1em/1.3 var(--font-mono); color: var(--text); }
+/* The trading system: two curves that draw themselves, their figures in the
+   empty corner above them, the four checks and the kill switch. */
+.demo__chart { position: relative; }
+.demo__chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.demo__line { fill: none; stroke: color-mix(in oklab, var(--text) 62%, transparent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.demo__line--rule { stroke: var(--demo-accent); stroke-width: 2.6; }
+.demo__line.is-wait { opacity: 1; translate: none; stroke-dashoffset: 1; }
+.demo__keys { position: absolute; top: 0; left: 0; display: grid; gap: 0.15em; }
+.demo__key { display: flex; gap: 1em; justify-content: space-between; min-width: 12.5em; color: var(--text-2); }
+.demo__key--rule, .demo .demo__key--rule code { color: var(--demo-accent); }
+.demo__ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3em; }
+.demo__ledger li, .demo__sources li { display: flex; gap: 0.6em; align-items: baseline; padding: 0.5em 0.75em; border-radius: 0.55em; white-space: nowrap; color: var(--text-2); background: color-mix(in oklab, var(--suit) 34%, var(--ink)); }
+.demo__kill { display: flex; gap: 0.7em; align-items: baseline; padding: 0.6em 0.9em; border-radius: 0.55em; font-weight: 500; color: var(--ink); background: var(--demo-accent); }
+.demo .demo__kill code { font-weight: 700; color: var(--ink); }
+.demo__note { text-align: right; color: var(--muted); }
+/* The research agent: the claim, the sources it fetched, the one it dropped,
+   and the rating, which counts up as its meter fills. */
+.demo__sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3em; }
+.demo__sources li { justify-content: center; padding-inline: 0.4em; }
+.demo__dropped { display: flex; gap: 0.7em; align-items: baseline; padding: 0.5em 0.75em; border-radius: 0.55em; color: var(--muted); background: color-mix(in oklab, var(--text) 6%, transparent); }
+.demo .demo__dropped code { color: var(--muted); text-decoration: line-through; }
+.demo__rating { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.8em; align-items: end; justify-self: start; min-width: 72%; padding: 0.8em 0.95em 0.8em; border-radius: 1.1em 1.1em 1.1em 0.3em; color: var(--ink); background: var(--text); }
+.demo__rating b { font: 900 2.6em/0.82 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.demo__rating > span:not(.demo__meter) { padding-bottom: 0.1em; font-size: max(13px, 0.86em); color: color-mix(in oklab, var(--ink) 72%, var(--text)); }
+.demo__meter { grid-column: 1 / -1; display: block; height: 4px; margin-top: 0.7em; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--ink) 14%, transparent); }
+.demo__meter i { display: block; height: 100%; background: var(--suit); transform-origin: 0 50%; transition: scale 0.9s var(--ease-out); }
+.demo__rating.is-wait .demo__meter i { scale: 0 1; }
 .opener__foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: var(--pad); }
 .opener__foot p { max-width: 58ch; margin: 0; font-size: var(--t-body); line-height: 1.4; color: var(--text-2); }
 .swatch { display: flex; gap: 6px; align-items: center; color: var(--muted); }
@@ -240,6 +315,36 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .cta span { transition: translate 0.25s var(--ease-out); }
 .cta:hover span { translate: 4px 0; }
 /* Every project as a plain link, for a browser without the picker. */
+/* The index (projects.js): the projects without a stage, a row each on the
+   last stage's sheet. A row opens in place to the words a sheet carries. */
+.more { padding: 0 var(--pad) calc(var(--air) + var(--sheet)); scroll-margin-top: clamp(20px, 2.4vw, 32px); }
+.more__title { margin: 0 0 clamp(20px, 2.4vw, 32px); font: 900 clamp(40px, 5vw, 80px)/0.92 var(--display); letter-spacing: -0.045em; color: var(--text); }
+.more__row { border-top: 1px solid var(--line-2); scroll-margin-top: 72px; }
+.more__row:last-child { border-bottom: 1px solid var(--line-2); }
+.more__row summary { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto 16px; gap: 8px 20px; align-items: baseline; padding: 24px 0; cursor: pointer; list-style: none; }
+.more__row summary::-webkit-details-marker { display: none; }
+.more__mark { font: 500 var(--t-small)/1 var(--font-sans); color: var(--muted); }
+.more__name { font: 600 clamp(var(--t-card), 2.5vw, 36px)/1.12 var(--font-sans); letter-spacing: -0.02em; color: var(--text); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.18em; transition: text-decoration-color 0.2s; }
+.more__row summary:hover .more__name { text-decoration-color: currentColor; }
+.more__role { font-size: var(--t-small); line-height: 1.2; color: var(--muted); }
+/* A plus that closes to a minus: two bars, one turning flat. */
+.more__sign { position: relative; align-self: center; width: 16px; height: 16px; color: var(--text); }
+.more__sign::before, .more__sign::after { content: ""; position: absolute; top: 7px; left: 0; width: 16px; height: 2px; background: currentColor; transition: rotate 0.35s var(--ease-out); }
+.more__sign::after { rotate: 90deg; }
+.more__row[open] .more__sign::after { rotate: 0deg; }
+.more__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 3vw, 40px) clamp(24px, 5vw, 96px); padding: 8px 0 clamp(40px, 5vw, 72px); }
+.more__body .paper__line { grid-column: 1 / -1; font-size: clamp(30px, 3.4vw, 52px); }
+/* The blurb stands in for the stage these projects do not have; the sheet's
+   one-line summary would say it twice. */
+.more__body .paper__sub { display: none; }
+.more__blurb { max-width: 44ch; margin: 0; }
+.more__body .stack { margin-top: clamp(28px, 3vw, 40px); }
+@media (max-width: 719px) {
+  .more__row summary { grid-template-columns: 2.4em minmax(0, 1fr) 16px; }
+  .more__role { grid-column: 2; grid-row: 2; }
+  .more__sign { grid-column: 3; grid-row: 1; }
+  .more__body { grid-template-columns: minmax(0, 1fr); }
+}
 .paper__all { padding: 0 var(--pad) calc(var(--air) + var(--sheet)); }
 .marks-on .paper__all { display: none; }
 .paper__all-title { margin: 0 0 20px; color: var(--dim); }
@@ -333,7 +438,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 
   .opener { min-height: 92svh; }
   .opener__bar > span:last-child { display: none; }
-  .marks button { place-items: center; align-content: center; min-height: 48px; padding: 0; text-align: center; }
+  .marks button, .marks a { place-items: center; align-content: center; min-height: 48px; padding: 0; text-align: center; }
   .marks span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Every numeral in a narrow screen: edge to edge, so each stays a full thumb wide. */
   @media (max-width: 359px) { .marks { gap: 0; padding: 0; } }
@@ -363,7 +468,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .marks-on .marks { display: flex; gap: 8px; padding: 2px var(--pad) 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
   .marks::-webkit-scrollbar { display: none; }
-  .marks button { flex: none; display: flex; align-items: center; gap: 8px; min-width: 48px; max-width: 11rem; min-height: 48px; padding: 6px 14px; text-align: left; color: var(--text-2); background: hsl(0 0% 100% / 0.1); border-radius: 999px; scroll-snap-align: start; }
+  .marks button, .marks a { flex: none; display: flex; align-items: center; gap: 8px; min-width: 48px; max-width: 11rem; min-height: 48px; padding: 6px 14px; text-align: left; color: var(--text-2); background: hsl(0 0% 100% / 0.1); border-radius: 999px; scroll-snap-align: start; }
   .marks b { flex: none; font-size: 14px; color: var(--muted); }
   .marks button[aria-pressed="true"] b { color: inherit; }
   .marks span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: 14px; line-height: 1.15; }

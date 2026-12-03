@@ -1,9 +1,11 @@
-// Projects: one chapter, one Mark per project (js/marks.js).
+// Projects: one chapter, one Mark per project (js/marks.js). Three have a
+// stage of their own; the rest are rows in the index below the last of them.
 // Choosing a Mark, in the chapter's picker or the rail's, changes the words
 // on the stage and the light sheet below it, and tells the suit (suit.js)
 // which armour to assemble. The page marks itself `marks-on`; without this
 // script the chapter shows Mark II, and the list of every project below it.
 
+import { showDemo } from './demo.js';
 import { hasChip } from './kitpick.js';
 import { MARKS } from './marks.js';
 
@@ -21,7 +23,13 @@ const SLUGS = {
   watchpartyyy: 8,
   others: 8,
 };
-const FIRST = 1;
+// The Marks with a stage of their own, in the order the chapter shows them
+// (`stage` in js/marks.js), and the rest, which the index below them lists.
+const ALL = MARKS.map((p, i) => i);
+const STAGED = ALL.filter((i) => MARKS[i].stage).sort((a, b) => MARKS[a].stage - MARKS[b].stage);
+const ORDER = STAGED.length ? STAGED : ALL;
+const MORE = ALL.filter((i) => !ORDER.includes(i));
+const FIRST = ORDER[0];
 const LAST = MARKS.at(-1).mark;
 const SWAP_MS = 230;
 
@@ -98,24 +106,29 @@ export function initProjects() {
   const fitName = () => {
     if (!stage.clientWidth) return;
     const cs = getComputedStyle(stage);
-    const w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const full = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    // Beside a demo (demo.js) the name has the left of the stage to itself:
+    // it is fitted to that, and a short name may stand taller in it.
+    const beside = chapter.classList.contains('has-demo');
+    const w = beside ? Math.min(full, name.clientWidth) : full;
     // On a phone the name shares the first screen with the figures, so it
     // stays to two short lines.
     const h = phone.matches ? 108 : narrow.matches ? 168 : (stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * 0.9;
     let lo = 32;
-    let hi = Math.max(lo, Math.min(phone.matches ? 76 : 520, w * 0.36));
+    let hi = Math.max(lo, Math.min(phone.matches ? 76 : 520, w * (beside ? 0.5 : 0.36)));
     for (let i = 0; i < 9; i += 1) {
       const mid = (lo + hi) / 2;
       name.style.fontSize = `${mid}px`;
       // Two lines of the name's own leading (0.84, editions.css) and a little slack.
-      if (name.scrollWidth <= Math.ceil(w) + 1 && name.offsetHeight <= Math.min(h, mid * 1.9)) lo = mid;
+      // Beside a demo the column is narrow, so a long name may take three.
+      if (name.scrollWidth <= Math.ceil(w) + 1 && name.offsetHeight <= Math.min(h, mid * (beside ? 2.8 : 1.9))) lo = mid;
       else hi = mid;
     }
     name.style.fontSize = `${Math.floor(lo)}px`;
   };
 
   const render = (p) => {
-    const next = MARKS[(MARKS.indexOf(p) + 1) % MARKS.length];
+    const next = MARKS[ORDER[(ORDER.indexOf(MARKS.indexOf(p)) + 1) % ORDER.length]];
     $('p-mark').textContent = `Mark ${p.mark} of ${LAST}`;
     $('p-role').textContent = p.role;
     name.textContent = p.name;
@@ -150,7 +163,63 @@ export function initProjects() {
     $('n-mark').textContent = `Next project · ${next.mark}`;
     $('n-name').textContent = next.name;
     fig?.classList.toggle('nostill', !p.still);
+    showDemo(p.mark);
     fitName();
+  };
+
+  // The index: the projects without a stage, one row each below the last
+  // stage's sheet. A row opens in place to the words a sheet carries, and
+  // (where the browser groups <details> by name) closes the one open before.
+  const more = MORE.length ? el('section', null, 'more') : null;
+  if (more) {
+    more.id = 'more-work';
+    more.setAttribute('aria-labelledby', 'more-title');
+    const title = el('h3', 'More projects', 'more__title');
+    title.id = 'more-title';
+    more.append(title, ...MORE.map((i) => {
+      const p = MARKS[i];
+      const row = el('details', null, 'more__row');
+      row.setAttribute('name', 'more-work');
+      row.dataset.more = i;
+      const summary = el('summary');
+      const sign = el('span', null, 'more__sign');
+      sign.setAttribute('aria-hidden', 'true');
+      summary.append(el('span', p.mark, 'more__mark'), el('span', p.name, 'more__name'), el('span', p.role, 'more__role'), sign);
+      const lead = el('div', null, 'more__lead');
+      lead.append(el('p', p.blurb, 'more__blurb'), el('p', null, 'paper__sub'), el('div', null, 'ctas'));
+      const stack = el('ul', null, 'stack');
+      stack.setAttribute('aria-label', 'Stack');
+      const facts = el('div');
+      facts.append(el('ol', null, 'points'), stack);
+      const body = el('div', null, 'more__body');
+      body.append(el('p', null, 'paper__line'), lead, facts);
+      fill(body, p);
+      row.append(summary, body);
+      return row;
+    }));
+  }
+  // Opens a project's row in the index and brings it to the top of the screen.
+  const openRow = (i) => {
+    const row = more?.querySelector(`[data-more="${i}"]`);
+    if (!row) return;
+    row.open = true;
+    row.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
+  // The way to the index from the picker and from the rail. Instant: gliding
+  // there down the track would pass every Mark on the way.
+  const toMore = (full) => {
+    const link = el('a');
+    link.href = '#more-work';
+    if (full) link.append(el('b', `+${MORE.length}`), el('span', 'More projects'));
+    else {
+      link.textContent = `+${MORE.length}`;
+      link.setAttribute('aria-label', `${MORE.length} more projects`);
+    }
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      more.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    return link;
   };
 
   const pickers = [];
@@ -214,7 +283,10 @@ export function initProjects() {
   const build = () => {
     if (sheets.length > 1) return;
     let last = paper;
-    MARKS.slice(1).forEach((p) => {
+    // The index is not part of a sheet's pattern: setTrack puts it back.
+    more?.remove();
+    ORDER.slice(1).forEach((i) => {
+      const p = MARKS[i];
       const sheet = paper.cloneNode(true);
       sheet.querySelector('.paper__all')?.remove();
       sheet.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
@@ -240,15 +312,16 @@ export function initProjects() {
   const follow = () => {
     if (!onTrack()) return;
     const vh = window.innerHeight;
-    select(sheets.slice(0, -1).filter((sheet) => {
+    select(ORDER[sheets.slice(0, -1).filter((sheet) => {
       const r = sheet.getBoundingClientRect();
       return r.top <= (vh - r.height) / 2;
-    }).length, { instant: true });
+    }).length], { instant: true });
   };
   // To a Mark on the track: the start of the moment its opener shows whole.
   const goTo = (i) => {
     const y = window.scrollY;
-    const top = i === 0 ? chapter.getBoundingClientRect().top : sheets[i - 1].getBoundingClientRect().bottom + 2;
+    const at = ORDER.indexOf(i);
+    const top = at <= 0 ? chapter.getBoundingClientRect().top : sheets[at - 1].getBoundingClientRect().bottom + 2;
     // Instant, past the page's smooth scrolling: gliding there would show
     // every Mark on the way.
     window.scrollTo({ top: Math.round(top + y), behavior: 'instant' });
@@ -260,22 +333,30 @@ export function initProjects() {
   };
   const setTrack = () => {
     const on = pinned.matches && !still;
-    if (on === onTrack()) return;
-    if (on) build();
-    root.classList.toggle('marks-track', on);
-    fill(paper, MARKS[on ? 0 : current]);
-    if (on) follow();
+    const changed = on !== onTrack();
+    if (changed) {
+      if (on) build();
+      root.classList.toggle('marks-track', on);
+      fill(paper, MARKS[on ? ORDER[0] : current]);
+    }
+    // The index follows the last stage's sheet, as part of it: on the first
+    // call too, when a screen without the track has nothing to change.
+    const home = on ? sheets.at(-1) : paper;
+    if (more && more.parentElement !== home) home.append(more);
+    if (changed && on) follow();
   };
 
   const toChapter = () => chapter.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
 
-  marksBox.append(...MARKS.map((p, i) => picker(p, i, true)));
+  marksBox.append(...ORDER.map((i) => picker(MARKS[i], i, true)));
+  if (more) marksBox.append(toMore(true));
   marksBox.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (button) choose(Number(button.dataset.mark));
   });
   const rail = document.querySelector('[data-rail-marks]');
-  rail?.append(...MARKS.map((p, i) => picker(p, i, false)));
+  rail?.append(...ORDER.map((i) => picker(MARKS[i], i, false)));
+  if (more) rail?.append(toMore(false));
   rail?.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -283,7 +364,7 @@ export function initProjects() {
     if (!onTrack()) toChapter();
   });
   // The link itself goes to the chapter; the click moves on a Mark.
-  $('n-link')?.addEventListener('click', () => select((current + 1) % MARKS.length));
+  $('n-link')?.addEventListener('click', () => select(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]));
 
   root.classList.add('marks-on');
   render(MARKS[current]);
@@ -305,12 +386,20 @@ export function initProjects() {
     const slug = window.location.hash.match(/^#work-(.+)$/)?.[1];
     if (!slug || !(slug in SLUGS)) return;
     const i = SLUGS[slug];
+    if (!ORDER.includes(i)) {
+      window.requestAnimationFrame(() => openRow(i));
+      return;
+    }
     select(i, { instant: true });
     window.requestAnimationFrame(() => (onTrack() ? goTo(i) : chapter.scrollIntoView({ behavior: 'auto' })));
   };
   land();
   window.addEventListener('hashchange', land);
 
-  window.addEventListener('resize', fitName);
+  // A resize can cross the width a demo needs, which moves the name.
+  window.addEventListener('resize', () => {
+    showDemo(MARKS[current].mark);
+    fitName();
+  });
   document.fonts?.ready.then(fitName);
 }
