@@ -790,6 +790,106 @@ ul.role__points li + li {
   margin-top: 40px;
 }
 
+/* The Toolkit's project filter (js/kitpick.js): a label, a running count and
+   a chip per project, above the tools. It sits inside the kit, so on a phone
+   it folds away with it. */
+html:not(.js) .kitpick { display: none; }
+
+.kitpick {
+  display: grid;
+  gap: 14px;
+  max-width: 1280px;
+  margin-bottom: 48px;
+}
+
+.kitpick__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.kitpick__label,
+.kitpick__count {
+  color: var(--dim);
+}
+
+.kitpick__count b {
+  color: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.kitpick__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kitpick__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 200ms, background-color 200ms, color 200ms;
+}
+
+.kitpick__mark {
+  color: var(--dim);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.kitpick__chip[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.kitpick__chip[aria-pressed="true"] .kitpick__mark {
+  color: inherit;
+  opacity: 0.7;
+}
+
+@media (hover: hover) {
+  .kitpick__chip:not([aria-pressed="true"]):hover { border-color: var(--muted); color: var(--text); }
+}
+
+/* A tool the chosen project did not use steps back, and a row with none of
+   its tools in the project lets its label step back too. */
+.tools li.is-off { opacity: 0.24; }
+.kit .rows > div > dt { transition: opacity 300ms; }
+.kit .rows > div.is-empty > dt { opacity: 0.4; }
+
+/* On a phone the chips run in one row that scrolls sideways to the edges of
+   the screen, like the Projects picker. */
+@media (max-width: 719px) {
+  .kitpick { margin-bottom: 32px; }
+  .kitpick__chips {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* A chip brought into view stops clear of the fade on the right. */
+    scroll-padding-inline: var(--pad) 36px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .kitpick__chips::-webkit-scrollbar { display: none; }
+}
+
 /* Toolkit on a phone: folded behind a button until asked for. */
 .kit__toggle { margin-bottom: 8px; }
 .kit__toggle[hidden] { display: none; }

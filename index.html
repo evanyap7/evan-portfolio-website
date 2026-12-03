@@ -48,7 +48,9 @@
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm",
+        "gsap/Flip": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/Flip/+esm"
       }
     }
   </script>
@@ -451,6 +453,18 @@
         <h2 class="title" id="toolkit-title">Toolkit</h2>
         <button class="kit__toggle pill" type="button" data-kit-toggle aria-expanded="false" aria-controls="kit-tools" hidden>Show the full toolkit <span aria-hidden="true">↓</span></button>
         <div class="kit" id="kit-tools">
+          <!-- The project filter. js/kitpick.js adds a chip for each project
+               from js/marks.js; without scripts it is not shown. -->
+          <div class="kitpick" data-kitpick>
+            <div class="kitpick__head">
+              <p class="kitpick__label mono" id="kitpick-label">Show what I used in</p>
+              <p class="kitpick__count mono" aria-hidden="true"><b data-kitpick-count>46</b><span data-kitpick-rest> tools</span></p>
+            </div>
+            <div class="kitpick__chips" role="group" aria-labelledby="kitpick-label">
+              <button class="kitpick__chip" type="button" aria-pressed="true" data-kitpick-all>Everything</button>
+            </div>
+            <p class="visually-hidden" role="status" data-kitpick-status></p>
+          </div>
           <dl class="rows">
             <div>
               <dt class="mono">Languages</dt>

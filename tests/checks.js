@@ -88,7 +88,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .kitpick__chip, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -301,8 +301,9 @@ export function figureText(win) {
 }
 
 // Experience carries the honours after the roles, each tier under its own
-// heading (awards, the scholarship, certificates, schooling), and Toolkit is
-// only the tools: no tabs.
+// heading (awards, the scholarship, certificates, schooling), and Toolkit has
+// no tabs: its project filter (kitPick, below) is a row of toggle buttons
+// over the one list.
 export function honours(win) {
   const doc = win.document;
   const shelf = doc.querySelector('#experience [data-shelf]');
@@ -754,4 +755,68 @@ export async function pickerLabels(win) {
     return span.scrollWidth > content + 1 ? [`${span.textContent.trim()} ${span.scrollWidth}px in ${content.toFixed(1)}px`] : [];
   });
   return [result('picker: every Mark\'s name fits inside its button', buttons.length > 0 && over.length === 0, over.join('; ') || `${buttons.length} marks`)];
+}
+
+// The Toolkit's project filter (js/kitpick.js): a chip per project. Picking
+// one brings that project's tools to the front of each row and lets the rest
+// step back; Everything puts the list back as the page wrote it. On a phone
+// the Toolkit is unfolded first, since the filter folds away with it. The
+// filter is plain DOM, so this passes with or without GSAP, which only adds
+// the glide: `settled` waits out the entrance or a glide when it is there.
+export async function kitPick(win) {
+  const doc = win.document;
+  const picker = doc.querySelector('[data-kitpick]');
+  if (!picker) return [result('kit filter: it is in the Toolkit', false, 'missing')];
+  const toggle = doc.querySelector('[data-kit-toggle]');
+  const folded = toggle && !toggle.hidden && toggle.getAttribute('aria-expanded') !== 'true';
+  if (folded) toggle.click();
+  doc.getElementById('toolkit').scrollIntoView({ behavior: 'instant' });
+
+  const tools = () => [...doc.querySelectorAll('#kit-tools .tools li')];
+  const nameOf = (li) => li.textContent.trim().replace(/\s+/g, ' ');
+  const pressed = () => [...picker.querySelectorAll('.kitpick__chip[aria-pressed="true"]')].map((chip) => chip.textContent.trim()).join(',');
+  const settled = () => tools().every((li) => !li.style.transform && !li.style.opacity);
+  const count = picker.querySelector('[data-kitpick-count]');
+  await until(settled, 4000);
+
+  const chips = [...picker.querySelectorAll('.kitpick__chip')];
+  const before = tools().map(nameOf);
+  const start = `${pressed()} ${count.textContent}`;
+  const small = chips.filter((chip) => chip.offsetWidth < 44 || chip.offsetHeight < 44).map((chip) => `${chip.textContent.trim()} ${chip.offsetWidth}×${chip.offsetHeight}`);
+  const ego = chips.find((chip) => chip.textContent.trim().endsWith('E.G.O'));
+  ego?.click();
+
+  // The order and the classes change at once; the count and the glide follow.
+  const lit = tools().filter((li) => !li.classList.contains('is-off')).map(nameOf);
+  const fronted = [...doc.querySelectorAll('#kit-tools .tools')].every((list) => {
+    const off = [...list.children].map((li) => li.classList.contains('is-off'));
+    return !off.includes(true) || !off.slice(off.indexOf(true)).includes(false);
+  });
+  const status = picker.querySelector('[data-kitpick-status]').textContent.trim();
+  await until(() => settled() && count.textContent === String(lit.length), 3000);
+  const counted = count.textContent;
+  const chosen = pressed();
+  const root = doc.documentElement;
+  const fits = root.scrollWidth <= root.clientWidth;
+
+  chips[0].click();
+  await until(() => settled() && count.textContent === String(before.length), 3000);
+  const after = tools().map(nameOf);
+  const left = doc.querySelectorAll('#kit-tools .is-off, #kit-tools .is-empty').length;
+  const back = pressed();
+  const still = settled();
+
+  if (folded) toggle.click();
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('kit filter: Everything and at least one project, Everything pressed, every tool counted', chips.length > 1 && start === `Everything ${before.length}`, `${chips.length} chips, ${start}`),
+    result('kit filter: chips at least 44px', small.length === 0, small.join(' | ')),
+    result('kit filter: E.G.O lights its own tools, Claude API among them, and not Python', Boolean(ego) && lit.includes('TypeScript') && lit.includes('Claude API') && !lit.includes('Python'), lit.join(', ')),
+    result('kit filter: the tools used come first in every row', fronted),
+    result('kit filter: the count and a screen reader say how many', counted === String(lit.length) && status === `Showing ${lit.length} of ${before.length} tools, used in E.G.O.`, `${counted}; ${status}`),
+    result('kit filter: only the chosen chip is pressed', /^II\s*E\.G\.O$/.test(chosen), chosen),
+    result('kit filter: no horizontal scroll with a project chosen', fits, `scroll ${root.scrollWidth} vs client ${root.clientWidth}`),
+    result('kit filter: Everything puts the list back as it was written', after.join('|') === before.join('|') && left === 0 && back === 'Everything' && still, `${left} left stepped back, pressed ${back}, settled ${still}`),
+  ];
 }
