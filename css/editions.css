@@ -98,6 +98,9 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .rail__marks:empty { display: none; }
 .rail__marks button, .rail__marks a { height: 26px; background: none; border: 0; cursor: pointer; }
 .rail__marks button[aria-pressed="true"] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
+/* Reading the index (projects.js): its link is lit, not the last stage's Mark. */
+.at-more .rail__marks button[aria-pressed="true"] { color: var(--muted); background: none; }
+.rail__marks a[aria-current] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
 .menu { padding-top: calc(var(--bar) + 24px); }
 
 /* Sheets --------------------------------------------------------------- */
@@ -142,6 +145,35 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .slab.contact { text-align: left; }
 .slab.contact .contact__email, .slab.contact .contact__links { justify-content: flex-start; }
 .slab.contact .title { font-size: clamp(64px, 12vw, 220px); }
+/* Contact's ending (finale.js): the hero's portrait at the foot of the last
+   sheet, with the suit the hero only shows through a circle here whole. It
+   spreads out from the arc reactor as Contact arrives; without the script it
+   simply stands suited. The footer's edge comes over its foot, as the
+   screen's edge does in the hero. The suit picture is the portrait's and
+   more (see .hero__helmet): 15% wider on the left, 25% on the right, 12% taller. */
+@property --suit-k { syntax: '<number>'; inherits: false; initial-value: 1; }
+.slab.contact { overflow-x: clip; }
+.contact__figure { --w: min(320px, 78vw); position: relative; width: var(--w); aspect-ratio: 880 / 1000; margin: 0 auto; container-type: inline-size; pointer-events: none; }
+.contact__figure img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; }
+.contact__portrait { -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
+/* 160cqw: from the reactor to the picture's farthest corner, past the soft edge. */
+.contact__figure .contact__suit { --suit-k: 1; left: -15%; width: 140%; top: -12%; height: 112%; transition: --suit-k 1.8s cubic-bezier(0.65, 0, 0.35, 1);
+  -webkit-mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 47.6% 84.6%, #000 82%, transparent);
+  mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 47.6% 84.6%, #000 82%, transparent); }
+.contact__figure.is-armed .contact__suit { --suit-k: 0; }
+.contact__figure.is-armed.is-suited .contact__suit { --suit-k: 1; }
+@media (min-width: 1024px) {
+  .slab.contact { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  /* Beside the words, standing on the sheet's foot, its shoulder clear of the edge. */
+  .contact__figure { --w: clamp(240px, 27vw, 520px); align-self: end; margin: 0 calc(var(--pad) + var(--w) * 0.25) 0 0; }
+}
+@media (max-width: 1023px) {
+  .contact .slab__in { padding-bottom: clamp(28px, 6vw, 56px); }
+  /* Under the words: the suit, not the portrait, centred (it reaches 5% of
+     the portrait's width further right than left), and the faceplate above
+     the portrait clear of the links. */
+  .contact__figure { --w: min(300px, 68vw); margin: calc(var(--w) * 0.14 + 8px) auto 0; translate: calc(var(--w) * -0.05) 0; }
+}
 
 /* Projects: the chapter opener (dark) ----------------------------------- */
 /* Each Mark brings its paint: the opener's ground and its figures darken
@@ -208,22 +240,22 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .stat { display: none; align-content: center; gap: 4px; min-width: 0; margin: 0; padding: 10px 12px; background: color-mix(in oklab, var(--suit) 34%, var(--ink)); border-radius: 10px; transition: background-color 0.6s var(--ease-out); color: var(--muted); }
 .stat b { font: 900 24px/0.95 var(--display); letter-spacing: -0.04em; color: var(--text); }
 .stat span { font: 400 14px/1.3 var(--font-sans); hyphens: manual; }
-/* The demo (js/demo.js): on a wide screen a Mark can show its project at
-   work, at full strength on the right of the stage. The name takes the left,
-   clear of the suit between them, and the plate, whose picture the demo now
-   plays, steps further back. It has no controls, so the suit under its edge
-   still turns. */
+/* The demo (js/demo.js): a Mark can show its project at work, at full
+   strength. On a wide screen it takes the right of the stage and the name the
+   left, clear of the suit between them; on a tablet it stands beside the suit
+   under the name; on a phone it comes between the name and the suit. The
+   plate, whose picture the demo now plays, steps out (its words would show
+   through), and the Mark's paint stays as the ground, lit a little where the
+   suit stands. The demo has no controls, so the suit under its edge still turns. */
 .opener__demo { display: none; }
-@media (min-width: 1200px) {
+.has-demo .opener__demo { display: grid; align-content: center; min-width: 0; pointer-events: none; }
+.has-demo .opener__art { visibility: hidden; }
+.has-demo .opener { background-image: radial-gradient(ellipse 44% 64% at var(--glow, 57% 56%), color-mix(in oklab, var(--suit) 34%, transparent), transparent 74%); }
+@media (min-width: 1024px) {
   /* A long name may take three lines there, so it has a little more leading. */
   .has-demo .opener__name { justify-self: start; width: 46%; line-height: 0.94; text-align: left; }
   .has-demo .opener__suit { left: 57%; }
-  .has-demo .opener__demo { position: absolute; top: 0; right: var(--pad); bottom: 0; z-index: 2; display: grid; align-content: center; width: clamp(300px, 31%, 480px); pointer-events: none; }
-  /* The plate steps out: the demo now plays its picture, and its words
-     would show through behind the name. The Mark's paint stays as the
-     ground, lit a little where the suit stands. */
-  .has-demo .opener__art { visibility: hidden; }
-  .has-demo .opener { background-image: radial-gradient(ellipse 44% 64% at 57% 56%, color-mix(in oklab, var(--suit) 34%, transparent), transparent 74%); }
+  .has-demo .opener__demo { position: absolute; top: 0; right: var(--pad); bottom: 0; z-index: 2; width: clamp(300px, 31%, 480px); }
 }
 .demo { margin: 0; font: 400 clamp(15px, 1.2vw, 18px)/1.35 var(--font-sans); color: var(--text); }
 .demo__run { display: grid; gap: 0.7em; }
@@ -445,6 +477,11 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .opener__stage { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; place-items: stretch; align-content: start; padding: 32px 16px 16px; }
   .opener__name { grid-column: 1 / -1; font-size: clamp(44px, 20vw, 88px); overflow-wrap: anywhere; }
   .opener__suit { position: relative; left: auto; top: auto; grid-column: 1 / -1; justify-self: center; width: 270px; max-height: none; margin-top: -28px; margin-bottom: -20px; translate: none; }
+  /* With a demo: the suit on the left under the name, the demo beside it. */
+  .has-demo .opener__stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: clamp(16px, 3vw, 32px); }
+  .has-demo .opener__suit { grid-column: 1; grid-row: 2; justify-self: center; align-self: center; width: min(270px, 100%); margin-block: 0; }
+  .has-demo .opener__demo { grid-column: 2; grid-row: 2; }
+  .has-demo .opener { --glow: 24% 66%; }
   /* One thing at a time: the blurb is the first line of the sheet right
      below, so the opener keeps only the picker, the name and the suit. */
   .opener__foot { display: none; }
@@ -481,6 +518,12 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .opener__hint { font-size: 14px; }
   .opener .stat { display: grid; grid-column: 2; }
   .opener .stat[hidden] { display: none; }
+  /* With a demo: it comes first, the width of the screen under the name, and
+     the suit and its figures follow, as they would without it. */
+  .has-demo .opener__stage { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 12px; }
+  .has-demo .opener__demo { grid-column: 1 / -1; grid-row: 2; padding-block: 12px 20px; }
+  .has-demo .opener__suit { grid-column: 1; grid-row: 3 / span 3; justify-self: stretch; align-self: center; width: 100%; }
+  .has-demo .opener { --glow: 26% 74%; }
   .opener .opener__foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px var(--pad) 28px; }
   .opener__foot p { font-size: 16px; line-height: 1.45; }
 }

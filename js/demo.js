@@ -1,16 +1,15 @@
-// The Projects stage's demo: on a wide screen a Mark can show its project at
-// work, at full strength in front of the stage, in place of leaving it to the
-// dimmed plate behind the suit. The name moves to the left of the stage, the
-// suit stays where it stands, and the demo plays on the right each time the
-// Mark comes into view.
+// The Projects stage's demo: a Mark can show its project at work, at full
+// strength in front of the stage, in place of leaving it to the dimmed plate
+// behind the suit. On a wide screen the name moves to the left of the stage
+// and the demo plays on the right; on a tablet it plays beside the suit, and
+// on a phone between the name and the suit (editions.css). It plays each time
+// the Mark comes into view.
 //
 // Nothing here is new content. A demo's words are the ones already drawn on
 // the project's plate (img/art) and listed in js/marks.js.
 //
-// js/projects.js calls showDemo with the Mark on show. A Mark without a demo,
-// or a screen too narrow for one, keeps the stage as it was.
-
-const WIDE = window.matchMedia('(min-width: 1200px)');
+// js/projects.js calls showDemo with the Mark on show. A Mark without a demo
+// keeps the stage as it was.
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -276,16 +275,15 @@ const arm = () => {
   onScroll();
 };
 
-// Puts up the demo of the Mark on show, if it has one and the screen has the
-// room, and says whether it did. Asked again for the same Mark (a resize) it
-// leaves a demo that is up alone.
+// Puts up the demo of the Mark on show, if it has one, and says whether it
+// did. Asked again for the same Mark (a resize) it leaves a demo that is up alone.
 export function showDemo(mark) {
   box ??= document.querySelector('[data-demo]');
   opener ??= box?.closest('.opener');
   chapter ??= box?.closest('#work');
   if (!box || !opener || !chapter) return false;
 
-  const next = WIDE.matches && DEMOS[mark] ? mark : null;
+  const next = DEMOS[mark] ? mark : null;
   if (next === shownFor) return Boolean(next);
   shownFor = next;
   stop();

@@ -1,6 +1,8 @@
 // Contact's entrance. The first time the section is scrolled to, the invite,
 // the address and the links arrive one after another, and the address
-// decodes into place out of scrambled letters. The title keeps its own word
+// decodes into place out of scrambled letters. The portrait below them suits
+// up: the armour spreads out from the arc reactor once most of it is on
+// screen (editions.css), the end of what the hero only shows through a circle. The title keeps its own word
 // rise (motion.js): splitting it into letters would cost it its kerning.
 //
 // GSAP and its ScrambleText plugin (the import map in index.html) are fetched
@@ -19,8 +21,9 @@ export function initFinale() {
   const address = section?.querySelector('.contact__address');
   const text = address?.querySelector('[data-contact-text]');
   const rows = section ? [...section.querySelectorAll('.contact__invite, .contact__email, .contact__links')] : [];
-  if (!address || !text || rows.length < 3) return;
   if (REDUCE.matches || !('IntersectionObserver' in window)) return;
+  suitUp(section?.querySelector('.contact__figure'));
+  if (!address || !text || rows.length < 3) return;
 
   const stage = (gsap) => {
     if (section.getBoundingClientRect().top < window.innerHeight) return;
@@ -72,4 +75,17 @@ export function initFinale() {
     }).catch(() => {});
   }, { rootMargin: '1500px' });
   near.observe(section);
+}
+
+// The suit, held back until the figure is mostly on screen, then let out.
+// Already on screen (a link to #contact), it stands suited as written.
+function suitUp(figure) {
+  if (!figure || figure.getBoundingClientRect().top < window.innerHeight) return;
+  figure.classList.add('is-armed');
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    seen.disconnect();
+    figure.classList.add('is-suited');
+  }, { threshold: 0.6 });
+  seen.observe(figure);
 }

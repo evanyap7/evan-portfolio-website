@@ -11,9 +11,9 @@ An Iron Man themed portfolio, built as **Editions**: the home page is a deck of 
 ## Highlights
 
 - **A deck of sheets.** The hero stays put while the next sheet covers it and darkens it a little. The suit and its figures drift at their own rates. On a phone nothing floats: the opener keeps only the picker, the name and the suit, because the sheet right below repeats the figures.
-- **Three stages, then an index.** Pick a staged project and its suit assembles from the code that draws it, then stands there to drag or turn with the arrow keys. From 1200px wide the project plays at work beside its name. The other projects are rows in "More projects": a row opens to that project's words, figures, stack and links, and the picker's "+6" goes straight there. A plain list of every project sits below the picker for browsers without it, and for crawlers.
+- **Three stages, then an index.** Pick a staged project and its suit assembles from the code that draws it, then stands there to drag or turn with the arrow keys. Each one plays its project at work: beside its name on a wide screen, beside the suit on a tablet, between the name and the suit on a phone. Reading the index, the rail lights its "+6". The other projects are rows in "More projects": a row opens to that project's words, figures, stack and links, and the picker's "+6" goes straight there. A plain list of every project sits below the picker for browsers without it, and for crawlers.
 - **A case study per project.** Claims are limited to what the repos show, and each page says what its numbers do not prove (a self-written eval set, synthetic data, no accuracy claim).
-- **A suit under the pointer.** The portrait stands in front of the name. Move the pointer over the hero, or tap the portrait, and a red and gold suit shows over it through a circle, with the helmet open on the face.
+- **A suit under the pointer.** The portrait stands in front of the name. Move the pointer over the hero, or tap the portrait, and a red and gold suit shows over it through a circle, with the helmet open on the face. Contact ends the page on the same portrait, and there the suit is seen whole: it spreads out from the arc reactor as you arrive.
 - **Looping project diagrams** drawn as inline SVG, played only while on screen, each with a pause button.
 - **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 9,000 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, that the page opens with nothing to press first, the hero and its suit, the picker and the project pages. It also runs with the device asking for Reduce Motion (ignored) and with three.js blocked.
 
@@ -43,8 +43,8 @@ npm run check:browser            # the full headless-Chrome suite, about 8 minut
 | `js/lab.js`, `js/helmet.js`, `img/evan-holo.webp`, `img/evan-suit.webp` | The hero: the live page's state, the portrait cutout, and the suit the pointer uncovers over it |
 | `js/marks.js`, `js/projects.js`, `js/deck.js` | The nine projects' data (a Mark with `stage` has a stage of its own, in that order; one without is a row in the index), the picker, the index, and the sheets covering the hero |
 | `js/kit.js`, `js/kitpick.js` | The Toolkit: its fold on a phone, and the project filter (a chip per project in `js/marks.js`, from each Mark's `stack`; GSAP, from the import map in `index.html`, adds the glide) |
-| `js/finale.js` | Contact's entrance: the rows arrive in turn and the address decodes into place (GSAP's ScrambleText) |
-| `js/demo.js` | The Projects stage's demo: from 1200px wide, a Mark can play its project at work in front of the stage (the Trading System's curves and checks, E.G.O's exchange, the Research Agent's claim check). The words are the ones on its plate in `img/art` |
+| `js/finale.js` | Contact's entrance: the rows arrive in turn and the address decodes into place (GSAP's ScrambleText), and the portrait below suits up |
+| `js/demo.js` | The Projects stage's demo: at every size, a Mark can play its project at work in front of the stage (the Trading System's curves and checks, E.G.O's exchange, the Research Agent's claim check). The words are the ones on its plate in `img/art` |
 | `js/suit.js`, `js/hall-*.js`, `models/hall/` | The live suit (code that forms into a 3D model) and the suit models |
 | `img/`, `resume/` | Icons, logos, share image, resume PDF |
 
