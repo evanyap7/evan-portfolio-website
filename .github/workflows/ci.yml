@@ -8,7 +8,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,8 +22,12 @@ jobs:
       # it downloads is the build the suite launches. A bare `npx playwright`
       # fetched the newest Playwright, whose browser the locked one cannot find.
       - run: npx --no-install playwright-core install --with-deps chromium
-      # Full browser suite (about 7 min on the runner). Blocking: any failed
-      # check fails the job. If it fails, read the "failed requests" lines
-      # tests/ci.mjs prints before assuming the page is broken; earlier random
-      # failures came from the test server dropping script requests under load.
+      # Full browser suite (about 9,000 checks, 15 to 20 min on the runner).
+      # Blocking: any failed check fails the job. If it fails, read the "failed
+      # requests" lines tests/ci.mjs prints before assuming the page is broken;
+      # earlier random failures came from the test server dropping script
+      # requests under load. CHECK_TIMEOUT_MS is the suite's own limit, kept
+      # inside the job's.
       - run: npm run check:browser
+        env:
+          CHECK_TIMEOUT_MS: 1800000

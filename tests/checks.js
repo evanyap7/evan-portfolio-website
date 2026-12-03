@@ -934,6 +934,10 @@ export async function stageDemo(win) {
   if (!work || !box || !pick(FIRST_MARK)) return [result('demo: its place is on the stage', false, 'missing')];
   const beside = win.innerWidth >= 1024;
   const onTrack = () => doc.documentElement.classList.contains('marks-track');
+  // Playing each demo through takes seconds, so it is waited for at one size
+  // of each kind (wide, short desktop, tablet, phone). Where the demo sits does
+  // not depend on how far it has played, so the layout is checked at every size.
+  const plays = [[1440, 800], [1024, 700], [768, 1024], [393, 852]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
 
   const out = [];
   // E.G.O last, so the chapter is left on the Mark the other checks expect.
@@ -943,7 +947,8 @@ export async function stageDemo(win) {
     // Off the track the picker changes the Mark in place, wherever the page
     // is: bring the demo itself on screen, since a narrow stage is taller.
     if (!onTrack()) box.scrollIntoView({ behavior: 'instant', block: 'center' });
-    const played = await until(() => box.classList.contains('is-played'), 9000);
+    const played = plays ? await until(() => box.classList.contains('is-played'), 9000) : null;
+    if (!plays) await until(() => Boolean(box.querySelector('.demo')?.getAttribute('aria-label')?.includes(says)), 2000);
     const stage = doc.querySelector('#work .opener__stage').getBoundingClientRect();
     const name = doc.getElementById('p-name').getBoundingClientRect();
     const figure = box.querySelector('.demo');
@@ -956,15 +961,15 @@ export async function stageDemo(win) {
     // Narrow, the suit has its own place beside or below the demo.
     const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
     const apart = inStage && (beside ? name.right <= demo.left : name.bottom <= demo.top + 1 && clear(demo, suit));
+    if (plays) out.push(result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`));
     out.push(
-      result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`),
       result(`demo: ${title}, the name then the demo, each whole on the stage`, apart, demo ? `name to ${Math.round(name.right)} × ${Math.round(name.bottom)}, demo ${Math.round(demo.left)}–${Math.round(demo.right)} × ${Math.round(demo.top)}–${Math.round(demo.bottom)}, suit ${Math.round(suit.left)}–${Math.round(suit.right)} × ${Math.round(suit.top)}–${Math.round(suit.bottom)}, stage to ${Math.round(stage.right)} × ${Math.round(stage.top)}–${Math.round(stage.bottom)}` : 'missing'),
       result(`demo: ${title}, no sideways scroll`, doc.documentElement.scrollWidth <= win.innerWidth, `${doc.documentElement.scrollWidth} in ${win.innerWidth}`),
       result(`demo: ${title}, a screen reader is given it as one picture`, figure?.getAttribute('role') === 'img' && label.includes(says) && figure.querySelector('.demo__run')?.getAttribute('aria-hidden') === 'true', label),
     );
   }
   const typed = box.querySelector('.demo__typed')?.textContent ?? '';
-  out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and move my 3pm to 4', typed));
+  if (plays) out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and move my 3pm to 4', typed));
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return out;
