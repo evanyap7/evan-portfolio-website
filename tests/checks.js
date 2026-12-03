@@ -759,8 +759,11 @@ export async function pickerLabels(win) {
 
 // The Toolkit's project filter (js/kitpick.js): a chip per project. Picking
 // one brings that project's tools to the front of each row and lets the rest
-// step back; Everything puts the list back as the page wrote it. On a phone
-// the Toolkit is unfolded first, since the filter folds away with it. The
+// step back; Everything puts the list back as the page wrote it. A chosen
+// project links to its own card's address (#work-<slug>), which Projects
+// turns into its Mark, and with a mouse a tool marks the chips of the
+// projects that used it. On a phone the Toolkit is unfolded first, since the
+// filter folds away with it. The
 // filter is plain DOM, so this passes with or without GSAP, which only adds
 // the glide: `settled` waits out the entrance or a glide when it is there.
 export async function kitPick(win) {
@@ -777,6 +780,7 @@ export async function kitPick(win) {
   const pressed = () => [...picker.querySelectorAll('.kitpick__chip[aria-pressed="true"]')].map((chip) => chip.textContent.trim()).join(',');
   const settled = () => tools().every((li) => !li.style.transform && !li.style.opacity);
   const count = picker.querySelector('[data-kitpick-count]');
+  const go = picker.querySelector('[data-kitpick-go]');
   await until(settled, 4000);
 
   const chips = [...picker.querySelectorAll('.kitpick__chip')];
@@ -784,6 +788,25 @@ export async function kitPick(win) {
   const start = `${pressed()} ${count.textContent}`;
   const small = chips.filter((chip) => chip.offsetWidth < 44 || chip.offsetHeight < 44).map((chip) => `${chip.textContent.trim()} ${chip.offsetWidth}×${chip.offsetHeight}`);
   const ego = chips.find((chip) => chip.textContent.trim().endsWith('E.G.O'));
+  const trading = chips.some((chip) => chip.textContent.trim().endsWith('Systematic Trading System'));
+
+  // Each project in turn: its link is shown and points at its own card.
+  const unlinked = chips.slice(1).filter((chip) => {
+    chip.click();
+    return !go || go.hidden || !/^#work-/.test(go.hash) || !doc.getElementById(go.hash.slice(1));
+  }).map((chip) => chip.textContent.trim());
+  chips[0].click();
+  const noLink = Boolean(go) && go.hidden;
+
+  // With a mouse, resting on a tool marks the projects that used it.
+  const fine = win.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hits = () => chips.filter((chip) => chip.classList.contains('is-hit')).map((chip) => chip.textContent.trim());
+  const typescript = tools().find((li) => nameOf(li) === 'TypeScript');
+  typescript?.dispatchEvent(new win.PointerEvent('pointerover', { bubbles: true }));
+  const hit = hits();
+  typescript?.dispatchEvent(new win.PointerEvent('pointerout', { bubbles: true }));
+  const unhit = hits().length;
+
   ego?.click();
 
   // The order and the classes change at once; the count and the glide follow.
@@ -812,6 +835,9 @@ export async function kitPick(win) {
   return [
     result('kit filter: Everything and at least one project, Everything pressed, every tool counted', chips.length > 1 && start === `Everything ${before.length}`, `${chips.length} chips, ${start}`),
     result('kit filter: chips at least 44px', small.length === 0, small.join(' | ')),
+    result('kit filter: the Trading System has a chip', trading),
+    result('kit filter: every project links to its own card, and Everything to none', unlinked.length === 0 && noLink, unlinked.join(' | ') || `link hidden ${noLink}`),
+    result('kit filter: a tool marks the projects that used it, with a mouse only', (fine ? hit.some((name) => name.endsWith('E.G.O')) : hit.length === 0) && unhit === 0, `fine ${fine}: ${hit.join(', ') || 'none'}; ${unhit} left marked`),
     result('kit filter: E.G.O lights its own tools, Claude API among them, and not Python', Boolean(ego) && lit.includes('TypeScript') && lit.includes('Claude API') && !lit.includes('Python'), lit.join(', ')),
     result('kit filter: the tools used come first in every row', fronted),
     result('kit filter: the count and a screen reader say how many', counted === String(lit.length) && status === `Showing ${lit.length} of ${before.length} tools, used in E.G.O.`, `${counted}; ${status}`),
@@ -819,4 +845,29 @@ export async function kitPick(win) {
     result('kit filter: no horizontal scroll with a project chosen', fits, `scroll ${root.scrollWidth} vs client ${root.clientWidth}`),
     result('kit filter: Everything puts the list back as it was written', after.join('|') === before.join('|') && left === 0 && back === 'Everything' && still, `${left} left stepped back, pressed ${back}, settled ${still}`),
   ];
+}
+
+// Contact's entrance (js/finale.js): the invite, the address and the links
+// arrive in turn and the address decodes out of scrambled letters. Once it
+// has played, or where it never does, the address reads exactly as its link
+// and nothing of the entrance is left on the section.
+export async function finale(win) {
+  const doc = win.document;
+  const contact = doc.getElementById('contact');
+  const address = contact?.querySelector('.contact__address');
+  const text = address?.querySelector('[data-contact-text]');
+  if (!text) return [result('contact entrance: the address is in Contact', false, 'missing')];
+  const rows = [...contact.querySelectorAll('.contact__invite, .contact__email, .contact__links')];
+  contact.scrollIntoView({ behavior: 'instant' });
+  const reads = () => `mailto:${text.textContent}` === address.getAttribute('href');
+  const clean = () => rows.every((row) => !row.style.opacity && !row.style.transform) && !text.style.width && !address.hasAttribute('aria-label');
+  await until(() => reads() && clean(), 5000);
+  const shownRows = rows.map((row) => win.getComputedStyle(row).opacity).join(',');
+  const out = [
+    result('contact entrance: the address ends reading exactly as its link', reads(), `${text.textContent.length} characters`),
+    result('contact entrance: the invite, the address and the links end fully shown, with nothing left on them', clean() && shownRows === '1,1,1', `opacity ${shownRows}, clean ${clean()}`),
+  ];
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return out;
 }

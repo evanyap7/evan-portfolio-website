@@ -1,6 +1,8 @@
 // The Toolkit's project filter: a chip per project above the tools. Picking
 // one brings the tools that project used to the front of each row and lets
 // the rest step back; picking it again, or Everything, puts the list back.
+// A chosen project also offers a link up to its Mark in Projects, and with a
+// mouse, resting on a tool marks the chips of the projects that used it.
 //
 // The filter itself is plain DOM and works alone. GSAP (the import map in
 // index.html) is fetched only once the Toolkit is near the screen and only
@@ -16,6 +18,7 @@ import { MARKS } from './marks.js';
 
 const REDUCE = window.matchMedia('not all');
 const WIDE = window.matchMedia('(min-width: 720px)');
+const FINE = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 // A stack entry, as marks.js words it, and the Toolkit tool it means. Entries
 // that read the same in both need no line here.
@@ -37,6 +40,13 @@ const ENOUGH = 3;
 
 const nameOf = (item) => item.textContent.trim().replace(/\s+/g, ' ');
 
+// A link to a project (#work-<slug>, the name of its page) picks its Mark in
+// Projects: js/projects.js listens for it.
+const hrefOf = (mark) => {
+  const slug = mark.links?.[0]?.[1].match(/([^/]+)\.html$/)?.[1];
+  return slug ? `#work-${slug}` : null;
+};
+
 export function initKitPick() {
   const picker = document.querySelector('[data-kitpick]');
   const section = picker?.closest('section');
@@ -45,6 +55,7 @@ export function initKitPick() {
   const figure = picker?.querySelector('[data-kitpick-count]');
   const rest = picker?.querySelector('[data-kitpick-rest]');
   const status = picker?.querySelector('[data-kitpick-status]');
+  const go = picker?.querySelector('[data-kitpick-go]');
   if (!section || !chips || !all || !figure || !rest || !status) return;
 
   // Each row of tools, with its tools in the order the page wrote them.
@@ -60,6 +71,7 @@ export function initKitPick() {
     .map((mark) => ({
       mark: mark.mark,
       name: mark.name,
+      href: hrefOf(mark),
       tools: new Set(mark.stack.map((entry) => SAME_AS[entry] || entry).filter((tool) => known.has(tool))),
     }))
     .filter((project) => project.tools.size >= ENOUGH);
@@ -84,6 +96,30 @@ export function initKitPick() {
   })];
   all.addEventListener('click', () => pick(null, all));
   figure.textContent = String(total);
+
+  // The same link pressed twice changes no hash, so the Mark is asked for
+  // again by hand.
+  go?.addEventListener('click', (event) => {
+    if (window.location.hash !== go.hash) return;
+    event.preventDefault();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+
+  // With a mouse, resting on a tool marks the chips of the projects that
+  // used it. The tools are not controls, so a keyboard has nothing to rest
+  // on here: it reads the same thing by picking a project.
+  if (FINE.matches) {
+    const mark = (event, on) => {
+      const item = event.target.closest?.('.tools li');
+      if (!item || item.contains(event.relatedTarget)) return;
+      const tool = nameOf(item);
+      projects.forEach((project, i) => {
+        if (project.tools.has(tool)) buttons[i + 1].classList.toggle('is-hit', on);
+      });
+    };
+    section.addEventListener('pointerover', (event) => mark(event, true));
+    section.addEventListener('pointerout', (event) => mark(event, false));
+  }
 
   let motion = null; // set once GSAP has arrived
   let intro = null;
@@ -115,6 +151,10 @@ export function initKitPick() {
       on += used.length;
     });
 
+    if (go) {
+      go.hidden = !project?.href;
+      if (project?.href) go.href = project.href;
+    }
     rest.textContent = project ? ` of ${total} tools, in ${project.name}` : ' tools';
     status.textContent = project ? `Showing ${on} of ${total} tools, used in ${project.name}.` : `Showing all ${total} tools.`;
     if (!motion) {
