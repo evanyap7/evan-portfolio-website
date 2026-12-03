@@ -706,7 +706,6 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl, paren
   }
 
   out['js/hall.js'] = replaceOnce(out['js/hall.js'], 'js/hall.js', /View all \d+ projects/, () => `View all ${cards.length + 1} projects`);
-  html = replaceOnce(html, 'index.html', new RegExp(`Marks I–${oldTotal}</small>`), () => `Marks I–${newTotal}</small>`);
   html = replaceOnce(html, 'index.html', new RegExp(`(id="p-mark">Mark [IVXLCDM]+ of )${oldTotal}(</span>)`), (_, a, b) => `${a}${newTotal}${b}`);
   out['index.html'] = html;
   out['sitemap.xml'] = insertSitemap(src['sitemap.xml'], slug);

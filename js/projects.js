@@ -4,6 +4,7 @@
 // which armour to assemble. The page marks itself `marks-on`; without this
 // script the chapter shows Mark II, and the list of every project below it.
 
+import { hasChip } from './kitpick.js';
 import { MARKS } from './marks.js';
 
 // Which Mark each project's old card (#work-<slug>) belongs to, so a link to
@@ -77,6 +78,19 @@ export function initProjects() {
     const stack = sheet.querySelector('.stack');
     stack.replaceChildren(...p.stack.map((item) => el('li', item)));
     stack.hidden = !p.stack.length;
+    // Where the Toolkit's filter has a chip for this project, the stack ends
+    // in a link that lands there with the project picked (js/kitpick.js).
+    if (hasChip(p.mark)) {
+      const more = el('li', null, 'stack__more');
+      const a = el('a', 'See these in my toolkit ');
+      const arrow = el('span', '↓');
+      arrow.setAttribute('aria-hidden', 'true');
+      a.href = '#toolkit';
+      a.dataset.kitpickFor = p.mark;
+      a.append(arrow);
+      more.append(a);
+      stack.append(more);
+    }
   };
 
   // The name fills the stage: one word across it, or a long name on two
