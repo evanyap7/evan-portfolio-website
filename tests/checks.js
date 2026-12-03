@@ -1054,3 +1054,36 @@ export async function contactSuit(win) {
     result('contact ending: a picture only, hidden from a screen reader', quiet),
   ];
 }
+
+// The hero's entrance (editions.css): the name rises a word at a time, the
+// portrait settles in front of it and the pitch follows, once, within two
+// seconds, and leaves nothing on them. The row of links above is never part
+// of it, so it works from the first frame. The name still reads "Evan Yap".
+export async function heroEntrance(win) {
+  const doc = win.document;
+  const title = doc.querySelector('#top .hero__title');
+  const parts = [...doc.querySelectorAll('#top .hero__word, #top .hero__portrait, #top .hero__lede')];
+  if (!title || parts.length < 4) return [result('hero entrance: the name in words, the portrait and the pitch', false, `${parts.length} parts`)];
+  const running = () => parts.some((part) => part.getAnimations().some((a) => a.playState === 'running'));
+  const over = await until(() => !running(), 2500);
+  const clean = parts.every((part) => {
+    const style = win.getComputedStyle(part);
+    return style.opacity === '1' && style.clipPath === 'none' && (style.translate === 'none' || style.translate === '0px') && style.filter === 'none';
+  });
+  const links = [...doc.querySelectorAll('#top .box__nav a, #top .hero__actions a')];
+  const still = links.length > 0 && links.every((link) => [link, ...doc.querySelectorAll('#top .box__nav, #top .hero__actions, #top .box__role')].every((node) => node.getAnimations().length === 0));
+  return [
+    result('hero entrance: over within two seconds, nothing left on it', over && clean, `over ${over}, clean ${clean}`),
+    result('hero entrance: the links above are never part of it', still),
+    result('hero entrance: the name still reads Evan Yap', title.textContent === 'Evan Yap' && doc.querySelectorAll('#top .hero__word').length === 2, title.textContent),
+  ];
+}
+
+// A project page's title carries the name the home page hands over as the
+// page changes (figures.css, projects.js), so the two morph into each other.
+export function pageMorph(win) {
+  const slug = win.location.pathname.match(/\/([a-z0-9-]+)\.html$/)?.[1];
+  const title = win.document.querySelector('h1.project__title');
+  const named = title ? win.getComputedStyle(title).viewTransitionName : 'missing';
+  return [result('page: its title is named for the change from the home page', named === `t-${slug}`, named)];
+}

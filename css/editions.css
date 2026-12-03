@@ -76,6 +76,22 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent); }
 .hero__figure.is-revealing .hero__helmet { opacity: 1; transition-duration: 0.15s; }
 
+/* The entrance, once per load: the name rises out of its own line a word at
+   a time, the portrait settles in front of it, and the pitch follows. The
+   row of links above is there from the first frame, so nothing waits on it,
+   and the one sweep of the suit (helmet.js) comes as the portrait lands. A
+   page that arrives by a view transition (`vt`, set in the head) has that
+   entrance instead. Each rise moves its clip with it, so the line it comes
+   out of stays put. */
+.hero__word { display: inline-block; }
+:root.lab:not(.vt) #top .hero__word { animation: hero-rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+:root.lab:not(.vt) #top .hero__word + .hero__word { animation-delay: 110ms; }
+:root.lab:not(.vt) #top .hero__portrait { animation: hero-settle 1300ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards; }
+:root.lab:not(.vt) #top .hero__lede { animation: hero-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) 650ms backwards; }
+@keyframes hero-rise { from { clip-path: inset(0 0 100% 0); translate: 0 100%; } to { clip-path: inset(-20% -5% -20% -5%); translate: 0 0; } }
+/* Whole early, so the name never shows through the face, then sharpening as it lands. */
+@keyframes hero-settle { from { opacity: 0; translate: 0 5%; filter: blur(14px); } 30% { opacity: 1; } }
+
 #top .hero__lede { grid-area: 4 / 1; align-self: end; max-width: 18ch; margin: 0; padding-bottom: clamp(4px, 1vw, 14px); font: 500 clamp(20px, 2.1vw, 32px)/1.14 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
 .inter__next:focus-visible { outline-color: var(--bg); outline-offset: -5px; }
 

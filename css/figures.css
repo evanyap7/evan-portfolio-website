@@ -323,6 +323,8 @@
 .vt-trading-agent { view-transition-name: t-trading-agent; }
 .vt-research-agent { view-transition-name: t-research-agent; }
 .vt-v-bay { view-transition-name: t-v-bay; }
+.vt-chaperone { view-transition-name: t-chaperone; }
+.vt-valley { view-transition-name: t-valley; }
 .vt-parallel-match { view-transition-name: t-parallel-match; }
 .vt-watchpartyyy { view-transition-name: t-watchpartyyy; }
 .vt-others { view-transition-name: t-others; }
