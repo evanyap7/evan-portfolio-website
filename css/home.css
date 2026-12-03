@@ -806,7 +806,6 @@ html:not(.js) .kitpick { display: none; }
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: 4px 16px;
 }
 
@@ -814,6 +813,21 @@ html:not(.js) .kitpick { display: none; }
 .kitpick__count {
   color: var(--dim);
 }
+
+/* The count, and the link after it, keep to the right of the label. */
+.kitpick__count { margin-left: auto; }
+
+.kitpick__go {
+  padding-block: 11px;
+  margin-block: -11px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 200ms;
+}
+
+.kitpick__go[hidden] { display: none; }
 
 .kitpick__count b {
   color: var(--text);
@@ -863,7 +877,11 @@ html:not(.js) .kitpick { display: none; }
 
 @media (hover: hover) {
   .kitpick__chip:not([aria-pressed="true"]):hover { border-color: var(--muted); color: var(--text); }
+  .kitpick__go:hover { text-decoration-color: var(--text); }
 }
+
+/* A project that used the tool under the pointer. */
+.kitpick__chip.is-hit:not([aria-pressed="true"]) { border-color: var(--text); color: var(--text); }
 
 /* A tool the chosen project did not use steps back, and a row with none of
    its tools in the project lets its label step back too. */
@@ -875,6 +893,7 @@ html:not(.js) .kitpick { display: none; }
    the screen, like the Projects picker. */
 @media (max-width: 719px) {
   .kitpick { margin-bottom: 32px; }
+  .kitpick__count { margin-left: 0; }
   .kitpick__chips {
     flex-wrap: nowrap;
     margin-inline: calc(-1 * var(--pad));
