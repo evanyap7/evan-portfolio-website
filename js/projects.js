@@ -421,4 +421,37 @@ export function initProjects() {
     fitName();
   });
   document.fonts?.ready.then(fitName);
+
+  // Into a project's page by a view transition (figures.css pairs the
+  // names): where that page's title is the Mark's own name, the name on
+  // screen becomes it as the page changes. Only a name the reader can see is
+  // handed over: an open row's in the index, or the stage's own while no
+  // sheet covers it. The trading case study's title is a sentence, and Other
+  // builds has two pages, so theirs simply change.
+  const opener = chapter.querySelector('.opener');
+  const seen = (node, within) => {
+    const r = node.getBoundingClientRect();
+    if (!r.width || r.bottom <= 0 || r.top >= window.innerHeight) return false;
+    const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
+    return within.contains(document.elementFromPoint(r.left + r.width / 2, y));
+  };
+  let handed = null;
+  window.addEventListener('pageswap', (event) => {
+    if (!event.viewTransition) return;
+    const to = event.activation?.entry?.url;
+    const slug = to ? new URL(to).pathname.match(/\/work\/([a-z0-9-]+)\.html$/)?.[1] : null;
+    const i = slug ? MARKS.findIndex((p) => p.links.length === 1 && p.links[0][1] === `work/${slug}.html`) : -1;
+    if (i < 0) return;
+    const row = more?.querySelector(`[data-more="${i}"]`);
+    const node = row?.open && seen(row.querySelector('.more__name'), row) ? row.querySelector('.more__name')
+      : current === i && opener && seen(name, opener) ? name : null;
+    if (!node) return;
+    node.style.viewTransitionName = `t-${slug}`;
+    handed = node;
+  });
+  // Back on this page from the browser's cache, the name is its own again.
+  window.addEventListener('pageshow', () => {
+    handed?.style.removeProperty('view-transition-name');
+    handed = null;
+  });
 }

@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutPhoto', 'proof', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'contactSuit'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutPhoto', 'proof', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'contactSuit', 'heroEntrance'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -26,7 +26,7 @@ const PAGES = [
   '/work/watchpartyyy.html',
   '/work/others.html',
 ];
-const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu'];
+const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'pageMorph'];
 
 // One-off runs: a size, a URL and the checks to run there. The `gate*`
 // runs keep their old names but now check the opposite: the site is open on
