@@ -2,7 +2,10 @@
 // one brings the tools that project used to the front of each row and lets
 // the rest step back; picking it again, or Everything, puts the list back.
 // A chosen project also offers a link up to its Mark in Projects, and with a
-// mouse, resting on a tool marks the chips of the projects that used it.
+// mouse, resting on a tool marks the chips of the projects that used it. The
+// way back is in Projects: a sheet's stack ends in a link (js/projects.js
+// adds it where `hasChip` says the project has a chip) that lands here with
+// that project picked.
 //
 // The filter itself is plain DOM and works alone. GSAP (the import map in
 // index.html) is fetched only once the Toolkit is near the screen and only
@@ -39,6 +42,10 @@ const SAME_AS = {
 const ENOUGH = 3;
 
 const nameOf = (item) => item.textContent.trim().replace(/\s+/g, ' ');
+
+// The Marks that have a chip, by numeral, once the filter is up.
+const chipMarks = new Set();
+export const hasChip = (mark) => chipMarks.has(mark);
 
 // A link to a project (#work-<slug>, the name of its page) picks its Mark in
 // Projects: js/projects.js listens for it.
@@ -96,6 +103,25 @@ export function initKitPick() {
   })];
   all.addEventListener('click', () => pick(null, all));
   figure.textContent = String(total);
+  projects.forEach((project) => chipMarks.add(project.mark));
+
+  // A link elsewhere on the page that names a Mark (data-kitpick-for) lands
+  // on the Toolkit with that project picked. The jump is instant: gliding
+  // there from Projects would pass every Mark on the way. On a phone the
+  // Toolkit is unfolded first.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[data-kitpick-for]');
+    const i = link ? projects.findIndex((project) => project.mark === link.dataset.kitpickFor) : -1;
+    if (i < 0) return;
+    event.preventDefault();
+    const toggle = section.querySelector('[data-kit-toggle]');
+    if (toggle && !toggle.hidden && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    window.history.pushState(null, '', `#${section.id}`);
+    section.scrollIntoView({ behavior: 'instant' });
+    const button = buttons[i + 1];
+    if (button.getAttribute('aria-pressed') !== 'true') pick(projects[i], button);
+    button.focus({ preventScroll: true });
+  });
 
   // The same link pressed twice changes no hash, so the Mark is asked for
   // again by hand.

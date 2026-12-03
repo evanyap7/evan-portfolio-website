@@ -88,7 +88,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .kitpick__chip, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -870,4 +870,37 @@ export async function finale(win) {
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return out;
+}
+
+// The way back from Projects (js/projects.js, js/kitpick.js): where the
+// Toolkit's filter has a chip for a project, its sheet's stack ends in a link
+// that lands on the Toolkit with that project picked and its chip focused,
+// unfolding the Toolkit on a phone. V-Bẫy (Mark VI) has no chip, so no link.
+export async function kitFrom(win) {
+  const doc = win.document;
+  const link = doc.querySelector('#work a[data-kitpick-for="II"]');
+  if (!link) return [result('kit link: E.G.O\'s sheet links to the Toolkit', false, 'missing')];
+  const stray = doc.querySelectorAll('#work a[data-kitpick-for="VI"]').length;
+  const size = `${link.offsetWidth}×${link.offsetHeight}`;
+  const tall = !shown(link) || win.innerWidth >= WIDE || (link.offsetWidth >= 44 && link.offsetHeight >= 44);
+  const toggle = doc.querySelector('[data-kit-toggle]');
+  const folded = toggle && !toggle.hidden && toggle.getAttribute('aria-expanded') !== 'true';
+  link.click();
+  await wait(300);
+  const top = Math.round(doc.getElementById('toolkit').getBoundingClientRect().top);
+  const chip = doc.querySelector('.kitpick__chip[aria-pressed="true"]');
+  const pressed = chip?.textContent.trim() ?? '';
+  const focused = Boolean(chip) && doc.activeElement === chip && shown(chip);
+
+  doc.querySelector('[data-kitpick-all]')?.click();
+  await until(() => [...doc.querySelectorAll('#kit-tools .tools li')].every((li) => !li.style.transform && !li.style.opacity), 3000);
+  if (folded) toggle.click();
+  win.history.replaceState(null, '', win.location.pathname + win.location.search);
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('kit link: it lands on the Toolkit', top >= -1 && top <= 120, `top ${top}`),
+    result('kit link: E.G.O is picked and its chip has the focus', /^II\s*E\.G\.O$/.test(pressed) && focused, `${pressed}, focused ${focused}`),
+    result('kit link: at least 44px to tap, and none for a project without a chip', tall && stray === 0, `${size}, ${stray} for Mark VI`),
+  ];
 }

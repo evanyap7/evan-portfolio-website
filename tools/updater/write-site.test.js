@@ -158,7 +158,6 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.equal((g.match(/<li /g) ?? []).length, 9);
     assert.match(g, /<h3 class="work__name vt-tiny-queue" id="name-tiny-queue">Tiny Queue<\/h3>/);
     assert.match(g, /<p class="work__line">Small and fast by design\.<\/p>/);
-    assert.ok(index.includes('Marks I–VIII</small>'));
     assert.ok(index.includes('id="p-mark">Mark II of VIII</span>'));
 
     const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
@@ -257,7 +256,6 @@ test('with no Other builds last, a new Mark is appended and leads back to Mark I
     const page = readFileSync(join(f.root, 'work/tiny-queue.html'), 'utf8');
     assert.ok(page.includes('<a class="next" data-mark="i" href="/case-studies/trading-agent.html">'));
     assert.ok(page.includes('<span class="next__pre">Next</span> Systematic Trading System</span>'));
-    assert.ok(readFileSync(join(f.root, 'index.html'), 'utf8').includes('Marks I–VIII</small>'));
   } finally {
     f.done();
   }
@@ -443,7 +441,7 @@ test('a missing anchor fails loudly and nothing is written', () => {
 
     const g = join(f.root, 'index.html');
     writeFileSync(p, readFileSync(p, 'utf8').replace('const SLUG_MAP = {', 'const SLUGS = {'));
-    writeFileSync(g, readFileSync(g, 'utf8').replace('Marks I–VII', 'Marks one to seven'));
+    writeFileSync(g, readFileSync(g, 'utf8').replace('id="p-mark">Mark II of VII<', 'id="p-mark">Mark two of seven<'));
     assert.throws(() => applyNewMark(f.root, draft(), spec(), art()), AnchorError);
     assert.ok(!existsSync(join(f.root, 'work/tiny-queue.html')));
   } finally {

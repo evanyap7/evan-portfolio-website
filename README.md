@@ -41,7 +41,7 @@ npm run check:browser            # the full headless-Chrome suite, about 8 minut
 | `css/` | `base.css` (tokens), `layout.css`, `home.css`, `editions.css` (the sheets and the Projects opener), `project.css` (project pages and the write-up styles), `figures.css`, `lab.css` |
 | `js/` | `main.js` starts everything; `motion.js`, `reel.js` + `scenes.js` (diagram player) |
 | `js/lab.js`, `js/helmet.js`, `img/evan-holo.webp`, `img/evan-suit.webp` | The hero: the live page's state, the portrait cutout, and the suit the pointer uncovers over it |
-| `js/marks.js`, `js/projects.js`, `js/deck.js` | The seven projects' data, the picker, and the sheets covering the hero |
+| `js/marks.js`, `js/projects.js`, `js/deck.js` | The nine projects' data, the picker, and the sheets covering the hero |
 | `js/kit.js`, `js/kitpick.js` | The Toolkit: its fold on a phone, and the project filter (a chip per project in `js/marks.js`, from each Mark's `stack`; GSAP, from the import map in `index.html`, adds the glide) |
 | `js/finale.js` | Contact's entrance: the rows arrive in turn and the address decodes into place (GSAP's ScrambleText) |
 | `js/suit.js`, `js/hall-*.js`, `models/hall/` | The live suit (code that forms into a 3D model) and the suit models |

@@ -230,6 +230,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .stack { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: clamp(36px, 4vw, 56px) 0 0; padding: 0; list-style: none; }
 .stack[hidden] { display: none; }
 .stack li { font: 500 var(--t-small)/1.5 var(--font-sans); color: var(--muted); }
+/* The link from a sheet's stack to the Toolkit's filter, on a line of its own. */
+.stack__more { flex-basis: 100%; margin-top: 10px; }
+.stack__more a { display: inline-block; padding-block: 11px; margin-block: -11px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color 200ms; }
+@media (hover: hover) { .stack__more a:hover { text-decoration-color: var(--text); } }
 .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .cta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--text); color: var(--bg); font: 600 17px/1 var(--font-sans); text-decoration: none; transition: background-color 0.2s; }
 .cta:hover { background: var(--solid-hover); }
