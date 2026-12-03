@@ -107,9 +107,10 @@ export function initProjects() {
     if (!stage.clientWidth) return;
     const cs = getComputedStyle(stage);
     const full = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    // Beside a demo (demo.js) the name has the left of the stage to itself:
-    // it is fitted to that, and a short name may stand taller in it.
-    const beside = chapter.classList.contains('has-demo');
+    // Beside a demo (demo.js), on a wide screen, the name has the left of the
+    // stage to itself: it is fitted to that, and a short name may stand
+    // taller in it. A narrower screen puts the demo under the name.
+    const beside = chapter.classList.contains('has-demo') && !narrow.matches;
     const w = beside ? Math.min(full, name.clientWidth) : full;
     // On a phone the name shares the first screen with the figures, so it
     // stays to two short lines.
@@ -207,8 +208,10 @@ export function initProjects() {
   };
   // The way to the index from the picker and from the rail. Instant: gliding
   // there down the track would pass every Mark on the way.
+  const toIndex = [];
   const toMore = (full) => {
     const link = el('a');
+    toIndex.push(link);
     link.href = '#more-work';
     if (full) link.append(el('b', `+${MORE.length}`), el('span', 'More projects'));
     else {
@@ -317,6 +320,20 @@ export function initProjects() {
       return r.top <= (vh - r.height) / 2;
     }).length], { instant: true });
   };
+  // While the index is read (it starts above the middle of the screen and
+  // still fills its top quarter: closed, it is shorter than a tall screen),
+  // the way to it is where the reader is: the rail lights it (editions.css)
+  // in place of the last stage, which the opener, covered, still shows.
+  let atMore = false;
+  const markIndex = () => {
+    const r = more?.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const here = Boolean(r) && onTrack() && r.top <= vh / 2 && r.bottom > vh / 4;
+    if (here === atMore) return;
+    atMore = here;
+    root.classList.toggle('at-more', here);
+    toIndex.forEach((link) => (here ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current')));
+  };
   // To a Mark on the track: the start of the moment its opener shows whole.
   const goTo = (i) => {
     const y = window.scrollY;
@@ -344,6 +361,7 @@ export function initProjects() {
     const home = on ? sheets.at(-1) : paper;
     if (more && more.parentElement !== home) home.append(more);
     if (changed && on) follow();
+    markIndex();
   };
 
   const toChapter = () => chapter.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
@@ -377,6 +395,7 @@ export function initProjects() {
     queued = window.requestAnimationFrame(() => {
       queued = 0;
       follow();
+      markIndex();
     });
   }, { passive: true });
 

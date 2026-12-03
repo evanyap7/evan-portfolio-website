@@ -919,12 +919,12 @@ export async function kitFrom(win) {
   ];
 }
 
-// The stage's demos (js/demo.js): from 1200px wide, the stages of the
-// Trading System, E.G.O and the Research Agent each play their project at
-// work at full strength. The name keeps to the left and the demo to the
-// right, neither running into the other or off the stage; every step ends up
-// shown, and a screen reader is given the whole of it as one picture. A
-// narrower screen keeps the stage as it was.
+// The stage's demos (js/demo.js): at every size, the stages of the Trading
+// System, E.G.O and the Research Agent each play their project at work at full
+// strength. From 1024px wide the name keeps to the left and the demo to the
+// right; narrower, the demo comes under the name, clear of the suit. Neither
+// runs into the other or off the stage, every step ends up shown, and a
+// screen reader is given the whole of it as one picture.
 export async function stageDemo(win) {
   const doc = win.document;
   const work = doc.getElementById('work');
@@ -932,27 +932,17 @@ export async function stageDemo(win) {
   const pick = (i) => doc.querySelector(`#work .marks button[data-mark="${i}"]`);
   const named = (name) => until(() => doc.getElementById('p-name')?.textContent.trim() === name, 2000);
   if (!work || !box || !pick(FIRST_MARK)) return [result('demo: its place is on the stage', false, 'missing')];
-  const wide = win.innerWidth >= 1200;
+  const beside = win.innerWidth >= 1024;
   const onTrack = () => doc.documentElement.classList.contains('marks-track');
-
-  if (!wide) {
-    pick(2).click();
-    await named('Decarbonisation Research Agent');
-    pick(FIRST_MARK).click();
-    await named('E.G.O');
-    const off = !shown(box) && !work.classList.contains('has-demo') && box.children.length === 0;
-    win.scrollTo({ top: 0, behavior: 'instant' });
-    await wait(100);
-    return [result('demo: none below 1200px wide, and the stage is as it was', off, `shown ${shown(box)}, parts ${box.children.length}`)];
-  }
 
   const out = [];
   // E.G.O last, so the chapter is left on the Mark the other checks expect.
   for (const [i, title, says] of [[0, 'Systematic Trading System', 'state/KILL stops orders'], [2, 'Decarbonisation Research Agent', 'Truth rating: 72'], [FIRST_MARK, 'E.G.O', 'log lunch $14 and move my 3pm to 4']]) {
     pick(i).click();
     await named(title);
-    // Off the track the picker changes the Mark in place, wherever the page is.
-    if (!onTrack()) doc.querySelector('#work .opener').scrollIntoView({ behavior: 'instant' });
+    // Off the track the picker changes the Mark in place, wherever the page
+    // is: bring the demo itself on screen, since a narrow stage is taller.
+    if (!onTrack()) box.scrollIntoView({ behavior: 'instant', block: 'center' });
     const played = await until(() => box.classList.contains('is-played'), 9000);
     const stage = doc.querySelector('#work .opener__stage').getBoundingClientRect();
     const name = doc.getElementById('p-name').getBoundingClientRect();
@@ -961,10 +951,15 @@ export async function stageDemo(win) {
     const steps = [...box.querySelectorAll('.demo__step')];
     const waiting = steps.filter((step) => step.classList.contains('is-wait') || !shown(step)).length;
     const label = figure?.getAttribute('aria-label') ?? '';
-    const apart = Boolean(demo) && name.right <= demo.left && name.left >= stage.left - 1 && demo.right <= stage.right + 1 && demo.top >= stage.top - 1 && demo.bottom <= stage.bottom + 1;
+    const suit = doc.querySelector('#work .opener__suit').getBoundingClientRect();
+    const inStage = Boolean(demo) && name.left >= stage.left - 1 && demo.left >= stage.left - 1 && demo.right <= stage.right + 1 && demo.top >= stage.top - 1 && demo.bottom <= stage.bottom + 1;
+    // Narrow, the suit has its own place beside or below the demo.
+    const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+    const apart = inStage && (beside ? name.right <= demo.left : name.bottom <= demo.top + 1 && clear(demo, suit));
     out.push(
       result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`),
-      result(`demo: ${title}, the name then the demo, each whole on the stage`, apart, demo ? `name to ${Math.round(name.right)}, demo ${Math.round(demo.left)}–${Math.round(demo.right)} × ${Math.round(demo.top)}–${Math.round(demo.bottom)}, stage to ${Math.round(stage.right)} × ${Math.round(stage.top)}–${Math.round(stage.bottom)}` : 'missing'),
+      result(`demo: ${title}, the name then the demo, each whole on the stage`, apart, demo ? `name to ${Math.round(name.right)} × ${Math.round(name.bottom)}, demo ${Math.round(demo.left)}–${Math.round(demo.right)} × ${Math.round(demo.top)}–${Math.round(demo.bottom)}, suit ${Math.round(suit.left)}–${Math.round(suit.right)} × ${Math.round(suit.top)}–${Math.round(suit.bottom)}, stage to ${Math.round(stage.right)} × ${Math.round(stage.top)}–${Math.round(stage.bottom)}` : 'missing'),
+      result(`demo: ${title}, no sideways scroll`, doc.documentElement.scrollWidth <= win.innerWidth, `${doc.documentElement.scrollWidth} in ${win.innerWidth}`),
       result(`demo: ${title}, a screen reader is given it as one picture`, figure?.getAttribute('role') === 'img' && label.includes(says) && figure.querySelector('.demo__run')?.getAttribute('aria-hidden') === 'true', label),
     );
   }
@@ -988,6 +983,9 @@ export async function moreIndex(win) {
   link.click();
   await wait(300);
   const top = Math.round(index.getBoundingClientRect().top);
+  // On the pinned track, the way to the index is lit while it is read.
+  const track = doc.documentElement.classList.contains('marks-track');
+  const lit = !track || [...doc.querySelectorAll('[data-rail-marks] a, #work .marks a')].every((a) => a.getAttribute('aria-current') === 'location');
   const [first, second] = rows;
   first.querySelector('summary').click();
   await wait(200);
@@ -1004,8 +1002,50 @@ export async function moreIndex(win) {
   await wait(100);
   return [
     result('index: the picker\'s link lands on it', top >= -1 && top <= 120 && /^\+\d+/.test(link.textContent.trim()), `top ${top}, link "${link.textContent.trim()}"`),
+    result('index: while it is read, its links say so', lit, `track ${track}`),
     result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
     result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
+  ];
+}
+
+// Contact's ending (js/finale.js): the hero's portrait at the foot of the last
+// sheet, suited up whole once it is on screen. It is a picture only, kept
+// whole on the sheet and clear of the words and links above or beside it.
+export async function contactSuit(win) {
+  const doc = win.document;
+  const figure = doc.querySelector('#contact .contact__figure');
+  const suit = figure?.querySelector('.contact__suit');
+  const portrait = figure?.querySelector('.contact__portrait');
+  if (!figure || !suit || !portrait) return [result('contact ending: the suited portrait is there', false, 'missing')];
+  figure.scrollIntoView({ behavior: 'instant', block: 'end' });
+  const suited = await until(() => win.getComputedStyle(suit).getPropertyValue('--suit-k').trim() === '1', 4000);
+  const loaded = await until(() => [suit, portrait].every((img) => img.complete && img.naturalWidth > 0), 4000);
+  const section = doc.getElementById('contact').getBoundingClientRect();
+  const s = suit.getBoundingClientRect();
+  const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+  // What shows of the picture: the portrait's box, and the suit's full width
+  // from the shoulders down (above them its picture is empty at the sides).
+  const f = figure.getBoundingClientRect();
+  const shoulders = { left: s.left, right: s.right, top: s.top + s.height * 0.45, bottom: s.bottom };
+  // The words as set, not their boxes: a paragraph's box runs the column's width.
+  const extent = (node) => {
+    const range = doc.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  };
+  const words = [
+    ...[...doc.querySelectorAll('#contact .contact__invite, #contact .contact__address')].map((node) => [node, extent(node)]),
+    ...[...doc.querySelectorAll('#contact .contact__copy:not([hidden]), #contact .contact__links .pill')].map((node) => [node, node.getBoundingClientRect()]),
+  ];
+  const hits = words.filter(([, box]) => !clear(f, box) || !clear(shoulders, box)).map(([node]) => node.textContent.trim().slice(0, 20));
+  const quiet = figure.getAttribute('aria-hidden') === 'true' && [suit, portrait].every((img) => img.getAttribute('alt') === '');
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('contact ending: the suit is whole once it is on screen', suited && loaded, `suited ${suited}, loaded ${loaded}`),
+    result('contact ending: on the sheet, clear of the words and links', s.left >= section.left - 1 && s.right <= section.right + 1 && hits.length === 0,
+      `suit ${Math.round(s.left)}–${Math.round(s.right)} × ${Math.round(s.top)}–${Math.round(s.bottom)}, sheet ${Math.round(section.left)}–${Math.round(section.right)}; over: ${hits.join(', ') || 'none'}`),
+    result('contact ending: a picture only, hidden from a screen reader', quiet),
   ];
 }
