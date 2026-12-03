@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
+import { quiet } from './quiet.js';
 
 const VIEW = 2.85; // world units across the stage, as the Hall's camera frames it
 const SCAN_SECONDS = 0.85;
@@ -107,11 +108,12 @@ function badgeGeometry(pieces, badge) {
   return new DecalGeometry(hit.object, hit.point, new THREE.Euler(), size);
 }
 
-// Resolves in the browser's next idle moment (or soon, where it has none).
-const idle = () => new Promise((resolve) => {
+// Resolves in the browser's next idle moment (or soon, where it has none),
+// once the page has stopped scrolling (quiet.js): each step is a stall.
+const idle = () => quiet().then(() => new Promise((resolve) => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 400 });
   else setTimeout(resolve, 40);
-});
+}));
 
 // Red panels to `base`, gold panels to `accent`, anything grey, dark or blue
 // (the glow) left as it is. Hue decides: gold is red with a lot of green.

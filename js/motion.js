@@ -67,7 +67,8 @@ function initTitles() {
 // The scroll listener is only attached while the timeline is near view.
 function initTimeline() {
   const line = document.querySelector('[data-timeline]');
-  if (!line) return;
+  // Where the scroll draws it in CSS (css/home.css), it is left to it.
+  if (!line || window.CSS?.supports('animation-timeline', 'view()')) return;
   let frame = 0;
   const draw = () => {
     frame = 0;

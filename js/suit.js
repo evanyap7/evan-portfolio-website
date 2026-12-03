@@ -7,6 +7,7 @@
 // coasts to a stop. projects.js says which Mark to form (the `mark` event).
 
 import { whenActive } from './gate.js';
+import { quiet } from './quiet.js';
 
 const reduce = matchMedia('not all').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -325,18 +326,24 @@ function mountSuit(fig) {
   }
   const tryForm = () => { if (hall && visible && pending) form(); };
 
-  const load = () => Promise.all([import('./hall-scene.js'), import('./hall-stage.js'), import('three'), fetch(new URL('./hall-stage.js', import.meta.url)).then((r) => (r.ok ? r.text() : '')).catch(() => '')]).then(([scene, stageModule, THREE, source]) => {
+  // Built a step at a time, each in a quiet moment (quiet.js), so the page
+  // keeps moving while three.js sets up: in one go it held a phone for seconds.
+  const load = () => Promise.all([import('./hall-scene.js'), import('./hall-stage.js'), import('three'), fetch(new URL('./hall-stage.js', import.meta.url)).then((r) => (r.ok ? r.text() : '')).catch(() => '')]).then(async ([scene, stageModule, THREE, source]) => {
     stage = stageModule;
-    hall = scene.createHall(canvas);
+    await quiet();
+    const built = await scene.createHallInSteps(canvas, quiet);
+    if (!reduce) {
+      await quiet();
+      try { code = createCode(THREE, stage, stageEl.querySelector('.opener__code'), fig, stageEl, source || VERTEX + FRAGMENT); } catch { code = null; }
+    }
+    await quiet();
+    hall = built;
     const fit = () => {
       const box = fig.getBoundingClientRect();
       if (box.width && box.height) hall.resize(Math.round(box.width), Math.round(box.height));
     };
     fit();
     new ResizeObserver(fit).observe(fig);
-    if (!reduce) {
-      try { code = createCode(THREE, stage, stageEl.querySelector('.opener__code'), fig, stageEl, source || VERTEX + FRAGMENT); } catch { code = null; }
-    }
     document.addEventListener('visibilitychange', sync);
     tryForm();
   }).catch(() => { hall?.stop(); hall = null; });   // the still stays
