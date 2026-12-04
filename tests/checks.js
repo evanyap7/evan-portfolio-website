@@ -802,7 +802,18 @@ export async function hero(win) {
   figure.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
   const tapped = revealing();
   const tapClosed = await until(() => !revealing(), 2500);
+  // On a phone the hero is one screen: the pitch and both actions are there
+  // without a scroll, and the two actions share a row down to 320 wide.
+  const phone = [];
+  if (win.innerWidth < 600 && win.innerHeight > win.innerWidth) {
+    const pills = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect());
+    const tall = top.getBoundingClientRect().height;
+    phone.push(result('hero: on a phone it is one screen tall, with both actions on one row',
+      pills.length === 2 && tall <= win.innerHeight + 1 && Math.abs(pills[0].top - pills[1].top) <= 1 && pills.every((pill) => pill.height >= 44),
+      `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
+  }
   return [
+    ...phone,
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
     result('hero: no scene behind it', !doc.querySelector('.scene, .scene__video, [data-scene-pause]')),
     result('hero: the portrait is loaded, shown and described', portrait.complete && portrait.naturalWidth > 0 && shown(portrait) && portrait.alt.trim().length > 0,
@@ -1360,6 +1371,28 @@ export async function themes(win) {
         return ratio(style.color, style.backgroundColor) >= 4.5;
       });
       out.push(result('Christmas: in Contact only the resume button is red, and every button reads at 4.5:1', reds.length === 1 && /resume/i.test(reds[0].getAttribute('href')) && clear, `${reds.length} red of ${links.length}`));
+    }
+    // On a phone the hero ends in its two buttons. They stand above the drift
+    // at the foot of the screen, and the hint that says how to play (said
+    // once, so it is asked for again here) sits above the pitch.
+    const actions = doc.querySelector('#top .hero__actions');
+    if (actions && win.innerWidth < 600) {
+      win.scrollTo({ top: 0, behavior: 'instant' });
+      await until(() => ['1', 'none'].includes(win.getComputedStyle(doc.querySelector('.box')).scale), 1500);
+      const hero = doc.getElementById('top').getBoundingClientRect();
+      const foot = Math.max(...[...actions.querySelectorAll('.pill')].map((pill) => pill.getBoundingClientRect().bottom));
+      out.push(result('Christmas: on a phone the hero’s buttons stand above the drift, on one screen', hero.height <= win.innerHeight + 1 && hero.bottom - foot >= 28,
+        `${Math.round(hero.bottom - foot)}px clear, hero ${Math.round(hero.height)} of ${win.innerHeight}`));
+      win.sessionStorage.removeItem('snow-hint');
+      win.localStorage.removeItem('snow-hint');
+      await choose('dark');
+      await choose('xmas');
+      const words = await until(() => doc.querySelector('.snow-hint.is-in span'), 7000);
+      if (words) await until(() => win.getComputedStyle(words.parentElement).translate === 'none', 1500);
+      const said = words?.getBoundingClientRect();
+      const pitch = doc.querySelector('#top .hero__lede').getBoundingClientRect();
+      out.push(result('Christmas: on a phone the snow hint sits above the pitch and the buttons', Boolean(said) && said.top > 60 && said.bottom <= pitch.top && said.bottom <= actions.getBoundingClientRect().top,
+        said ? `hint to ${Math.round(said.bottom)}, pitch from ${Math.round(pitch.top)}` : 'no hint'));
     }
     const canvas = doc.querySelector('canvas.snow');
     out.push(result('Christmas: snow falls on a canvas that is out of the page’s way', snowing && canvas?.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none', snowing ? win.getComputedStyle(canvas).pointerEvents : 'no canvas'));

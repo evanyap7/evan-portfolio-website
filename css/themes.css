@@ -299,6 +299,12 @@
    rail's own switch, stand clear of it. */
 :root[data-theme="xmas"] .footer { padding-bottom: 76px; }
 :root[data-theme="xmas"] #top .box > .theme { bottom: 30px; }
+/* On a phone the hero ends in its two buttons: they stand above the drift.
+   The space is the row's own, so the portrait gives it up and the hero stays
+   one screen tall. */
+@media (max-width: 599px) {
+  :root[data-theme="xmas"] #top .hero__actions { padding-bottom: 14px; }
+}
 @media (min-width: 1024px) {
   :root[data-theme="xmas"] .nav.rail { padding-bottom: 50px; }
 }
@@ -351,3 +357,6 @@
 .snow-hint { position: fixed; right: 0; bottom: 72px; left: 0; z-index: 13; display: flex; justify-content: center; margin: 0; padding: 0 16px; pointer-events: none; opacity: 0; translate: 0 10px; transition: opacity 500ms, translate 500ms var(--ease-out); }
 .snow-hint span { max-width: 34em; padding: 10px 18px; border-radius: 999px; background: #fff; color: hsl(152 40% 9%); font: 500 15px/1.4 var(--font-sans); text-align: center; text-wrap: balance; box-shadow: 0 6px 24px hsl(152 60% 2% / 0.35); }
 .snow-hint.is-in { opacity: 1; translate: none; }
+@media (max-width: 359px) {
+  .snow-hint span { padding: 8px 16px; font-size: 14px; }
+}
