@@ -249,6 +249,82 @@ export async function aboutSelf(win) {
   ];
 }
 
+// The strings' sound (js/strum.js). Each string's ring is at its note of the
+// G chord, dies away and closes on silence; six strings struck hard together
+// are heard and do not clip (rendered offline, through the same nodes the
+// page uses); and a pluck on a page that has not been clicked makes no sound
+// and asks for the click.
+export async function stringsSound(win) {
+  const { NOTES, sustain, ring, board, voice } = await import('../js/strum.js');
+  const rate = 44100;
+  const rms = (data, from, to) => {
+    let sum = 0;
+    for (let n = from; n < to; n += 1) sum += data[n] * data[n];
+    return Math.sqrt(sum / (to - from));
+  };
+  // The period that best lines a stretch of the ring up with itself, to a
+  // fraction of a sample.
+  const pitch = (data, hz) => {
+    const from = Math.round(rate * 0.2);
+    const span = 8192;
+    const match = (lag) => {
+      let sum = 0;
+      for (let n = from; n < from + span; n += 1) sum += data[n] * data[n + lag];
+      return sum;
+    };
+    const near = rate / hz;
+    let best = 0;
+    let top = -Infinity;
+    for (let lag = Math.floor(near * 0.94); lag <= Math.ceil(near * 1.06); lag += 1) {
+      const value = match(lag);
+      if (value > top) { top = value; best = lag; }
+    }
+    const [a, b, c] = [match(best - 1), top, match(best + 1)];
+    return rate / (best + (a - c) / (2 * (a - 2 * b + c)));
+  };
+
+  const rings = NOTES.map((hz, i) => ring(rate, hz, sustain(i), i + 1));
+  const off = rings.map((data, i) => Math.abs(1200 * Math.log2(pitch(data, NOTES[i]) / NOTES[i])));
+  const sane = rings.every((data) => data.every((x) => Number.isFinite(x) && Math.abs(x) <= 1));
+  const fades = rings.map((data) => rms(data, Math.floor(data.length * 0.9), data.length) / rms(data, 0, Math.floor(data.length * 0.1)));
+  const ends = rings.map((data) => Math.abs(data[data.length - 1]));
+
+  const ctx = new OfflineAudioContext(2, rate * 3, rate);
+  const out = board(ctx);
+  rings.forEach((data, i) => {
+    const buffer = ctx.createBuffer(1, data.length, rate);
+    buffer.getChannelData(0).set(data);
+    voice(ctx, out, buffer, NOTES[i], 0.5, 1, 0.05 + (5 - i) * 0.012);
+  });
+  const mix = (await ctx.startRendering()).getChannelData(0);
+  let peak = 0;
+  for (let n = 0; n < mix.length; n += 1) peak = Math.max(peak, Math.abs(mix[n]));
+  const loud = rms(mix, Math.round(rate * 0.05), Math.round(rate * 1.05));
+  const quietBefore = rms(mix, 0, Math.round(rate * 0.04));
+
+  const strings = win.document.querySelector('[data-strings]');
+  const say = win.document.querySelector('[data-strings-say]');
+  const ask = win.document.querySelector('[data-strings-ask]');
+  if (!strings || !say || !ask) return [result('strings: the note that asks for a click is there', false, 'missing')];
+  strings.scrollIntoView({ behavior: 'instant', block: 'center' });
+  await wait(200);
+  const box = strings.getBoundingClientRect();
+  strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+  await until(() => strings.dataset.sound, 2000);
+  const state = strings.dataset.sound;
+  // A made-up event is no click, so here the page is still locked; opened by
+  // hand and clicked first, the same pluck is heard instead.
+  const told = state === 'locked' ? say.hidden && !ask.hidden : state === 'on' && !say.hidden && ask.hidden;
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('strings: each rings at its note of the G chord, within 5 cents', NOTES.length === 6 && off.every((cents) => cents < 5), off.map((cents) => cents.toFixed(1)).join(' ')),
+    result('strings: each ring dies away and closes on silence', sane && fades.every((left) => left < 0.03) && ends.every((last) => last < 0.001), `left ${fades.map((left) => left.toFixed(3)).join(' ')}, last ${ends.map((last) => last.toFixed(4)).join(' ')}`),
+    result('strings: six struck hard together are heard, and stay well under full volume', peak < 0.6 && loud > 0.04 && quietBefore < 0.001, `peak ${peak.toFixed(3)}, rms ${loud.toFixed(3)}, before ${quietBefore.toFixed(4)}`),
+    result('strings: unclicked, a pluck is silent and the note asks for a click; clicked, it sounds', told, `state ${state}, say hidden ${say.hidden}, ask hidden ${ask.hidden}`),
+  ];
+}
+
 // How many Marks js/marks.js holds. tests/ci.mjs reads that file in Node and
 // passes the count as /tests/?marks=N, so the harness never imports site code
 // at load. Opened by hand without it, the count is read from the file then,

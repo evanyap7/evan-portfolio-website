@@ -2,9 +2,12 @@
 //
 // The statement is split into words so that CSS can ink them in one at a time
 // as it is scrolled to (the arc reactor beside it is js/reactor.js). The guitar
-// strings ring when a pointer crosses them or a finger taps one, and strum
-// once the first time they are seen. Drawings that loop (the passing drill,
-// the barbell, the kopi) run only while on screen.
+// strings ring, and sound (js/strum.js), when a pointer crosses them or a
+// finger taps one, and strum once in silence the first time they are seen.
+// Drawings that loop (the passing drill, the barbell, the kopi) run only
+// while on screen.
+
+import { createStrum } from './strum.js';
 
 // Each word of the statement in a span numbered --i, of --n in all.
 function splitSay(say) {
@@ -29,8 +32,20 @@ const REST = 0.15;    // px: below this a string is at rest
 function initStrings(svg) {
   const paths = svg ? [...svg.querySelectorAll('path')] : [];
   if (!paths.length) return;
+  // Until the page has been clicked a browser keeps it silent: the note under
+  // the strings then asks for the click, and goes back once they can be heard.
+  const say = svg.parentElement.querySelector('[data-strings-say]');
+  const ask = svg.parentElement.querySelector('[data-strings-ask]');
+  const strum = createStrum((state) => {
+    svg.dataset.sound = state;
+    if (say && ask) {
+      say.hidden = state === 'locked';
+      ask.hidden = state !== 'locked';
+    }
+  });
   const strings = paths.map((path, i) => ({
     path,
+    i,
     y: 16 + i * 20,
     hz: 13 - i * 1.3,        // thicker strings swing slower
     life: 0.55 + i * 0.09,   // and ring longer
@@ -60,11 +75,13 @@ function initStrings(svg) {
     if (ringing) frame = requestAnimationFrame(draw);
   };
 
-  const pluck = (s, at, strength) => {
+  // `heard`: the visitor did this, so it sounds as well.
+  const pluck = (s, at, strength, heard) => {
     s.amp = Math.max(4, Math.min(16, strength));
     s.at = Math.max(0.08, Math.min(0.92, at));
     s.t0 = performance.now();
     if (!frame) frame = requestAnimationFrame(draw);
+    if (heard) strum.pluck(s.i, s.at, (s.amp - 4) / 12);
   };
 
   // The pointer's place in the drawing's own units.
@@ -73,22 +90,27 @@ function initStrings(svg) {
     return { at: (event.clientX - box.left) / box.width, y: ((event.clientY - box.top) / box.height) * 132 };
   };
   let lastY = null;
+  let lastScreenY = null;
   svg.addEventListener('pointermove', (event) => {
     const { at, y } = place(event);
+    // A page scrolled under a still pointer bows the strings without a sound.
+    const moved = event.clientY !== lastScreenY;
     if (lastY !== null) {
       for (const s of strings) {
-        if ((lastY - s.y) * (y - s.y) < 0) pluck(s, at, 5 + Math.abs(y - lastY) * 0.8);
+        if ((lastY - s.y) * (y - s.y) < 0) pluck(s, at, 5 + Math.abs(y - lastY) * 0.8, moved);
       }
     }
     lastY = y;
+    lastScreenY = event.clientY;
   });
   svg.addEventListener('pointerdown', (event) => {
     const { at, y } = place(event);
     const nearest = strings.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
-    pluck(nearest, at, 13);
+    pluck(nearest, at, 13, true);
     lastY = y;
+    lastScreenY = event.clientY;
   });
-  const leave = () => { lastY = null; };
+  const leave = () => { lastY = null; lastScreenY = null; };
   svg.addEventListener('pointerleave', leave);
   svg.addEventListener('pointercancel', leave);
 
