@@ -10,7 +10,7 @@ import { quiet } from './quiet.js';
 const THEMES = ['dark', 'light', 'xmas'];
 const NAMES = { dark: 'Dark', light: 'Light', xmas: 'Christmas' };
 // The browser's own bars, in each look's ground colour.
-const CHROME = { dark: '#04070a', light: '#e6e9eb', xmas: '#050c09' };
+const CHROME = { dark: '#04070a', light: '#e6e9eb', xmas: '#091b12' };
 const ICONS = {
   dark: '<path d="M20.4 14.4A8.6 8.6 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8Z"/>',
   light: '<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4 7 7M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/>',

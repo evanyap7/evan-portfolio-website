@@ -146,19 +146,23 @@
 :root[data-theme="light"] #top::after { background: hsl(var(--h) 30% 14%); opacity: calc(var(--cover, 0) * 0.3); }
 
 /* Christmas -----------------------------------------------------------
-   The night turns pine, the reactor's blue gives way to candle gold on the
-   dark and to holly red on the paper, the paper warms to the colour of
-   snow under a lamp, and the buttons go red. js/snow.js brings the weather. */
+   The night turns pine, and a green that is seen as green, on every dark
+   section and page, not a black with a tint. The reactor's blue gives way to
+   candle gold on the dark and to holly red on the paper, the paper warms to
+   the colour of snow under a lamp, and the buttons and whatever is chosen go
+   red. Lights are strung along the top of the screen, pines stand at the
+   foot of the hero, and js/snow.js brings the weather. */
 :root[data-theme="xmas"] {
   --h: 152;
-  --grey-950: hsl(var(--h) 50% 3.8%);
-  --grey-900: hsl(var(--h) 38% 6%);
-  --grey-850: hsl(var(--h) 30% 7.8%);
-  --grey-800: hsl(var(--h) 28% 9.4%);
+  --grey-950: hsl(var(--h) 52% 7%);
+  --grey-900: hsl(var(--h) 44% 9.2%);
+  --grey-850: hsl(var(--h) 40% 10.8%);
+  --grey-800: hsl(var(--h) 38% 12.2%);
   --accent: hsl(42 90% 66%);
   --paper: hsl(40 34% 91%);
   --berry: hsl(354 72% 41%);
   --berry-deep: hsl(354 76% 33%);
+  scrollbar-color: hsl(var(--h) 26% 34%) var(--grey-950);
 }
 :root[data-theme="xmas"] :is(.slab--paper, .paper) {
   --card: hsl(40 38% 95%);
@@ -174,6 +178,99 @@
 }
 :root[data-theme="xmas"] .theme__opt[aria-pressed="true"] { background: var(--berry); color: #fff; }
 :root[data-theme="xmas"] .theme-cycle { color: var(--accent); }
+/* What is chosen on the dark is red too: the section the reader is in, and
+   the project the Toolkit is showing. */
+:root[data-theme="xmas"] :is(.rail .nav__links a[aria-current="true"], .kitpick__chip[aria-pressed="true"]) { border-color: var(--berry); background: var(--berry); color: #fff; }
+:root[data-theme="xmas"] ::selection { background: var(--berry); color: #fff; }
+
+/* A project's own paint gives way to the pine: red or brown mixed into
+   green only makes mud. Its stage in the Projects chapter, and the field
+   at the head of its page, are the pine itself; the lamp behind the suit,
+   the next project's band and the swatches keep the paint whole, so each
+   project is still told apart by its colour. */
+:root[data-theme="xmas"] [data-mark] {
+  --field: var(--grey-900);
+  --chip: hsl(var(--h) 36% 14.5%);
+}
+:root[data-theme="xmas"] .opener { background-color: var(--ink); }
+:root[data-theme="xmas"] .stat { background-color: hsl(var(--h) 36% 14.5%); }
+
+/* The hero is a pine night: the ground lifts a little toward its foot, as a
+   sky does over snow, and a line of pines stands there, three rows of
+   different heights, behind everything. */
+:root[data-theme="xmas"] #top { background: linear-gradient(var(--ink) 45%, hsl(var(--h) 48% 11%)); }
+:root[data-theme="xmas"] #top::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  height: 132px;
+  background: linear-gradient(hsl(var(--h) 44% 15%), hsl(var(--h) 50% 10.5%));
+  -webkit-mask: conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 0 100% / 62px 84px repeat-x, conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 23px 100% / 44px 58px repeat-x, conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 51px 100% / 94px 132px repeat-x;
+  mask: conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 0 100% / 62px 84px repeat-x, conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 23px 100% / 44px 58px repeat-x, conic-gradient(from 153deg at 50% 0, #000 54deg, transparent 0) 51px 100% / 94px 132px repeat-x;
+  pointer-events: none;
+}
+@media (max-width: 599px) {
+  :root[data-theme="xmas"] #top::before { height: 92px; -webkit-mask-size: 44px 58px, 31px 40px, 66px 92px; mask-size: 44px 58px, 31px 40px, 66px 92px; }
+}
+
+/* A string of lights along the top of the screen, on every page and over
+   every section. The wire and its sockets are one layer; the bulbs are two
+   more, red and green on one and gold and white on the other, so the two
+   sets can glow in turn. None of it is in the way of the page. On a phone
+   or a tablet, upright or on its side, the string is finer and hangs
+   shorter, clear of the first line of text. */
+:root[data-theme="xmas"] {
+  --string: 56px;    /* from one bulb to the next */
+  --sag: 11px;       /* how far the wire hangs between its fixings */
+  --bulb-w: 4.2px;   /* a bulb's radii */
+  --bulb-h: 5.6px;
+  --bulb-glow: 15px;
+}
+@media (max-width: 1023px), (max-height: 500px) {
+  :root[data-theme="xmas"] { --string: 46px; --sag: 7px; --bulb-w: 3.2px; --bulb-h: 4.2px; --bulb-glow: 10px; }
+}
+:root[data-theme="xmas"]::before,
+:root[data-theme="xmas"] body::before,
+:root[data-theme="xmas"] body::after {
+  --bulb-y: calc(var(--sag) + 2px + var(--bulb-h));
+  --run: calc(var(--string) * 4) 100% repeat-x;
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 11;
+  height: 40px;
+  pointer-events: none;
+}
+:root[data-theme="xmas"]::before {
+  background:
+    radial-gradient(2.6px 2.2px at 50% calc(var(--sag) + 1px), hsl(var(--h) 20% 30%) 0 96%, transparent) 0 0 / var(--string) 100% repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 0, transparent calc(100% - 3.2px), hsl(var(--h) 26% 26%) calc(100% - 2.6px) calc(100% - 0.6px), transparent 100%) 0 0 / var(--string) var(--sag) repeat-x;
+}
+:root[data-theme="xmas"] body::before {
+  background:
+    radial-gradient(var(--bulb-w) var(--bulb-h) at calc(var(--string) * 0.5) var(--bulb-y), hsl(356 86% 58%) 0 92%, transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-w) var(--bulb-h) at calc(var(--string) * 2.5) var(--bulb-y), hsl(146 62% 48%) 0 92%, transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-glow) var(--bulb-glow) at calc(var(--string) * 0.5) var(--bulb-y), hsl(356 90% 60% / 0.42), transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-glow) var(--bulb-glow) at calc(var(--string) * 2.5) var(--bulb-y), hsl(146 70% 50% / 0.38), transparent) 0 0 / var(--run);
+  animation: lights-glow 3.2s ease-in-out infinite;
+}
+:root[data-theme="xmas"] body::after {
+  background:
+    radial-gradient(var(--bulb-w) var(--bulb-h) at calc(var(--string) * 1.5) var(--bulb-y), hsl(42 96% 62%) 0 92%, transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-w) var(--bulb-h) at calc(var(--string) * 3.5) var(--bulb-y), hsl(44 100% 92%) 0 92%, transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-glow) var(--bulb-glow) at calc(var(--string) * 1.5) var(--bulb-y), hsl(42 100% 62% / 0.45), transparent) 0 0 / var(--run),
+    radial-gradient(var(--bulb-glow) var(--bulb-glow) at calc(var(--string) * 3.5) var(--bulb-y), hsl(44 100% 86% / 0.4), transparent) 0 0 / var(--run);
+  animation: lights-glow 3.2s ease-in-out -1.6s infinite;
+}
+@keyframes lights-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.42; }
+}
 
 /* Snow lying along the top edge of each sheet: three rows of drifts of
    different widths, so the line never repeats to the eye. */
@@ -202,6 +299,12 @@
    rail's own switch, stand clear of it. */
 :root[data-theme="xmas"] .footer { padding-bottom: 76px; }
 :root[data-theme="xmas"] #top .box > .theme { bottom: 30px; }
+/* On a phone the hero ends in its two buttons: they stand above the drift.
+   The space is the row's own, so the portrait gives it up and the hero stays
+   one screen tall. */
+@media (max-width: 599px) {
+  :root[data-theme="xmas"] #top .hero__actions { padding-bottom: 14px; }
+}
 @media (min-width: 1024px) {
   :root[data-theme="xmas"] .nav.rail { padding-bottom: 50px; }
 }
@@ -254,3 +357,6 @@
 .snow-hint { position: fixed; right: 0; bottom: 72px; left: 0; z-index: 13; display: flex; justify-content: center; margin: 0; padding: 0 16px; pointer-events: none; opacity: 0; translate: 0 10px; transition: opacity 500ms, translate 500ms var(--ease-out); }
 .snow-hint span { max-width: 34em; padding: 10px 18px; border-radius: 999px; background: #fff; color: hsl(152 40% 9%); font: 500 15px/1.4 var(--font-sans); text-align: center; text-wrap: balance; box-shadow: 0 6px 24px hsl(152 60% 2% / 0.35); }
 .snow-hint.is-in { opacity: 1; translate: none; }
+@media (max-width: 359px) {
+  .snow-hint span { padding: 8px 16px; font-size: 14px; }
+}

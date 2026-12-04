@@ -249,6 +249,111 @@ export async function aboutSelf(win) {
   ];
 }
 
+// The strings' sound (js/strum.js). Each string's ring is at its note of the
+// G chord, dies away and closes on silence; six strings struck hard together
+// are heard and do not clip (rendered offline, through the same nodes the
+// page uses); and a pluck on a page that has not been clicked makes no sound
+// and asks for the click.
+export async function stringsSound(win) {
+  const { NOTES, sustain, ring, board, voice } = await import('../js/strum.js');
+  const rate = 44100;
+  const rms = (data, from, to) => {
+    let sum = 0;
+    for (let n = from; n < to; n += 1) sum += data[n] * data[n];
+    return Math.sqrt(sum / (to - from));
+  };
+  // The period that best lines a stretch of the ring up with itself, to a
+  // fraction of a sample.
+  const pitch = (data, hz) => {
+    const from = Math.round(rate * 0.2);
+    const span = 8192;
+    const match = (lag) => {
+      let sum = 0;
+      for (let n = from; n < from + span; n += 1) sum += data[n] * data[n + lag];
+      return sum;
+    };
+    const near = rate / hz;
+    let best = 0;
+    let top = -Infinity;
+    for (let lag = Math.floor(near * 0.94); lag <= Math.ceil(near * 1.06); lag += 1) {
+      const value = match(lag);
+      if (value > top) { top = value; best = lag; }
+    }
+    const [a, b, c] = [match(best - 1), top, match(best + 1)];
+    return rate / (best + (a - c) / (2 * (a - 2 * b + c)));
+  };
+
+  const rings = NOTES.map((hz, i) => ring(rate, hz, sustain(i), i + 1));
+  const off = rings.map((data, i) => Math.abs(1200 * Math.log2(pitch(data, NOTES[i]) / NOTES[i])));
+  const sane = rings.every((data) => data.every((x) => Number.isFinite(x) && Math.abs(x) <= 1));
+  const fades = rings.map((data) => rms(data, Math.floor(data.length * 0.9), data.length) / rms(data, 0, Math.floor(data.length * 0.1)));
+  const ends = rings.map((data) => Math.abs(data[data.length - 1]));
+
+  const ctx = new OfflineAudioContext(2, rate * 3, rate);
+  const out = board(ctx);
+  rings.forEach((data, i) => {
+    const buffer = ctx.createBuffer(1, data.length, rate);
+    buffer.getChannelData(0).set(data);
+    voice(ctx, out, buffer, NOTES[i], 0.5, 1, 0.05 + (5 - i) * 0.012);
+  });
+  const mix = (await ctx.startRendering()).getChannelData(0);
+  let peak = 0;
+  for (let n = 0; n < mix.length; n += 1) peak = Math.max(peak, Math.abs(mix[n]));
+  const loud = rms(mix, Math.round(rate * 0.05), Math.round(rate * 1.05));
+  const quietBefore = rms(mix, 0, Math.round(rate * 0.04));
+
+  const strings = win.document.querySelector('[data-strings]');
+  const say = win.document.querySelector('[data-strings-say]');
+  const ask = win.document.querySelector('[data-strings-ask]');
+  if (!strings || !say || !ask) return [result('strings: the note that asks for a click is there', false, 'missing')];
+  strings.scrollIntoView({ behavior: 'instant', block: 'center' });
+  await wait(200);
+  const box = strings.getBoundingClientRect();
+  strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+  await until(() => strings.dataset.sound, 2000);
+  const state = strings.dataset.sound;
+  // A made-up event is no click, so here the page is still locked; opened by
+  // hand and clicked first, the same pluck is heard instead.
+  const told = state === 'locked' ? say.hidden && !ask.hidden : state === 'on' && !say.hidden && ask.hidden;
+
+  // The switch under the strings: off silences them and takes the prompt
+  // away, on answers with a strum, and the choice is kept. The frames share
+  // one storage, so the choice is put back to on whatever happens.
+  const button = win.document.querySelector('[data-strings-sound]');
+  const label = button?.querySelector('[data-strings-sound-text]');
+  const atRest = () => [...strings.querySelectorAll('path')].every((path) => !path.getAttribute('d').includes('Q'));
+  const reads = () => `${label?.textContent} ${button?.dataset.sound}`;
+  let switched = { starts: reads(), shown: Boolean(button) && !button.hidden && button.offsetHeight >= 44 };
+  try {
+    if (button && label) {
+      button.click();
+      await wait(150);
+      switched.off = reads() === 'Sound off off' && win.localStorage.getItem('strings-sound') === 'off' && strings.dataset.sound === 'off' && !say.hidden && ask.hidden;
+      await until(atRest, 6000);
+      strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: strings.getBoundingClientRect().top + 60 }));
+      await wait(600);
+      switched.quiet = strings.dataset.sound === 'off' && ask.hidden;
+      await until(atRest, 6000);
+      button.click();
+      switched.on = reads() === 'Sound on on' && win.localStorage.getItem('strings-sound') === null;
+      switched.strums = await until(() => strings.querySelectorAll('path[d*="Q"]').length >= 3, 1500);
+      await until(atRest, 7000);
+    }
+  } finally {
+    win.localStorage.removeItem('strings-sound');
+  }
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [
+    result('strings: each rings at its note of the G chord, within 5 cents', NOTES.length === 6 && off.every((cents) => cents < 5), off.map((cents) => cents.toFixed(1)).join(' ')),
+    result('strings: each ring dies away and closes on silence', sane && fades.every((left) => left < 0.03) && ends.every((last) => last < 0.001), `left ${fades.map((left) => left.toFixed(3)).join(' ')}, last ${ends.map((last) => last.toFixed(4)).join(' ')}`),
+    result('strings: six struck hard together are heard, and stay well under full volume', peak < 0.6 && loud > 0.04 && quietBefore < 0.001, `peak ${peak.toFixed(3)}, rms ${loud.toFixed(3)}, before ${quietBefore.toFixed(4)}`),
+    result('strings: unclicked, a pluck is silent and the note asks for a click; clicked, it sounds', told, `state ${state}, say hidden ${say.hidden}, ask hidden ${ask.hidden}`),
+    result('strings: a 44px switch under them reads Sound on', switched.shown && switched.starts === 'Sound on on', `${switched.starts}, shown ${switched.shown}`),
+    result('strings: switched off, a pluck asks for nothing and the choice is kept; switched on, they strum', switched.off && switched.quiet && switched.on && switched.strums, JSON.stringify(switched)),
+  ];
+}
+
 // How many Marks js/marks.js holds. tests/ci.mjs reads that file in Node and
 // passes the count as /tests/?marks=N, so the harness never imports site code
 // at load. Opened by hand without it, the count is read from the file then,
@@ -697,7 +802,18 @@ export async function hero(win) {
   figure.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
   const tapped = revealing();
   const tapClosed = await until(() => !revealing(), 2500);
+  // On a phone the hero is one screen: the pitch and both actions are there
+  // without a scroll, and the two actions share a row down to 320 wide.
+  const phone = [];
+  if (win.innerWidth < 600 && win.innerHeight > win.innerWidth) {
+    const pills = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect());
+    const tall = top.getBoundingClientRect().height;
+    phone.push(result('hero: on a phone it is one screen tall, with both actions on one row',
+      pills.length === 2 && tall <= win.innerHeight + 1 && Math.abs(pills[0].top - pills[1].top) <= 1 && pills.every((pill) => pill.height >= 44),
+      `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
+  }
   return [
+    ...phone,
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
     result('hero: no scene behind it', !doc.querySelector('.scene, .scene__video, [data-scene-pause]')),
     result('hero: the portrait is loaded, shown and described', portrait.complete && portrait.naturalWidth > 0 && shown(portrait) && portrait.alt.trim().length > 0,
@@ -1206,6 +1322,32 @@ export async function themes(win) {
     const night = tokens(root);
     out.push(result('Christmas: chosen and remembered', xmas && win.localStorage.getItem('theme') === 'xmas', `${root.dataset.theme}, stored ${win.localStorage.getItem('theme')}`));
     out.push(result('Christmas: the ground is dark', luminance(night('--bg')) < 0.02, night('--bg')));
+    // Pine, and seen as pine: green well ahead of red and blue, not a black with a tint.
+    const pine = (value) => {
+      const [r, g, b] = rgb(value);
+      return g >= 24 && g > r * 1.8 && g > b * 1.25;
+    };
+    out.push(result('Christmas: the ground is a green that is seen as green', pine(night('--bg')), rgb(night('--bg')).join(' ')));
+    // A project's stage, and the field at the head of its page, are the pine too, not its own paint.
+    const stage = doc.querySelector('.opener');
+    const field = doc.querySelector('body[data-mark]');
+    if (stage || field) {
+      const read = () => (stage ? win.getComputedStyle(stage).backgroundColor : tokens(field)('--field'));
+      // The stage eases to its new colour over 0.6s.
+      await until(() => pine(read()), 2000);
+      const ground = read();
+      out.push(result('Christmas: a project’s stage or page field is pine, not its own paint', pine(ground), rgb(ground).join(' ')));
+    }
+    const hero = doc.getElementById('top');
+    if (hero) {
+      const trees = win.getComputedStyle(hero, '::before');
+      out.push(result('Christmas: pines stand at the foot of the hero, behind it and out of its way', trees.content !== 'none' && trees.pointerEvents === 'none' && trees.zIndex === '0' && parseFloat(trees.height) <= 140, `${trees.height}, z ${trees.zIndex}`));
+    }
+    // Lights along the top of the screen: three fixed layers, none taking a click, none taller than 40px.
+    const strings = [win.getComputedStyle(root, '::before'), win.getComputedStyle(doc.body, '::before'), win.getComputedStyle(doc.body, '::after')];
+    const strung = strings.every((layer) => layer.position === 'fixed' && layer.pointerEvents === 'none' && layer.backgroundImage !== 'none' && parseFloat(layer.height) <= 40 && parseFloat(layer.top) === 0);
+    const bulbs = parseFloat(strings[1].getPropertyValue('--sag')) + 2 + 2 * parseFloat(strings[1].getPropertyValue('--bulb-h'));
+    out.push(result('Christmas: lights are strung along the top of the screen, out of the page’s way', strung && bulbs > 8 && bulbs <= 26, `${strings.map((layer) => layer.position).join(' ')}, bulbs end at ${bulbs}px`));
     low = weakest(night, [...greys, '--accent'], grounds);
     out.push(result('Christmas: every text grey and the accent at least 4.5:1 on its grounds', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
     if (sheet) {
@@ -1230,6 +1372,28 @@ export async function themes(win) {
       });
       out.push(result('Christmas: in Contact only the resume button is red, and every button reads at 4.5:1', reds.length === 1 && /resume/i.test(reds[0].getAttribute('href')) && clear, `${reds.length} red of ${links.length}`));
     }
+    // On a phone the hero ends in its two buttons. They stand above the drift
+    // at the foot of the screen, and the hint that says how to play (said
+    // once, so it is asked for again here) sits above the pitch.
+    const actions = doc.querySelector('#top .hero__actions');
+    if (actions && win.innerWidth < 600) {
+      win.scrollTo({ top: 0, behavior: 'instant' });
+      await until(() => ['1', 'none'].includes(win.getComputedStyle(doc.querySelector('.box')).scale), 1500);
+      const hero = doc.getElementById('top').getBoundingClientRect();
+      const foot = Math.max(...[...actions.querySelectorAll('.pill')].map((pill) => pill.getBoundingClientRect().bottom));
+      out.push(result('Christmas: on a phone the hero’s buttons stand above the drift, on one screen', hero.height <= win.innerHeight + 1 && hero.bottom - foot >= 28,
+        `${Math.round(hero.bottom - foot)}px clear, hero ${Math.round(hero.height)} of ${win.innerHeight}`));
+      win.sessionStorage.removeItem('snow-hint');
+      win.localStorage.removeItem('snow-hint');
+      await choose('dark');
+      await choose('xmas');
+      const words = await until(() => doc.querySelector('.snow-hint.is-in span'), 7000);
+      if (words) await until(() => win.getComputedStyle(words.parentElement).translate === 'none', 1500);
+      const said = words?.getBoundingClientRect();
+      const pitch = doc.querySelector('#top .hero__lede').getBoundingClientRect();
+      out.push(result('Christmas: on a phone the snow hint sits above the pitch and the buttons', Boolean(said) && said.top > 60 && said.bottom <= pitch.top && said.bottom <= actions.getBoundingClientRect().top,
+        said ? `hint to ${Math.round(said.bottom)}, pitch from ${Math.round(pitch.top)}` : 'no hint'));
+    }
     const canvas = doc.querySelector('canvas.snow');
     out.push(result('Christmas: snow falls on a canvas that is out of the page’s way', snowing && canvas?.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none', snowing ? win.getComputedStyle(canvas).pointerEvents : 'no canvas'));
     // A click on the drift at the foot of the screen packs a snowball.
@@ -1248,6 +1412,7 @@ export async function themes(win) {
 
     const dark = await choose('dark');
     const cleared = await until(() => !doc.querySelector('canvas.snow, .snowfield, .snowball'), 2000);
+    out.push(result('Dark again: the lights come down', win.getComputedStyle(doc.body, '::before').content === 'none' && win.getComputedStyle(root, '::before').content === 'none', win.getComputedStyle(doc.body, '::before').content));
     out.push(result('Dark again: chosen, remembered, and the snow is gone', dark && cleared && win.localStorage.getItem('theme') === 'dark', `${root.dataset.theme}, cleared ${cleared}`));
     out.push(result('themes: the browser bar’s colour follows the look', new Set(Object.values(chrome)).size === 3 && meta() === chrome.dark, Object.values(chrome).join(' ')));
   } finally {

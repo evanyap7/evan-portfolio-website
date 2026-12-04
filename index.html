@@ -169,7 +169,10 @@
             <svg class="strings" data-strings viewBox="0 0 1000 132" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <path d="M0 16 L1000 16"/><path d="M0 36 L1000 36"/><path d="M0 56 L1000 56"/><path d="M0 76 L1000 76"/><path d="M0 96 L1000 96"/><path d="M0 116 L1000 116"/>
             </svg>
-            <p class="about__note">I play guitar on my church’s worship team. <span class="for-fine">Run the pointer across the strings.</span><span class="for-touch">Tap a string.</span></p>
+            <div class="strings__foot">
+              <p class="about__note">I play guitar on my church’s worship team. <span class="for-fine"><span data-strings-say>Run the pointer across the strings.</span><span data-strings-ask hidden>Click once to hear them.</span></span><span class="for-touch">Tap a string.</span></p>
+              <button class="pill strings__sound" type="button" data-strings-sound data-sound="on" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path class="strings__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/><path class="strings__mute" d="m16 9.5 5 5m0-5-5 5"/></svg><span data-strings-sound-text>Sound on</span></button>
+            </div>
           </div>
 
           <div class="about__team">

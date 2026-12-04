@@ -473,6 +473,17 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .box__nav { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin: 4px 0 0 -10px; }
   #top .hero__title { justify-self: center; width: min-content; text-wrap: wrap; translate: -0.025em 0; }
   .hero__figure { margin-top: calc(var(--name) * -0.2); }
+  /* On a short phone the portrait gives up height before the hero outgrows
+     the first screen, so the pitch and both actions are there without a
+     scroll. */
+  .hero__figure { min-height: min(240px, 25svh); }
+}
+/* The narrowest phones: the two actions share one row. */
+@media (max-width: 359px) {
+  #top .hero__actions { gap: 2px; }
+  #top .hero__actions .pill { font-size: 16px; }
+  #top .hero__actions .pill--solid { padding-inline: 15px; }
+  #top .hero__actions .pill:not(.pill--solid) { padding-inline: 10px; }
 }
 @media (max-width: 1023px) {
   .nav.rail { inset: 0 0 auto 0; grid-template-columns: 1fr auto; grid-template-rows: none; align-items: center; justify-items: start; width: auto; height: var(--bar); padding: 0 8px 0 16px; border-right: 0; translate: 0 -100%; }
@@ -623,6 +634,13 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .strings path:nth-child(1) { stroke-width: 1; } .strings path:nth-child(2) { stroke-width: 1.2; } .strings path:nth-child(3) { stroke-width: 1.5; }
 .strings path:nth-child(4) { stroke-width: 1.9; } .strings path:nth-child(5) { stroke-width: 2.3; } .strings path:nth-child(6) { stroke-width: 2.8; }
 .about__note { max-width: 44em; margin: 0; color: var(--muted); font-size: var(--t-small); }
+/* Under the strings: what they are, and the switch for their sound. Side by
+   side where there is room; on a phone the switch drops under the note. */
+.strings__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+.strings__sound { flex: none; padding: 0 18px 0 14px; }
+.strings__sound .icon { width: 20px; height: 20px; }
+.strings__sound[data-sound="on"] .strings__mute, .strings__sound[data-sound="off"] .strings__waves { display: none; }
+.strings__sound[data-sound="off"] { color: var(--muted); }
 .for-touch { display: none; }
 @media (hover: none) { .for-fine { display: none; } .for-touch { display: inline; } }
 

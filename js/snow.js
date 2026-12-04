@@ -616,8 +616,25 @@ function create() {
       : 'Sweep the pointer along the snow to roll a snowball. Stack three to build a snowman.';
     hint.append(words);
     document.body.append(hint);
+    // On a phone the hero's pitch and buttons are where the hint would sit:
+    // it goes above whichever of them it would cover, lowest first.
+    const clear = () => {
+      const box = words.getBoundingClientRect();
+      const gap = 10 - (parseFloat(getComputedStyle(hint).translate.split(' ')[1]) || 0); // it rises as it comes in
+      let up = 0;
+      [...document.querySelectorAll('#top .hero__lede, #top .hero__actions')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.height && r.right > box.left && r.left < box.right)
+        .sort((a, b) => b.bottom - a.bottom)
+        .forEach((r) => {
+          if (r.bottom > box.top - up && r.top < box.bottom - up) up = box.bottom - r.top + gap;
+        });
+      if (up && box.top - up > 60) hint.style.bottom = `${parseFloat(getComputedStyle(hint).bottom) + up}px`;
+    };
     timers.push(setTimeout(() => {
-      if (!balls.length) hint.classList.add('is-in');
+      if (balls.length) return;
+      clear();
+      hint.classList.add('is-in');
     }, 2600));
     timers.push(setTimeout(() => hint.classList.remove('is-in'), 12000));
   }
