@@ -634,6 +634,13 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .drill.is-live .drill__player, .drill.is-live .drill__ball { animation-play-state: running; }
 @keyframes drill-pass {
   0% { translate: 62px 196px; } 18%, 20% { translate: 134px 72px; } 38%, 40% { translate: 292px 60px; }
+/* Under the strings: what they are, and the switch for their sound. Side by
+   side where there is room; on a phone the switch drops under the note. */
+.strings__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; }
+.strings__sound { flex: none; padding: 0 18px 0 14px; }
+.strings__sound .icon { width: 20px; height: 20px; }
+.strings__sound[data-sound="on"] .strings__mute, .strings__sound[data-sound="off"] .strings__waves { display: none; }
+.strings__sound[data-sound="off"] { color: var(--muted); }
   58%, 60% { translate: 306px 206px; } 78%, 80% { translate: 214px 168px; } 98%, 100% { translate: 62px 196px; }
 }
 @keyframes drill-take { 0%, 12%, 100% { scale: 1; } 3% { scale: 1.16; } }

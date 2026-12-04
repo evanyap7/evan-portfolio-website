@@ -167,7 +167,7 @@ export function voice(ctx, out, buffer, hz, at, force, when) {
 // the page has not been clicked yet, `onState('on')` once it can.
 export function createStrum(onState = () => {}) {
   const Context = window.AudioContext;
-  if (!Context) return { pluck() {} };
+  if (!Context) return { can: false, pluck() {}, hush() {} };
 
   let ctx = null;
   let out = null;
@@ -246,6 +246,21 @@ export function createStrum(onState = () => {}) {
   });
 
   return {
+    can: true,
+    // Everything ringing is stopped, and anything kept is let go.
+    hush() {
+      safely(() => {
+        waiting = [];
+        wanted = false;
+        clearTimeout(lockTimer);
+        if (!ctx) return;
+        ringing.forEach((last) => {
+          last.level.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+          last.source.stop(ctx.currentTime + 0.2);
+        });
+        ringing.length = 0;
+      });
+    },
     // String `i` (0 is the thinnest), picked `at` of the way along, `force` 0 to 1.
     pluck(i, at, force) {
       safely(() => {

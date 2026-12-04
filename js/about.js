@@ -4,6 +4,7 @@
 // as it is scrolled to (the arc reactor beside it is js/reactor.js). The guitar
 // strings ring, and sound (js/strum.js), when a pointer crosses them or a
 // finger taps one, and strum once in silence the first time they are seen.
+// A button under them turns the sound off and on, and the choice is kept.
 // Drawings that loop (the passing drill, the barbell, the kopi) run only
 // while on screen.
 
@@ -28,6 +29,22 @@ function splitSay(say) {
 // was touched and rings down: a damped wave, drawn as one curve.
 const WIDTH = 1000;   // the drawing's own width (its viewBox)
 const REST = 0.15;    // px: below this a string is at rest
+const SOUND_KEY = 'strings-sound'; // 'off' once the visitor has turned it off
+
+// A browser can refuse storage (a private window); the sound then starts on.
+function soundOff() {
+  try {
+    return localStorage.getItem(SOUND_KEY) === 'off';
+  } catch {
+    return false;
+  }
+}
+function keepSound(on) {
+  try {
+    if (on) localStorage.removeItem(SOUND_KEY);
+    else localStorage.setItem(SOUND_KEY, 'off');
+  } catch { /* the choice lasts for this visit only */ }
+}
 
 function initStrings(svg) {
   const paths = svg ? [...svg.querySelectorAll('path')] : [];
@@ -36,13 +53,15 @@ function initStrings(svg) {
   // the strings then asks for the click, and goes back once they can be heard.
   const say = svg.parentElement.querySelector('[data-strings-say]');
   const ask = svg.parentElement.querySelector('[data-strings-ask]');
-  const strum = createStrum((state) => {
+  let on = !soundOff();
+  const tell = (state) => {
     svg.dataset.sound = state;
     if (say && ask) {
       say.hidden = state === 'locked';
       ask.hidden = state !== 'locked';
     }
-  });
+  };
+  const strum = createStrum((state) => { if (on) tell(state); });
   const strings = paths.map((path, i) => ({
     path,
     i,
@@ -81,8 +100,40 @@ function initStrings(svg) {
     s.at = Math.max(0.08, Math.min(0.92, at));
     s.t0 = performance.now();
     if (!frame) frame = requestAnimationFrame(draw);
-    if (heard) strum.pluck(s.i, s.at, (s.amp - 4) / 12);
+    if (heard && on) strum.pluck(s.i, s.at, (s.amp - 4) / 12);
   };
+  // Low string to high, as a thumb goes down them. The first is plucked at
+  // once, inside the press that asked for it, where a browser allows sound.
+  const strumAll = (heard) => [...strings].reverse().forEach((s, i) => {
+    const go = () => pluck(s, 0.3 + i * 0.03, 10, heard);
+    if (i) setTimeout(go, i * 70);
+    else go();
+  });
+
+  // The switch for the sound, shown where the browser can make any. Turned
+  // on, it answers with a strum: the press is also what lets a page sound.
+  const button = svg.parentElement.querySelector('[data-strings-sound]');
+  const label = button?.querySelector('[data-strings-sound-text]');
+  const show = () => {
+    button.dataset.sound = on ? 'on' : 'off';
+    label.textContent = on ? 'Sound on' : 'Sound off';
+  };
+  if (button && label && strum.can) {
+    show();
+    if (!on) tell('off');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      on = !on;
+      keepSound(on);
+      show();
+      if (on) {
+        strumAll(true);
+      } else {
+        strum.hush();
+        tell('off');
+      }
+    });
+  }
 
   // The pointer's place in the drawing's own units.
   const place = (event) => {
@@ -119,7 +170,7 @@ function initStrings(svg) {
   const seen = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     seen.disconnect();
-    [...strings].reverse().forEach((s, i) => setTimeout(() => pluck(s, 0.3 + i * 0.03, 10), i * 70));
+    strumAll(false);
   }, { threshold: 0.9 });
   seen.observe(svg);
 }

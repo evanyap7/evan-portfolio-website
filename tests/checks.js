@@ -315,6 +315,33 @@ export async function stringsSound(win) {
   // A made-up event is no click, so here the page is still locked; opened by
   // hand and clicked first, the same pluck is heard instead.
   const told = state === 'locked' ? say.hidden && !ask.hidden : state === 'on' && !say.hidden && ask.hidden;
+
+  // The switch under the strings: off silences them and takes the prompt
+  // away, on answers with a strum, and the choice is kept. The frames share
+  // one storage, so the choice is put back to on whatever happens.
+  const button = win.document.querySelector('[data-strings-sound]');
+  const label = button?.querySelector('[data-strings-sound-text]');
+  const atRest = () => [...strings.querySelectorAll('path')].every((path) => !path.getAttribute('d').includes('Q'));
+  const reads = () => `${label?.textContent} ${button?.dataset.sound}`;
+  let switched = { starts: reads(), shown: Boolean(button) && !button.hidden && button.offsetHeight >= 44 };
+  try {
+    if (button && label) {
+      button.click();
+      await wait(150);
+      switched.off = reads() === 'Sound off off' && win.localStorage.getItem('strings-sound') === 'off' && strings.dataset.sound === 'off' && !say.hidden && ask.hidden;
+      await until(atRest, 6000);
+      strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: strings.getBoundingClientRect().top + 60 }));
+      await wait(600);
+      switched.quiet = strings.dataset.sound === 'off' && ask.hidden;
+      await until(atRest, 6000);
+      button.click();
+      switched.on = reads() === 'Sound on on' && win.localStorage.getItem('strings-sound') === null;
+      switched.strums = await until(() => strings.querySelectorAll('path[d*="Q"]').length >= 3, 1500);
+      await until(atRest, 7000);
+    }
+  } finally {
+    win.localStorage.removeItem('strings-sound');
+  }
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return [
@@ -322,6 +349,8 @@ export async function stringsSound(win) {
     result('strings: each ring dies away and closes on silence', sane && fades.every((left) => left < 0.03) && ends.every((last) => last < 0.001), `left ${fades.map((left) => left.toFixed(3)).join(' ')}, last ${ends.map((last) => last.toFixed(4)).join(' ')}`),
     result('strings: six struck hard together are heard, and stay well under full volume', peak < 0.6 && loud > 0.04 && quietBefore < 0.001, `peak ${peak.toFixed(3)}, rms ${loud.toFixed(3)}, before ${quietBefore.toFixed(4)}`),
     result('strings: unclicked, a pluck is silent and the note asks for a click; clicked, it sounds', told, `state ${state}, say hidden ${say.hidden}, ask hidden ${ask.hidden}`),
+    result('strings: a 44px switch under them reads Sound on', switched.shown && switched.starts === 'Sound on on', `${switched.starts}, shown ${switched.shown}`),
+    result('strings: switched off, a pluck asks for nothing and the choice is kept; switched on, they strum', switched.off && switched.quiet && switched.on && switched.strums, JSON.stringify(switched)),
   ];
 }
 
