@@ -1217,6 +1217,19 @@ export async function themes(win) {
       const style = win.getComputedStyle(pill);
       out.push(result('Christmas: the red button’s text at least 4.5:1', ratio(style.color, style.backgroundColor) >= 4.5, `${style.color} on ${style.backgroundColor}`));
     }
+    // In Contact the red is the resume's alone; the two beside it stay plain.
+    const links = [...doc.querySelectorAll('.contact__links .pill--solid')];
+    if (links.length) {
+      const berry = rgb(night('--berry')).join();
+      const red = (el) => rgb(win.getComputedStyle(el).backgroundColor).join() === berry;
+      await until(() => links.some(red), 1500);
+      const reds = links.filter(red);
+      const clear = links.every((el) => {
+        const style = win.getComputedStyle(el);
+        return ratio(style.color, style.backgroundColor) >= 4.5;
+      });
+      out.push(result('Christmas: in Contact only the resume button is red, and every button reads at 4.5:1', reds.length === 1 && /resume/i.test(reds[0].getAttribute('href')) && clear, `${reds.length} red of ${links.length}`));
+    }
     const canvas = doc.querySelector('canvas.snow');
     out.push(result('Christmas: snow falls on a canvas that is out of the page’s way', snowing && canvas?.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none', snowing ? win.getComputedStyle(canvas).pointerEvents : 'no canvas'));
     // A click on the drift at the foot of the screen packs a snowball.

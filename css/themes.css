@@ -165,9 +165,12 @@
   --card-top: hsl(40 46% 98%);
   --accent: hsl(354 74% 36%);
 }
-:root[data-theme="xmas"] .pill--solid { border-color: var(--berry); background: var(--berry); color: #fff; }
+/* The solid buttons turn holly red. In Contact the red is the resume's
+   alone: GitHub and LinkedIn beside it keep the plain solid pill, so three
+   red buttons in a row do not compete. */
+:root[data-theme="xmas"] .pill--solid:not(.contact__links .pill:not([href*="resume/"])) { border-color: var(--berry); background: var(--berry); color: #fff; }
 @media (hover: hover) {
-  :root[data-theme="xmas"] .pill--solid:hover { border-color: var(--berry-deep); background: var(--berry-deep); }
+  :root[data-theme="xmas"] .pill--solid:not(.contact__links .pill:not([href*="resume/"])):hover { border-color: var(--berry-deep); background: var(--berry-deep); }
 }
 :root[data-theme="xmas"] .theme__opt[aria-pressed="true"] { background: var(--berry); color: #fff; }
 :root[data-theme="xmas"] .theme-cycle { color: var(--accent); }
