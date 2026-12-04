@@ -1282,6 +1282,32 @@ export async function themes(win) {
     const night = tokens(root);
     out.push(result('Christmas: chosen and remembered', xmas && win.localStorage.getItem('theme') === 'xmas', `${root.dataset.theme}, stored ${win.localStorage.getItem('theme')}`));
     out.push(result('Christmas: the ground is dark', luminance(night('--bg')) < 0.02, night('--bg')));
+    // Pine, and seen as pine: green well ahead of red and blue, not a black with a tint.
+    const pine = (value) => {
+      const [r, g, b] = rgb(value);
+      return g >= 24 && g > r * 1.8 && g > b * 1.25;
+    };
+    out.push(result('Christmas: the ground is a green that is seen as green', pine(night('--bg')), rgb(night('--bg')).join(' ')));
+    // A project's stage, and the field at the head of its page, are the pine too, not its own paint.
+    const stage = doc.querySelector('.opener');
+    const field = doc.querySelector('body[data-mark]');
+    if (stage || field) {
+      const read = () => (stage ? win.getComputedStyle(stage).backgroundColor : tokens(field)('--field'));
+      // The stage eases to its new colour over 0.6s.
+      await until(() => pine(read()), 2000);
+      const ground = read();
+      out.push(result('Christmas: a project’s stage or page field is pine, not its own paint', pine(ground), rgb(ground).join(' ')));
+    }
+    const hero = doc.getElementById('top');
+    if (hero) {
+      const trees = win.getComputedStyle(hero, '::before');
+      out.push(result('Christmas: pines stand at the foot of the hero, behind it and out of its way', trees.content !== 'none' && trees.pointerEvents === 'none' && trees.zIndex === '0' && parseFloat(trees.height) <= 140, `${trees.height}, z ${trees.zIndex}`));
+    }
+    // Lights along the top of the screen: three fixed layers, none taking a click, none taller than 40px.
+    const strings = [win.getComputedStyle(root, '::before'), win.getComputedStyle(doc.body, '::before'), win.getComputedStyle(doc.body, '::after')];
+    const strung = strings.every((layer) => layer.position === 'fixed' && layer.pointerEvents === 'none' && layer.backgroundImage !== 'none' && parseFloat(layer.height) <= 40 && parseFloat(layer.top) === 0);
+    const bulbs = parseFloat(strings[1].getPropertyValue('--sag')) + 2 + 2 * parseFloat(strings[1].getPropertyValue('--bulb-h'));
+    out.push(result('Christmas: lights are strung along the top of the screen, out of the page’s way', strung && bulbs > 8 && bulbs <= 26, `${strings.map((layer) => layer.position).join(' ')}, bulbs end at ${bulbs}px`));
     low = weakest(night, [...greys, '--accent'], grounds);
     out.push(result('Christmas: every text grey and the accent at least 4.5:1 on its grounds', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
     if (sheet) {
@@ -1324,6 +1350,7 @@ export async function themes(win) {
 
     const dark = await choose('dark');
     const cleared = await until(() => !doc.querySelector('canvas.snow, .snowfield, .snowball'), 2000);
+    out.push(result('Dark again: the lights come down', win.getComputedStyle(doc.body, '::before').content === 'none' && win.getComputedStyle(root, '::before').content === 'none', win.getComputedStyle(doc.body, '::before').content));
     out.push(result('Dark again: chosen, remembered, and the snow is gone', dark && cleared && win.localStorage.getItem('theme') === 'dark', `${root.dataset.theme}, cleared ${cleared}`));
     out.push(result('themes: the browser bar’s colour follows the look', new Set(Object.values(chrome)).size === 3 && meta() === chrome.dark, Object.values(chrome).join(' ')));
   } finally {
