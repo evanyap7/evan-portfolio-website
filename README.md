@@ -1,5 +1,7 @@
 # Evan Yap: Portfolio
 
+[![CI](https://github.com/evanyap7/evan-portfolio-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/evanyap7/evan-portfolio-website/actions/workflows/ci.yml)
+
 **Live:** <https://www.evanyap.com>
 
 An Iron Man themed portfolio, built as **Editions**: the home page is a deck of paper sheets that slide up over a dark hero. Projects are Marks. Three of them (E.G.O, the Trading System and the Research Agent) have a stage and a suit, a 3D model you drag to turn; the other six are an index below, a row each that opens in place (the last, "Other builds", gathers the smaller ones). Every project has its own page, and five of them (E.G.O, the research agent, Parallel Match, the Univers revamp and Chaperone) carry a full write-up: overview, how it works, trade-offs, evidence with its limits, my part, stack and links. Plain HTML, CSS and JavaScript as ES modules: no framework and no build step. The only npm packages are dev tools for the checks. three.js and the fonts load from CDNs. The site animates whatever the device's Reduce Motion setting says.
