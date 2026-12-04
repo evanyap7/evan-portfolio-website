@@ -4,39 +4,12 @@
 
 /* Soft, not boxy -----------------------------------------------------
    Panels are one flat tint with a rounded edge, no border, no light on
-   the rim and no shadow; the portrait is an arch. */
+   the rim and no shadow. */
 :root.lab .card {
   border: 0;
   border-radius: 28px;
   background: hsl(var(--h) 50% 92% / 0.06);
 }
-
-:root.lab .about__photo.card {
-  position: relative;
-  overflow: visible;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  border-radius: 50% 50% 36px 36px / 40% 40% 36px 36px;
-}
-
-:root.lab .about__photo img {
-  display: block;
-  border-radius: inherit;
-}
-
-/* The wipe-in no longer clips the ring and readouts that stand outside the
-   portrait: its end state opens wider than the figure. */
-@media all {
-  .js:root.lab .about__photo[data-reveal],
-  :root.lab.js .about__photo[data-reveal] {
-    clip-path: inset(0 -100px 100% -100px);
-  }
-  :root.lab.js .about__photo[data-reveal].is-visible {
-    clip-path: inset(-100px);
-  }
-}
-
 
 /* The liquid headline's filter lives here (js/fx.js), out of the layout. */
 .fx-liquid {

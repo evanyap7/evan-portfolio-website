@@ -24,8 +24,10 @@
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/figures.css">
   <link rel="stylesheet" href="/css/project.css">
+  <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body data-mark="ii">
 

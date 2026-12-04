@@ -1,0 +1,123 @@
+// About me (css/editions.css): the parts of the section that move.
+//
+// The statement is split into words so that CSS can ink them in one at a time
+// as it is scrolled to (the arc reactor beside it is js/reactor.js). The guitar
+// strings ring when a pointer crosses them or a finger taps one, and strum
+// once the first time they are seen. Drawings that loop (the passing drill,
+// the barbell, the kopi) run only while on screen.
+
+// Each word of the statement in a span numbered --i, of --n in all.
+function splitSay(say) {
+  if (!say || say.classList.contains('is-split')) return;
+  const words = say.textContent.trim().split(/\s+/);
+  say.textContent = '';
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.style.setProperty('--i', i);
+    span.textContent = word;
+    say.append(span, i < words.length - 1 ? ' ' : '');
+  });
+  say.style.setProperty('--n', words.length);
+  say.classList.add('is-split');
+}
+
+// Six strings, the thinnest on top. A plucked string bows at the point it
+// was touched and rings down: a damped wave, drawn as one curve.
+const WIDTH = 1000;   // the drawing's own width (its viewBox)
+const REST = 0.15;    // px: below this a string is at rest
+
+function initStrings(svg) {
+  const paths = svg ? [...svg.querySelectorAll('path')] : [];
+  if (!paths.length) return;
+  const strings = paths.map((path, i) => ({
+    path,
+    y: 16 + i * 20,
+    hz: 13 - i * 1.3,        // thicker strings swing slower
+    life: 0.55 + i * 0.09,   // and ring longer
+    amp: 0,
+    at: 0.5,
+    t0: 0,
+  }));
+  let frame = 0;
+
+  const draw = (now) => {
+    frame = 0;
+    let ringing = false;
+    for (const s of strings) {
+      if (!s.amp) continue;
+      const t = (now - s.t0) / 1000;
+      const size = s.amp * Math.exp(-t / s.life);
+      if (size < REST) {
+        s.amp = 0;
+        s.path.setAttribute('d', `M0 ${s.y} L${WIDTH} ${s.y}`);
+        continue;
+      }
+      ringing = true;
+      // A quadratic curve reaches half its control point's offset, hence the 2.
+      const bow = 2 * size * Math.cos(2 * Math.PI * s.hz * t);
+      s.path.setAttribute('d', `M0 ${s.y} Q${(s.at * WIDTH).toFixed(1)} ${(s.y + bow).toFixed(2)} ${WIDTH} ${s.y}`);
+    }
+    if (ringing) frame = requestAnimationFrame(draw);
+  };
+
+  const pluck = (s, at, strength) => {
+    s.amp = Math.max(4, Math.min(16, strength));
+    s.at = Math.max(0.08, Math.min(0.92, at));
+    s.t0 = performance.now();
+    if (!frame) frame = requestAnimationFrame(draw);
+  };
+
+  // The pointer's place in the drawing's own units.
+  const place = (event) => {
+    const box = svg.getBoundingClientRect();
+    return { at: (event.clientX - box.left) / box.width, y: ((event.clientY - box.top) / box.height) * 132 };
+  };
+  let lastY = null;
+  svg.addEventListener('pointermove', (event) => {
+    const { at, y } = place(event);
+    if (lastY !== null) {
+      for (const s of strings) {
+        if ((lastY - s.y) * (y - s.y) < 0) pluck(s, at, 5 + Math.abs(y - lastY) * 0.8);
+      }
+    }
+    lastY = y;
+  });
+  svg.addEventListener('pointerdown', (event) => {
+    const { at, y } = place(event);
+    const nearest = strings.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
+    pluck(nearest, at, 13);
+    lastY = y;
+  });
+  const leave = () => { lastY = null; };
+  svg.addEventListener('pointerleave', leave);
+  svg.addEventListener('pointercancel', leave);
+
+  // One strum, low string to high, the first time the strings are seen.
+  if (!('IntersectionObserver' in window)) return;
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    seen.disconnect();
+    [...strings].reverse().forEach((s, i) => setTimeout(() => pluck(s, 0.3 + i * 0.03, 10), i * 70));
+  }, { threshold: 0.9 });
+  seen.observe(svg);
+}
+
+// Looping drawings run only while they are on screen.
+function initLive(nodes) {
+  if (!('IntersectionObserver' in window)) {
+    nodes.forEach((node) => node.classList.add('is-live'));
+    return;
+  }
+  const watch = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-live', entry.isIntersecting));
+  });
+  nodes.forEach((node) => watch.observe(node));
+}
+
+export function initAbout() {
+  const about = document.getElementById('about');
+  if (!about) return;
+  splitSay(about.querySelector('[data-say]'));
+  initStrings(about.querySelector('[data-strings]'));
+  initLive(about.querySelectorAll('[data-live]'));
+}

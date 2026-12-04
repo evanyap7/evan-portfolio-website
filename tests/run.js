@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutPhoto', 'proof', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'contactSuit', 'heroEntrance'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'contactSuit', 'heroEntrance', 'themes'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -26,7 +26,7 @@ const PAGES = [
   '/work/watchpartyyy.html',
   '/work/others.html',
 ];
-const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'pageMorph'];
+const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'pageMorph', 'themes'];
 
 // One-off runs: a size, a URL and the checks to run there. The `gate*`
 // runs keep their old names but now check the opposite: the site is open on
@@ -120,6 +120,10 @@ async function run({ width, height, src, names }, results) {
 
 window.__done = (async () => {
   const results = [];
+  // Every page is checked in Dark, the look the checks were written for
+  // (through December a first visit would open in Christmas); `themes`
+  // switches through the other two itself and puts Dark back.
+  localStorage.setItem('theme', 'dark');
   // ?scope=reduced&slug=<slug> (the updater's runner) runs fewer checks; see tests/scope.js.
   const params = new URLSearchParams(location.search);
   const runs = params.get('scope') === 'reduced'

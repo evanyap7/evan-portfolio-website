@@ -197,10 +197,5 @@
 /* On a phone the content is centred on the screen; on wide screens it
    reads from the left, across the page. */
 @media (max-width: 1023px) {
-  :root.lab .about__text,
-  :root.lab .about__things-title { text-align: center; }
-  :root.lab .about__photo { justify-self: center; }
-  :root.lab .about__text { margin-inline: auto; }
-  :root.lab .about__things li { text-align: center; }
   :root.lab main > .section .title { text-align: center; }
 }

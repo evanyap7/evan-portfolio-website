@@ -1,0 +1,253 @@
+/* The three looks: Dark, Light and Christmas ----------------------------
+   Dark is the page as the other stylesheets write it. A script in each
+   page's <head> names the look on <html data-theme> before the first paint
+   (the visitor's last choice, or Christmas through December), and
+   js/theme.js builds the switches and remembers the choice.
+
+   Loaded last on every page. Every rule here is under a [data-theme], so
+   Dark is untouched by this file apart from the switches themselves. */
+
+/* The switches -------------------------------------------------------- */
+/* Three buttons in a row (the hero and the menu), or one button that steps
+   to the next look (the rail, the top bar and a project page's nav). */
+.theme { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
+.theme__opt, .theme-cycle { display: inline-grid; place-items: center; grid-auto-flow: column; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 17px/1 var(--font-sans); cursor: pointer; transition: color 200ms, background-color 200ms; }
+.theme__opt { min-height: 38px; position: relative; }
+/* The row's buttons are 38px tall to sit inside their pill; the tap area is 44px. */
+.theme__opt::after { content: ""; position: absolute; inset: -3px 0; }
+.theme__opt svg, .theme-cycle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.theme__opt[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.theme--named .theme__opt { padding: 0 16px 0 12px; }
+@media (hover: hover) {
+  .theme__opt:not([aria-pressed="true"]):hover, .theme-cycle:hover { color: var(--text); }
+}
+.menu__theme { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; max-width: 1120px; margin: 28px auto 0; color: var(--muted); font-size: 17px; }
+/* On the narrowest phones the row names only the look that is on. */
+@media (max-width: 379px) {
+  .theme--named .theme__opt:not([aria-pressed="true"]) { padding: 0; }
+  .theme--named .theme__opt:not([aria-pressed="true"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.nav.rail .theme-cycle { align-self: end; }
+@media (max-width: 1023px) {
+  .nav.rail { grid-template-columns: 1fr auto auto; }
+  .nav.rail .theme-cycle { grid-area: 1 / 2; align-self: center; }
+  .nav.rail .nav__menu { grid-area: 1 / 3; }
+  .nav__end .theme-cycle { display: none; }
+}
+/* In the hero the row of three stands in the empty corner across from the
+   pitch; on a phone's first screen, where it would crowd, one button stands
+   in the corner beside the role. */
+#top .box > .theme { position: absolute; right: 0; bottom: 0; z-index: 4; }
+#top .box > .theme-cycle { display: none; }
+@media (max-width: 599px) {
+  #top .box > .theme { display: none; }
+  #top .box > .theme-cycle { display: inline-grid; position: absolute; top: -6px; right: -10px; z-index: 4; }
+}
+@media (hover: none) and (pointer: coarse) {
+  @supports (transition-timing-function: linear(0, 1)) {
+    .theme__opt, .theme-cycle { transition: color 200ms, background-color 200ms, scale var(--press-out); }
+    .theme__opt:active, .theme-cycle:active { scale: 0.92; transition: color 200ms, background-color 200ms, scale var(--press-in); }
+  }
+}
+
+/* Changing the look: the new one opens in a circle from the switch. For
+   that moment nothing keeps a transition name of its own, so the whole page
+   is one picture. */
+:root.theme-swap *, :root.theme-swap *::before, :root.theme-swap *::after { view-transition-name: none !important; }
+:root.theme-swap::view-transition-group(root) { animation: none; }
+:root.theme-swap::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+:root.theme-swap::view-transition-new(root) { animation: theme-open 640ms cubic-bezier(0.3, 0.7, 0.2, 1) both; mix-blend-mode: normal; }
+@keyframes theme-open {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
+
+/* Light ---------------------------------------------------------------
+   The grey ramp is turned over: its dark end becomes a studio grey and the
+   surfaces raised from it go toward white, its light end becomes the ink.
+   Every token written from the ramp in base.css follows on its own. The
+   reading sheets go from titanium to white. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --grey-950: hsl(var(--h) 14% 91%);
+  --grey-900: hsl(var(--h) 16% 94%);
+  --grey-850: hsl(var(--h) 20% 96%);
+  --grey-800: hsl(var(--h) 26% 98%);
+  --grey-700: hsl(var(--h) 12% 76%);
+  --grey-650: hsl(var(--h) 10% 66%);
+  --grey-600: hsl(var(--h) 9% 61%);
+  --grey-500: hsl(var(--h) 10% 36%);
+  --grey-400: hsl(var(--h) 12% 31%);
+  --grey-200: hsl(var(--h) 14% 22%);
+  --grey-100: hsl(var(--h) 30% 9%);
+  --grey-50: hsl(var(--h) 35% 6%);
+  --accent: hsl(var(--h) 85% 31%);
+  --line: hsl(var(--h) 30% 10% / 0.14);
+  --line-2: hsl(var(--h) 30% 10% / 0.28);
+  --edge: hsl(var(--h) 30% 10% / 0.08);
+  --paper: hsl(var(--h) 30% 98.5%);
+  --hair: hsl(var(--h) 30% 10% / 0.24);
+  --hair-soft: hsl(var(--h) 30% 10% / 0.12);
+  --pane: hsl(var(--h) 20% 96% / 0.9);
+  --pane-edge: hsl(var(--h) 40% 30% / 0.25);
+  --scrim: hsl(var(--h) 14% 91% / 0.8);
+}
+:root[data-theme="light"] :is(.slab--paper, .paper) {
+  --card: hsl(var(--h) 18% 94.5%);
+  --card-top: hsl(var(--h) 18% 91.5%);
+}
+
+/* The stages stay dark in Light: the Projects chapter, where the suits
+   stand under their own lights, and the plate behind the arc reactor. These
+   are base.css's and editions.css's own values, restated for those two. */
+:root[data-theme="light"] :is(.chapter, .about__plate) {
+  color-scheme: dark;
+  --grey-950: hsl(var(--h) 45% 2.6%);
+  --grey-900: hsl(var(--h) 30% 5%);
+  --grey-850: hsl(var(--h) 26% 7.2%);
+  --grey-800: hsl(var(--h) 24% 8.6%);
+  --grey-700: hsl(var(--h) 12% 24%);
+  --grey-650: hsl(var(--h) 10% 34%);
+  --grey-600: hsl(var(--h) 9% 39%);
+  --grey-500: hsl(var(--h) 10% 55%);
+  --grey-400: hsl(var(--h) 13% 67%);
+  --grey-200: hsl(var(--h) 16% 85%);
+  --grey-100: hsl(var(--h) 22% 95%);
+  --grey-50: hsl(var(--h) 30% 97.5%);
+  --accent: hsl(var(--h) 95% 72%);
+  --bg: var(--grey-950);
+  --band: var(--grey-950);
+  --card: var(--grey-900);
+  --card-top: var(--grey-800);
+  --line: hsl(var(--h) 60% 85% / 0.1);
+  --line-2: hsl(var(--h) 60% 85% / 0.19);
+  --edge: hsl(var(--h) 60% 85% / 0.07);
+  --text: var(--grey-50);
+  --text-2: var(--grey-200);
+  --muted: var(--grey-400);
+  --dim: var(--grey-500);
+  --solid-hover: var(--grey-200);
+  --signal: var(--accent);
+  --focus: var(--accent);
+  --ink: var(--grey-950);
+  --hair: hsl(var(--h) 60% 85% / 0.22);
+  --hair-soft: hsl(var(--h) 60% 85% / 0.12);
+}
+
+/* What was written in white for a dark ground. */
+:root[data-theme="light"] :is(.box__nav a:hover, #top .hero__actions .pill:not(.pill--solid):hover) { background: hsl(var(--h) 30% 10% / 0.08); }
+:root[data-theme="light"] :is(.rail__marks button[aria-pressed="true"], .rail__marks a[aria-current], .nav__links a[aria-current="true"]) { background: hsl(var(--h) 30% 10% / 0.1); }
+:root[data-theme="light"] .at-more .rail__marks button[aria-pressed="true"] { background: none; }
+:root[data-theme="light"] .rail .nav__links a[aria-current="true"] { background: var(--text); }
+:root[data-theme="light"] .reel__track { stroke: hsl(var(--h) 30% 10% / 0.16); }
+:root[data-theme="light"] .is-doc { stroke: hsl(var(--h) 30% 10% / 0.3); }
+:root[data-theme="light"] { scrollbar-color: hsl(var(--h) 10% 62%) hsl(var(--h) 14% 91%); }
+/* The sheet that covers the hero still throws a shadow on it, not a mist. */
+:root[data-theme="light"] #top::after { background: hsl(var(--h) 30% 14%); opacity: calc(var(--cover, 0) * 0.3); }
+
+/* Christmas -----------------------------------------------------------
+   The night turns pine, the reactor's blue gives way to candle gold on the
+   dark and to holly red on the paper, the paper warms to the colour of
+   snow under a lamp, and the buttons go red. js/snow.js brings the weather. */
+:root[data-theme="xmas"] {
+  --h: 152;
+  --grey-950: hsl(var(--h) 50% 3.8%);
+  --grey-900: hsl(var(--h) 38% 6%);
+  --grey-850: hsl(var(--h) 30% 7.8%);
+  --grey-800: hsl(var(--h) 28% 9.4%);
+  --accent: hsl(42 90% 66%);
+  --paper: hsl(40 34% 91%);
+  --berry: hsl(354 72% 41%);
+  --berry-deep: hsl(354 76% 33%);
+}
+:root[data-theme="xmas"] :is(.slab--paper, .paper) {
+  --card: hsl(40 38% 95%);
+  --card-top: hsl(40 46% 98%);
+  --accent: hsl(354 74% 36%);
+}
+:root[data-theme="xmas"] .pill--solid { border-color: var(--berry); background: var(--berry); color: #fff; }
+@media (hover: hover) {
+  :root[data-theme="xmas"] .pill--solid:hover { border-color: var(--berry-deep); background: var(--berry-deep); }
+}
+:root[data-theme="xmas"] .theme__opt[aria-pressed="true"] { background: var(--berry); color: #fff; }
+:root[data-theme="xmas"] .theme-cycle { color: var(--accent); }
+
+/* Snow lying along the top edge of each sheet: three rows of drifts of
+   different widths, so the line never repeats to the eye. */
+:root[data-theme="xmas"] main > :is(.slab, .chapter)::before {
+  content: "";
+  position: absolute;
+  /* All of it above the edge, so its hollows show the section behind, never the sheet. */
+  top: -15px;
+  right: calc(var(--sheet) * 0.9);
+  left: calc(var(--sheet) * 0.9);
+  z-index: 4;
+  height: 16px;
+  background: linear-gradient(#fff, hsl(210 40% 93%));
+  filter: drop-shadow(0 1px 0 hsl(212 36% 58% / 0.5));
+  -webkit-mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 0 100% / 96px 11px repeat-x, radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 41px 100% / 154px 16px repeat-x, radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 13px 100% / 58px 7px repeat-x;
+  mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 0 100% / 96px 11px repeat-x, radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 41px 100% / 154px 16px repeat-x, radial-gradient(ellipse 50% 100% at 50% 100%, #000 97%, transparent) 13px 100% / 58px 7px repeat-x;
+  pointer-events: none;
+}
+/* The chapter clips what leaves its box, so its snow is allowed that much room. */
+:root[data-theme="xmas"] main > .chapter { overflow-clip-margin: 16px; }
+@media (min-width: 1024px) {
+  :root[data-theme="xmas"] main > :is(.slab, .chapter)::before { left: calc(var(--rail) + var(--sheet) * 0.9); }
+}
+
+/* The drift lies along the foot of the screen, so what ends a page, and the
+   rail's own switch, stand clear of it. */
+:root[data-theme="xmas"] .footer { padding-bottom: 76px; }
+:root[data-theme="xmas"] #top .box > .theme { bottom: 30px; }
+@media (min-width: 1024px) {
+  :root[data-theme="xmas"] .nav.rail { padding-bottom: 50px; }
+}
+
+/* The weather (js/snow.js) --------------------------------------------- */
+/* One canvas for the falling snow and the drift at the foot of the screen;
+   over it, the snowballs, which are elements so a finger can hold one
+   without the page scrolling. Neither is in the way of the page. */
+.snow { position: fixed; inset: 0; z-index: 12; width: 100%; height: 100%; pointer-events: none; }
+.snowfield { position: fixed; inset: 0; z-index: 13; overflow: hidden; pointer-events: none; }
+.snowball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 32%, hsl(206 44% 94%) 58%, hsl(210 36% 80%) 100%);
+  box-shadow: inset -7px -9px 16px hsl(212 42% 60% / 0.36), 0 4px 12px hsl(210 50% 8% / 0.3);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.snowball.is-held { cursor: grabbing; }
+.snowball.is-under { pointer-events: none; }
+.snowball i { position: absolute; inset: 0; border-radius: 50%; }
+/* Dimples, so a rolling ball is seen to turn. */
+.snowball__tex { background: radial-gradient(circle at 30% 64%, hsl(210 32% 70% / 0.5) 0 5%, transparent 6.5%), radial-gradient(circle at 70% 34%, hsl(210 32% 70% / 0.45) 0 4%, transparent 5.5%), radial-gradient(circle at 58% 78%, hsl(210 32% 72% / 0.4) 0 3.5%, transparent 5%), radial-gradient(circle at 22% 32%, #fff 0 4%, transparent 5.5%), radial-gradient(circle at 46% 16%, hsl(210 32% 74% / 0.35) 0 3%, transparent 4.5%); transition: opacity 300ms; }
+.snowball.is-head .snowball__tex, .snowball.is-body .snowball__tex { opacity: 0; }
+
+/* A snowman: the ball on top gets coal eyes, a smile and a carrot; the one
+   under it, twig arms and buttons; and a stack of three, a hat and scarf. */
+.snowball__face { opacity: 0; transition: opacity 300ms; background: radial-gradient(circle at 35% 38%, #16181c 0 5%, transparent 6%), radial-gradient(circle at 65% 38%, #16181c 0 5%, transparent 6%), radial-gradient(circle at 30% 62%, #16181c 0 2.6%, transparent 3.6%), radial-gradient(circle at 39% 69%, #16181c 0 2.6%, transparent 3.6%), radial-gradient(circle at 50% 72%, #16181c 0 2.6%, transparent 3.6%), radial-gradient(circle at 61% 69%, #16181c 0 2.6%, transparent 3.6%), radial-gradient(circle at 70% 62%, #16181c 0 2.6%, transparent 3.6%); }
+.snowball.is-head .snowball__face { opacity: 1; }
+.snowball__face::before { content: ""; position: absolute; top: 44%; left: 46%; width: 40%; height: 13%; background: linear-gradient(hsl(26 96% 60%), hsl(20 88% 46%)); clip-path: polygon(0 0, 100% 62%, 0 100%); }
+.snowball__face::after { content: ""; position: absolute; top: -40%; left: 16%; width: 68%; height: 52%; background: linear-gradient(hsl(354 72% 44%), hsl(354 72% 44%)) 50% 62% / 64% 14% no-repeat, linear-gradient(#17191d, #17191d) 50% 0 / 64% 84% no-repeat, linear-gradient(#17191d, #17191d) 0 100% / 100% 16% no-repeat; border-radius: 3px; rotate: -7deg; scale: 0; transform-origin: 50% 100%; transition: scale 420ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.snowball.is-hat .snowball__face::after { scale: 1; }
+.snowball__kit { opacity: 0; transition: opacity 300ms; background: radial-gradient(circle at 50% 30%, #16181c 0 3.4%, transparent 4.4%), radial-gradient(circle at 50% 52%, #16181c 0 3.4%, transparent 4.4%), radial-gradient(circle at 50% 74%, #16181c 0 3.4%, transparent 4.4%); }
+.snowball.is-body .snowball__kit { opacity: 1; }
+.snowball__kit::before, .snowball__kit::after { content: ""; position: absolute; top: 34%; width: 52%; height: 4.5%; border-radius: 3px; background: hsl(26 38% 24%); }
+.snowball__kit::before { right: 92%; rotate: 24deg; transform-origin: 100% 50%; }
+.snowball__kit::after { left: 92%; rotate: -24deg; transform-origin: 0 50%; }
+/* The scarf, tied where the head meets the body. */
+.snowball.is-hat::after { content: ""; position: absolute; right: 8%; bottom: -9%; left: 8%; height: 24%; border-radius: 45%; background: linear-gradient(hsl(354 72% 46%), hsl(354 76% 34%)); box-shadow: 14px 12px 0 -6px hsl(354 76% 36%); }
+
+/* How to play, said once. */
+.snow-hint { position: fixed; right: 0; bottom: 72px; left: 0; z-index: 13; display: flex; justify-content: center; margin: 0; padding: 0 16px; pointer-events: none; opacity: 0; translate: 0 10px; transition: opacity 500ms, translate 500ms var(--ease-out); }
+.snow-hint span { max-width: 34em; padding: 10px 18px; border-radius: 999px; background: #fff; color: hsl(152 40% 9%); font: 500 15px/1.4 var(--font-sans); text-align: center; text-wrap: balance; box-shadow: 0 6px 24px hsl(152 60% 2% / 0.35); }
+.snow-hint.is-in { opacity: 1; translate: none; }
