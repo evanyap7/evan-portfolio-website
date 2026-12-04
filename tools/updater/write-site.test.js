@@ -381,7 +381,7 @@ test('markup in a repo name is escaped everywhere and never reaches the HTML as 
       assert.ok(html.includes('&lt;script&gt;x&lt;/script&gt;'));
     }
     const count = (s) => (s.match(/<script/g) ?? []).length;
-    assert.equal(count(page), 2, 'only the template\'s own two scripts');
+    assert.equal(count(page), 3, 'only the template\'s own three scripts');
     assert.equal(count(index), count(indexBefore));
     assert.equal((await marksOf(f.root))[6].name, evil, 'JS keeps the text exactly, as data');
   } finally {

@@ -54,12 +54,13 @@ export function removed(win) {
     '.mark', '.mark__stroke', '.ambient', '.project__row', '.project__panel', '.project__icons', '.others__icons',
     '.keyboard', '.marquee', '[data-kinetic]', '[data-shader]', '[data-tabs]', '.chip', '.credentials',
     '[data-wave]', '.wave', '.tag img',
-    // The arc reactor that sat on the hero's portrait, and its colour cells.
-    '[data-reactor]', '.reactor', '[data-reactor-hit]', '[data-reactor-status]', '.hero__stage', '[data-hue]', '.cells',
+    // The stage the arc reactor had in the hero, and its colour cells. (The
+    // reactor itself is back, in About: see aboutSelf.)
+    '.hero__stage', '[data-hue]', '.cells', '#top [data-reactor]',
   ];
   const files = ['sheets.css', 'keyboard.css', 'marquee.css', 'hero.css', 'sections.css', 'contact.css', 'motion.css', 'reactor.css'];
   const hrefs = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'));
-  const scripts = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => /\/(lean|work|wave|reactor|reactor-scene)\.js/.test(name));
+  const scripts = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => /\/(lean|work|wave)\.js/.test(name));
   const blurred = [...doc.querySelectorAll('body *')].filter((el) => {
     const style = win.getComputedStyle(el);
     return (style.backdropFilter && style.backdropFilter !== 'none') || (style.webkitBackdropFilter && style.webkitBackdropFilter !== 'none');
@@ -198,11 +199,53 @@ export function emDash(win) {
   return [result('no em dashes', !found, found?.[0] ?? '')];
 }
 
-// About holds Evan's photo in a card; the cartoon is gone.
-export function aboutPhoto(win) {
-  const img = win.document.querySelector('#about .card img');
+// About me (js/about.js): no photo; the statement is whole and inks in fully
+// once scrolled to; the creed is there in Evan's words; the reactor fires a
+// pulse when pressed and let go; a tapped guitar string rings, then comes to rest.
+export async function aboutSelf(win) {
+  const doc = win.document;
+  const about = doc.getElementById('about');
+  const say = about?.querySelector('[data-say]');
+  const core = about?.querySelector('[data-reactor]');
+  const hit = core?.querySelector('[data-reactor-hit]');
+  const strings = about?.querySelector('[data-strings]');
+  if (!say || !hit || !strings) return [result('About: its parts are there', false, 'missing')];
+  const words = [...say.querySelectorAll('span')];
+  const text = say.textContent.replace(/\s+/g, ' ').trim();
+
+  say.scrollIntoView({ behavior: 'instant', block: 'start' });
+  await wait(150);
+  const inked = words.every((word) => win.getComputedStyle(word).opacity === '1');
+
+  core.scrollIntoView({ behavior: 'instant', block: 'center' });
+  await wait(100);
+  const press = (type) => hit.dispatchEvent(new win.PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: 0, clientY: 0 }));
+  press('pointerdown');
+  await wait(120);
+  press('pointerup');
+  const pulsed = Boolean(core.querySelector('.reactor__wave'));
+  const settled = await until(() => !core.querySelector('.reactor__wave'), 4000);
+
+  strings.scrollIntoView({ behavior: 'instant', block: 'center' });
+  // The strum on first sight rings out before one string is tapped.
+  const atRest = () => [...strings.querySelectorAll('path')].every((path) => !path.getAttribute('d').includes('Q'));
+  await wait(200);
+  await until(atRest, 6000);
+  const box = strings.getBoundingClientRect();
+  strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+  const rang = await until(() => !atRest(), 1000);
+  const rested = await until(atRest, 6000);
+
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
   return [
-    result('About shows the photo, with alt text', img && /evan(-600)?\.jpg/.test(img.getAttribute('src')) && img.srcset.includes('evan.jpg 1000w') && img.alt.length > 20, img?.alt ?? 'missing'),
+    result('About: no photo (the reactor\'s still is its only image)', about.querySelectorAll('img:not(.reactor__poster)').length === 0, `${about.querySelectorAll('img:not(.reactor__poster)').length} other images`),
+    result('About: the statement is whole, a word to a span', text.startsWith('I build things because I love solving problems.') && words.length === text.split(' ').length, `${words.length} spans: ${text}`),
+    result('About: scrolled to, the statement is fully inked', inked, words.map((word) => win.getComputedStyle(word).opacity).join(' ')),
+    result('About: the creed is in his words', about.querySelector('.about__creed')?.textContent.trim() === 'I love Jesus, and everything I have is from Him.', about.querySelector('.about__creed')?.textContent ?? 'missing'),
+    result('About: the reactor fires a pulse when pressed and let go, and settles', pulsed && settled && hit.getAttribute('aria-label')?.length > 10 && about.querySelector('.reactor__poster')?.getAttribute('alt') === '', `pulsed ${pulsed}, settled ${settled}`),
+    result('About: a tapped string rings, then comes to rest', strings.querySelectorAll('path').length === 6 && rang && rested, `rang ${rang}, rested ${rested}`),
+    result('About: its drawings are hidden from a screen reader', [strings, about.querySelector('.drill'), ...about.querySelectorAll('.glyph')].every((el) => el?.getAttribute('aria-hidden') === 'true')),
   ];
 }
 
@@ -521,12 +564,6 @@ export async function timeline(win) {
     result('timeline is whole once Experience has scrolled past', matrix.d > 0.99, `scaleY ${matrix.d.toFixed(3)}`),
     result('timeline nodes light as each role is seen', lit),
   ];
-}
-
-// About's proof strip: four figures that count up, each with its label.
-export function proof(win) {
-  const items = [...win.document.querySelectorAll('#about .proof > div')];
-  return [result('About proof strip: four counted figures with labels', items.length === 4 && items.every((item) => item.querySelector('dd [data-count]') && item.querySelector('dt')?.textContent.trim()))];
 }
 
 // The site is open on load: no gate, nothing hidden, inert or scroll locked,
@@ -1088,4 +1125,121 @@ export function pageMorph(win) {
   const title = win.document.querySelector('h1.project__title');
   const named = title ? win.getComputedStyle(title).viewTransitionName : 'missing';
   return [result('page: its title is named for the change from the home page', named === `t-${slug}`, named)];
+}
+
+// The three looks (js/theme.js, css/themes.css, js/snow.js). Every other
+// check reads the page in Dark; this one finds a switch on every size, and at
+// four sizes chooses Light, then Christmas, then Dark again from the menu's
+// row and reads what each should change: the ground, the text greys at 4.5:1
+// on it, the stages that stay dark in Light, Christmas's snow and a snowball
+// packed from its drift, and that the choice is remembered.
+export async function themes(win) {
+  const doc = win.document;
+  const root = doc.documentElement;
+  const pick = (name) => doc.querySelector(`[data-menu] [data-theme-set="${name}"]`);
+  const steps = [...doc.querySelectorAll('[data-theme-next]')];
+  const out = [
+    result('themes: a row of three in the menu, and a one-button switch', pick('dark') && pick('light') && pick('xmas') && steps.length > 0, `${doc.querySelectorAll('[data-menu] [data-theme-set]').length} in the menu, ${steps.length} buttons`),
+    result('themes: the page opens in the remembered look', root.dataset.theme === 'dark' && pick('dark')?.getAttribute('aria-pressed') === 'true', root.dataset.theme),
+  ];
+  const full = [[1440, 800], [1024, 700], [768, 1024], [393, 852]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
+  if (!full || !pick('light')) return out;
+
+  const rgb = (value) => {
+    const probe = doc.createElement('i');
+    probe.style.color = value;
+    doc.body.append(probe);
+    const parts = win.getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    probe.remove();
+    return parts;
+  };
+  const luminance = (value) => rgb(value)
+    .map((c) => c / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const tokens = (el) => (name) => win.getComputedStyle(el).getPropertyValue(name).trim();
+  // The lowest contrast among the text greys on the surfaces they sit on.
+  const weakest = (read, fgs, bgs) => {
+    let low = { value: Infinity, pair: '' };
+    fgs.forEach((fg) => bgs.forEach((bg) => {
+      const value = ratio(read(fg), read(bg));
+      if (value < low.value) low = { value, pair: `${fg} on ${bg}` };
+    }));
+    return low;
+  };
+  const greys = ['--text', '--text-2', '--muted', '--dim'];
+  const grounds = ['--bg', '--grey-900', '--grey-850', '--card-top'];
+  const sheet = doc.querySelector('.slab--paper');
+  const meta = () => doc.querySelector('meta[name="theme-color"]')?.content;
+  const choose = async (name) => {
+    pick(name).click();
+    await until(() => root.dataset.theme === name && !root.classList.contains('theme-swap'), 5000);
+    return root.dataset.theme === name;
+  };
+
+  try {
+    const chrome = { dark: meta() };
+
+    const light = await choose('light');
+    chrome.light = meta();
+    const page = tokens(root);
+    out.push(result('Light: chosen, shown as pressed and remembered', light && win.localStorage.getItem('theme') === 'light' && pick('light').getAttribute('aria-pressed') === 'true', `${root.dataset.theme}, stored ${win.localStorage.getItem('theme')}`));
+    out.push(result('Light: the ground is light', luminance(page('--bg')) > 0.6, page('--bg')));
+    let low = weakest(page, [...greys, '--accent'], grounds);
+    out.push(result('Light: every text grey and the accent at least 4.5:1 on its grounds', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
+    out.push(result('Light: solid pill text at least 4.5:1', ratio(page('--bg'), page('--text')) >= 4.5, ratio(page('--bg'), page('--text')).toFixed(2)));
+    if (sheet) {
+      low = weakest(tokens(sheet), [...greys, '--accent'], ['--bg', '--card', '--card-top']);
+      out.push(result('Light: the sheets’ greys and accent at least 4.5:1', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
+      const stages = [doc.getElementById('work'), doc.querySelector('.about__plate')].filter(Boolean);
+      const dim = stages.every((stage) => luminance(tokens(stage)('--bg')) < 0.02 && luminance(tokens(stage)('--text')) > 0.8);
+      out.push(result('Light: the Projects chapter and the reactor’s plate stay dark', stages.length === 2 && dim, `${stages.length} stages`));
+    }
+
+    const xmas = await choose('xmas');
+    chrome.xmas = meta();
+    const snowing = await until(() => doc.querySelector('canvas.snow'), 6000);
+    const night = tokens(root);
+    out.push(result('Christmas: chosen and remembered', xmas && win.localStorage.getItem('theme') === 'xmas', `${root.dataset.theme}, stored ${win.localStorage.getItem('theme')}`));
+    out.push(result('Christmas: the ground is dark', luminance(night('--bg')) < 0.02, night('--bg')));
+    low = weakest(night, [...greys, '--accent'], grounds);
+    out.push(result('Christmas: every text grey and the accent at least 4.5:1 on its grounds', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
+    if (sheet) {
+      low = weakest(tokens(sheet), [...greys, '--accent'], ['--bg', '--card', '--card-top']);
+      out.push(result('Christmas: the sheets’ greys and accent at least 4.5:1', low.value >= 4.5, `${low.pair} ${low.value.toFixed(2)}:1`));
+    }
+    const pill = doc.querySelector('.pill--solid');
+    if (pill) {
+      const style = win.getComputedStyle(pill);
+      out.push(result('Christmas: the red button’s text at least 4.5:1', ratio(style.color, style.backgroundColor) >= 4.5, `${style.color} on ${style.backgroundColor}`));
+    }
+    const canvas = doc.querySelector('canvas.snow');
+    out.push(result('Christmas: snow falls on a canvas that is out of the page’s way', snowing && canvas?.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none', snowing ? win.getComputedStyle(canvas).pointerEvents : 'no canvas'));
+    // A click on the drift at the foot of the screen packs a snowball.
+    doc.body.dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: win.innerWidth / 2, clientY: win.innerHeight - 3 }));
+    const ball = await until(() => doc.querySelector('.snowfield .snowball'), 2000);
+    out.push(result('Christmas: a click on the drift packs a snowball', ball));
+    // A click on a link there is the link's own: no snowball is packed for it.
+    const before = doc.querySelectorAll('.snowball').length;
+    const link = doc.createElement('button');
+    link.type = 'button';
+    doc.body.append(link);
+    link.dispatchEvent(new win.MouseEvent('click', { bubbles: true, clientX: 40, clientY: win.innerHeight - 3 }));
+    link.remove();
+    out.push(result('Christmas: a click on a control packs none', doc.querySelectorAll('.snowball').length === before));
+    out.push(result('Christmas: no sideways scroll', root.scrollWidth <= win.innerWidth, `${root.scrollWidth} in ${win.innerWidth}`));
+
+    const dark = await choose('dark');
+    const cleared = await until(() => !doc.querySelector('canvas.snow, .snowfield, .snowball'), 2000);
+    out.push(result('Dark again: chosen, remembered, and the snow is gone', dark && cleared && win.localStorage.getItem('theme') === 'dark', `${root.dataset.theme}, cleared ${cleared}`));
+    out.push(result('themes: the browser bar’s colour follows the look', new Set(Object.values(chrome)).size === 3 && meta() === chrome.dark, Object.values(chrome).join(' ')));
+  } finally {
+    // Whatever happened above, the next page is checked in Dark.
+    win.localStorage.setItem('theme', 'dark');
+  }
+  return out;
 }

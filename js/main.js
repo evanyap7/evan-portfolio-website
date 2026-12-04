@@ -1,3 +1,4 @@
+import { initAbout } from './about.js';
 import { CONTACT_EMAIL } from './config.js';
 import { initCopy } from './contact.js';
 import { initCount } from './count.js';
@@ -15,8 +16,10 @@ import { initLab } from './lab.js';
 import { initMenu } from './menu.js';
 import { initMotion } from './motion.js';
 import { initProjects } from './projects.js';
+import { initReactor } from './reactor.js';
 import { initReveal } from './reveal.js';
 import { initSuit } from './suit.js';
+import { initTheme } from './theme.js';
 
 // Every page loads this one script. Each part looks for its own markup and
 // does nothing on a page without it.
@@ -57,12 +60,16 @@ initLab();
 initHud();
 applyContactEmail();
 initMenu();
+// After the menu: the switch adds its row to it.
+initTheme();
 initIndex();
 initKit();
 initKitPick();
 initCount();
 initCopy();
 initReveal();
+initAbout();
+initReactor();
 initMotion();
 initFx();
 initHelmet();

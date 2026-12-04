@@ -71,6 +71,8 @@ try {
   ];
   for (const fallback of fallbacks) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 800 }, ...fallback.options });
+    // In Dark, as the rest of the suite: no Christmas snow over these in December.
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
     const tab = await context.newPage();
     if (fallback.block) await tab.route(fallback.block, (route) => route.abort());
     await tab.goto(`http://localhost:${PORT}/`);

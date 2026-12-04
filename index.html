@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="css/lab.css">
   <link rel="stylesheet" href="css/fx.css">
   <link rel="stylesheet" href="css/editions.css">
+  <link rel="stylesheet" href="css/themes.css">
   <script type="importmap">
     {
       "imports": {
@@ -57,6 +58,7 @@
   </script>
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <script>try{var d=document.documentElement;if('noModule' in HTMLScriptElement.prototype){d.classList.add('lab');setTimeout(function(){if(!d.classList.contains('lab-ready'))d.classList.remove('lab')},8000)}}catch(e){}</script>
   <script type="application/ld+json">
     {
@@ -141,31 +143,70 @@
       <div class="slab__in">
         <h2 class="title" id="about-title">About me</h2>
         <div class="about">
-          <figure class="card about__photo" data-reveal>
-            <img src="img/evan-600.jpg" srcset="img/evan-600.jpg 600w, img/evan.jpg 1000w"
-              sizes="(min-width: 1024px) 400px, (min-width: 720px) 420px, calc(100vw - 40px)" width="600" height="803"
-              loading="lazy" decoding="async"
-              alt="Evan Yap smiling, in a navy suit and burgundy tie, standing in an office.">
-          </figure>
-          <div class="about__text" data-reveal>
-            <p class="about__statement">Right now I build AI tools for energy consultants at Univers.</p>
-            <p>I study Engineering Systems and Design at SUTD. I’m one of six STEP scholars, which puts me on track for a Master’s in Technology Entrepreneurship.</p>
-            <p>My trading system lets strategies suggest trades, but plain code checks, sizes and risk-limits every order. I tested four ideas for an edge on it, including a Claude agent. None beat just holding the S&amp;P 500, so I paused live trading on 1 October.</p>
-            <p>I’m looking for AI, software engineering and quant internships. If you’re hiring, email me.</p>
-            <dl class="proof">
-              <div><dt>automated tests, trading and Parallel Match</dt><dd><span data-count>476+</span></dd></div>
-              <div><dt>test messages routed correctly, E.G.O</dt><dd><span data-count>38/39</span></dd></div>
-              <div><dt>of 100 in a corporate website challenge</dt><dd><span data-count>Top 5</span></dd></div>
-              <div><dt>place in a hackathon, V-Bẫy</dt><dd><span data-count>2nd</span></dd></div>
-            </dl>
-            <h3 class="about__things-title mono">Off the clock</h3>
-            <ul class="about__things" data-things>
-              <li data-thing="barbell"><h4>Lifting</h4><p>Powerlifter and certified personal trainer.</p></li>
-              <li data-thing="floorball"><h4>Floorball</h4><p>Captain of SUTD’s men’s team.</p></li>
-              <li data-thing="guitar"><h4>Guitar</h4><p>Worship team guitarist at church.</p></li>
-              <li data-thing="coffee"><h4>Kopi</h4><p>I have one every day.</p></li>
-            </ul>
+          <p class="about__say" data-say>I build things because I love solving problems. The big ones, and the small ones in my own life.</p>
+
+          <div class="about__origin">
+            <div class="about__plate" data-reactor-plate>
+              <div class="reactor" data-reactor>
+                <img class="reactor__poster" src="img/reactor.webp" alt="" width="720" height="720" loading="lazy" decoding="async">
+                <svg class="reactor__charge" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                  <circle class="reactor__charge-track" cx="50" cy="50" r="48" pathLength="100"/>
+                  <circle class="reactor__charge-fill" cx="50" cy="50" r="48" pathLength="100"/>
+                </svg>
+                <button class="reactor__hit" type="button" data-reactor-hit aria-label="Arc reactor. Hold to charge it, then let go to fire a pulse."></button>
+              </div>
+              <p class="reactor__status" data-reactor-status aria-hidden="true">Hold to charge</p>
+            </div>
+            <div class="about__copy" data-reveal>
+              <h3>Iron Man started it.</h3>
+              <p>Since I was a kid I’ve thought Tony Stark was really cool. That’s where the building comes from, and yes, it’s why this site looks the way it does.</p>
+              <p>I like comfort and convenience, and I want to be as efficient as I can. So when something in my day is slow, I build something to fix it. <a class="text-link" href="#work">E.G.O</a>, the assistant that runs my day, is the clearest example.</p>
+            </div>
           </div>
+
+          <div class="about__faith">
+            <p class="about__creed">I love Jesus, and everything I have is from Him.</p>
+            <svg class="strings" data-strings viewBox="0 0 1000 132" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M0 16 L1000 16"/><path d="M0 36 L1000 36"/><path d="M0 56 L1000 56"/><path d="M0 76 L1000 76"/><path d="M0 96 L1000 96"/><path d="M0 116 L1000 116"/>
+            </svg>
+            <p class="about__note">I play guitar on my church’s worship team. <span class="for-fine">Run the pointer across the strings.</span><span class="for-touch">Tap a string.</span></p>
+          </div>
+
+          <div class="about__team">
+            <div class="about__copy" data-reveal>
+              <h3>Not one size fits all.</h3>
+              <p>I captain SUTD’s men’s floorball team. Leading it has taught me that people aren’t one size fits all: each player needs something different, and working out what takes empathy.</p>
+            </div>
+            <svg class="drill" data-live viewBox="0 0 360 260" aria-hidden="true" focusable="false">
+              <polyline class="drill__lanes" points="62,196 134,72 292,60 306,206 214,168 62,196"/>
+              <circle class="drill__player" style="--at:0.98" cx="62" cy="196" r="13"/>
+              <circle class="drill__player" style="--at:0.18" cx="134" cy="72" r="20"/>
+              <circle class="drill__player" style="--at:0.78" cx="214" cy="168" r="9"/>
+              <circle class="drill__player" style="--at:0.38" cx="292" cy="60" r="15"/>
+              <circle class="drill__player" style="--at:0.58" cx="306" cy="206" r="24"/>
+              <circle class="drill__ball" r="5"/>
+            </svg>
+          </div>
+
+          <ul class="about__also">
+            <li data-reveal>
+              <svg class="glyph glyph--bar" data-live viewBox="0 0 64 40" aria-hidden="true" focusable="false">
+                <g><path d="M4 20 H60"/><path d="M12 8 V32 M18 4 V36 M46 4 V36 M52 8 V32"/></g>
+              </svg>
+              <h3>Before I built AI agents, I ran an online coaching business with 30 paying clients.</h3>
+              <p>Lifting since 2021. Powerlifter and certified personal trainer.</p>
+            </li>
+            <li data-reveal style="--d: 90ms">
+              <svg class="glyph glyph--cup" data-live viewBox="0 0 64 40" aria-hidden="true" focusable="false">
+                <path d="M16 18 H42 V28 a8 8 0 0 1 -8 8 H24 a8 8 0 0 1 -8 -8 Z M42 21 h4 a4 4 0 0 1 0 8 h-4"/>
+                <path class="glyph__steam" d="M24 13 q-3 -3 0 -6 q3 -3 0 -6" pathLength="1"/><path class="glyph__steam" d="M34 13 q-3 -3 0 -6 q3 -3 0 -6" pathLength="1"/>
+              </svg>
+              <h3>Kopi</h3>
+              <p>I have one every day.</p>
+            </li>
+          </ul>
+
+          <p class="about__now" data-reveal>I study Engineering Systems and Design at SUTD, where I’m one of six STEP scholars, and right now I build AI tools for energy consultants at Univers. I’m looking for AI, software engineering and quant internships. <a class="text-link" href="#contact">Email me</a></p>
         </div>
       </div>
     </section>

@@ -24,8 +24,10 @@
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/figures.css">
   <link rel="stylesheet" href="/css/project.css">
+  <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body data-mark="viii">
 
@@ -153,6 +155,10 @@
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
         <p>I led a team of three over the 48 hours of Indigitous #HACK SG and wrote about 80% of the commits. I built the language profile that every screen reads, onboarding, Home, Community and the group flows. Then I merged the reader and plans work and hardened it for a live demo: offline messaging, retry when a reflection fails to send, legible text in dark mode, 44 pt touch targets, shared motion tokens and VoiceOver labels. I also built the on-device probes, ran the overnight rehearsal on an iPhone over 5G, and made the demo script, slides and film. Jiawei built the Bible reader and the other-language pane. Kynaston built the plans, the Supabase backend and the translation pipeline. The original team repo is JWHaan/Valley, and the Source link is my copy of it. The app started from the YouVersion SDK&#39;s sample app.</p>
+        <figure class="project__photo">
+          <img src="/img/valley-team.webp" srcset="/img/valley-team-540.webp 540w, /img/valley-team.webp 900w" sizes="(min-width: 720px) 420px, calc(100vw - 40px)" width="900" height="1200" loading="lazy" decoding="async" alt="Five people standing beside the board for Challenge 4, “One Bible, Many Languages”. Four of them wear teal #HACK T-shirts.">
+          <figcaption>At Indigitous #HACK SG, beside the challenge Valley was built for.</figcaption>
+        </figure>
       </div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Swift · SwiftUI · YouVersion Platform SDK · Supabase · Supabase Realtime · PostgreSQL · TypeScript · Gemma · Ollama · Cloudflare tunnel</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
