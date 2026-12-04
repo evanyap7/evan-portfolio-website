@@ -12,5 +12,10 @@ before assuming the page is broken. The main-page checks in `tests/run.js` ALL r
 run alone, `callouts` reads the reactor's callouts before they are placed and fails, so rerun a
 subset in ALL's order before calling a failure real.
 
+A local run uses installed Chrome, which draws 3D on the graphics card. The CI runner has none and
+draws 3D in software, far slower, so a scene that is smooth locally can starve the page there. To
+reproduce a failure that only CI shows, run the suite in the runner's browser:
+`npx --no-install playwright-core install chromium`, then `CI=1 node tests/ci.mjs`.
+
 Hooks install with `npm install` (husky `prepare`). The pre-commit hook also runs a gitleaks secret
 scan on staged changes when gitleaks is installed (`brew install gitleaks`).

@@ -20,6 +20,8 @@ const TAU = Math.PI * 2;
 const COILS = 10;
 const TURNS = 22; // windings per coil
 const VIEW = 3.2; // world units across the canvas; the housing is 2 across
+const CRAWL_MS = 150; // a frame slower than this is a crawl
+const CRAWL_FRAMES = 12; // this many in a row and the page puts the still back
 
 function texture(size, draw, color = true) {
   const canvas = document.createElement('canvas');
@@ -376,10 +378,23 @@ export function createReactor(canvas, state) {
     },
   });
 
+  // The governor above only trades sharpness for speed. When even that is
+  // not enough (this many frames in a row, each this slow: under about seven
+  // a second for two seconds), the model is holding the whole page back, so
+  // the page is told and puts the still back (reactor.js).
+  let crawl = 0;
+
   function loop(now) {
     frame = requestAnimationFrame(loop);
-    if (last) governor.note(now - last);
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+    const gap = last ? now - last : 0;
+    if (gap) governor.note(gap);
+    crawl = gap > CRAWL_MS ? crawl + 1 : 0;
+    if (crawl >= CRAWL_FRAMES) {
+      crawl = 0;
+      state.onCrawl?.();
+      return;
+    }
+    const dt = Math.min(0.05, gap / 1000);
     last = now;
     step(dt);
     state.onTick?.();

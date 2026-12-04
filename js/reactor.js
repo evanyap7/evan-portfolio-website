@@ -2,9 +2,10 @@
 // beside "Iron Man started it." The 3D model (reactor-scene.js, with three.js
 // from the CDN in the import map) is fetched once About is near and built in
 // a quiet moment (quiet.js), over a still of itself, and only where WebGL2
-// works; otherwise the still stays. Hold the reactor (pointer, or Space/Enter
-// on its button) to charge it, and let go to fire a pulse; drag it to spin
-// it; with a mouse it also turns to face the pointer.
+// runs on a graphics card and keeps up; otherwise the still stays. Hold the
+// reactor (pointer, or Space/Enter on its button) to charge it, and let go
+// to fire a pulse; drag it to spin it; with a mouse it also turns to face
+// the pointer.
 
 import { quiet } from './quiet.js';
 
@@ -20,9 +21,24 @@ const NUDGE_MS = 7000;
 
 const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 
-function webgl2() {
+// Whether this browser would draw the model on a graphics card. In software,
+// building the model stalls the page for seconds and it then draws a few
+// frames a second, which starves everything else on the page; the still is
+// the better reactor there. Two questions, because browsers differ: a
+// context asked for "without a major performance caveat" is refused by some
+// when they could only draw in software, and the rest name a software
+// renderer when asked what is drawing.
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+function capable() {
   try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    // The probe's context is handed straight back: a page gets only so many.
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !SOFTWARE.test(renderer);
   } catch {
     return false;
   }
@@ -37,7 +53,7 @@ export function initReactor() {
   const reduce = window.matchMedia('not all').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const state = {
-    hue: 205, charging: false, power: 0, pulse: 0, spin: 0, tx: 0, ty: 0, dragX: 0, dragY: 0, vx: 0, vy: 0, onTick: null,
+    hue: 205, charging: false, power: 0, pulse: 0, spin: 0, tx: 0, ty: 0, dragX: 0, dragY: 0, vx: 0, vy: 0, onTick: null, onCrawl: null,
     awake: false,   // dark until it is first seen, then it powers on
   };
   let scene = null;
@@ -49,7 +65,7 @@ export function initReactor() {
   }
 
   interact();
-  if (!webgl2() || !('ResizeObserver' in window)) return;
+  if (!capable() || !('ResizeObserver' in window)) return;
 
   const canvas = document.createElement('canvas');
   canvas.className = 'reactor__canvas';
@@ -71,24 +87,30 @@ export function initReactor() {
     scene = createReactor(canvas, state);
     const size = () => {
       const box = canvas.getBoundingClientRect();
-      if (box.width) scene.resize(Math.round(box.width), Math.round(box.height));
+      if (box.width) scene?.resize(Math.round(box.width), Math.round(box.height));
     };
     size();
     new ResizeObserver(size).observe(canvas);
     scene.setHue(state.hue);
-    canvas.addEventListener('webglcontextlost', () => {
-      scene.stop();
+    // Back to the still, for good: the browser took the context away, or
+    // the model is crawling (reactor-scene.js) on a machine that cannot
+    // keep up with it.
+    const retire = () => {
+      scene?.stop();
       scene = null;
       root.classList.remove('is-live');
-    });
+    };
+    canvas.addEventListener('webglcontextlost', retire);
+    state.onCrawl = retire;
     root.classList.add('is-live');
     run(scene);
   }).catch(() => canvas.remove());
 
-  // Renders only while the reactor is on screen and the tab is visible.
+  // Renders only while the reactor is on screen and the tab is visible, and
+  // never again once it has been retired.
   function run(live) {
     let seen = false;
-    const toggle = () => (seen && !document.hidden ? live.start() : live.stop());
+    const toggle = () => (seen && !document.hidden && scene === live ? live.start() : live.stop());
     new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       toggle();
