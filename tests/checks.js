@@ -467,7 +467,7 @@ export function honours(win) {
   return [
     result('honours: four tiers in Experience, in order', names === 'Awards,Scholarship,Certifications,Education', names || 'none'),
     result('honours: each tier keeps its old link', ids === 'recognition,scholarship,certifications,education', ids),
-    result('honours: 3 awards, 1 scholarship, 2 certificates, 3 schools', rows === '3,1,2,3', rows),
+    result('honours: 5 awards, 1 scholarship, 2 certificates, 3 schools', rows === '5,1,2,3', rows),
     result('honours: Toolkit has no tabs', !doc.querySelector('#toolkit [role="tablist"], #toolkit [role="tab"], [data-kit]')),
   ];
 }
