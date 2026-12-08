@@ -1,7 +1,7 @@
 /* Nav --------------------------------------------------------------- */
-/* A floating pill: the wordmark on the left, the sections in the middle
-   and the resume on the right. Below 1024px the sections and the resume
-   move into the menu. */
+/* The header's own box, which css/rail.css restates on every page as the
+   rail (a column at the left, or a bar along the top below 1024px, where
+   the sections and the resume move into the menu). */
 .nav {
   position: sticky;
   top: var(--nav-top);
@@ -69,13 +69,6 @@
   .menu__links a:hover { color: var(--text); }
 }
 
-.nav__end {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .nav .nav__menu {
   display: none;
 }
@@ -86,8 +79,7 @@
     padding: 0 8px 0 20px;
   }
 
-  .nav .nav__links,
-  .nav .nav__resume {
+  .nav .nav__links {
     display: none;
   }
 

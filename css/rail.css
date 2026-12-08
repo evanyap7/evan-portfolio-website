@@ -1,0 +1,47 @@
+/* The rail ---------------------------------------------------------------
+   The site's one navigation, on every page: a column at the left edge of a
+   wide screen (the name, the sections, the Marks, the theme switch), and a
+   bar along the top of a narrow one (the name, the theme switch, the menu).
+   On the home page it docks once the hero has passed (js/deck.js marks the
+   page `docked`); a project page is docked from the start, in its markup.
+   Loaded after layout.css, whose floating `.nav` it restates, and before
+   themes.css. The ground and the display face are editions.css's on the home
+   page; a project page has neither, so both fall back here. */
+:root {
+  --rail: 72px;
+  --bar: 52px;                          /* the rail, as a top bar on a narrow screen */
+}
+
+.nav.rail { position: fixed; inset: 0 auto 0 0; z-index: 10; display: grid; grid-template-columns: none; grid-template-rows: auto 1fr auto; justify-items: center; width: var(--rail); max-width: none; height: auto; margin: 0; padding: 18px 0;
+  border: 0; border-radius: 0; background: var(--ink, var(--grey-950)); box-shadow: none;
+  translate: -100% 0; visibility: hidden; transition: translate 0.5s var(--ease-out), visibility 0s 0.5s, opacity 900ms ease 500ms; }
+.docked .nav.rail, .menu-open .nav.rail { translate: none; visibility: visible; transition-delay: 0s; }
+.rail__name { writing-mode: vertical-rl; rotate: 180deg; padding: 6px 12px; font: 900 20px/1 var(--display, "Satoshi", var(--font-sans)); letter-spacing: -0.03em; color: var(--text); text-decoration: none; }
+.rail__mid { display: grid; align-content: center; justify-items: center; gap: 12px; }
+.rail .nav__links { display: grid; gap: 2px; font-size: inherit; }
+.rail .nav__links a, .rail__marks button, .rail__marks a { display: grid; place-items: center; width: 44px; height: 30px; min-height: 0; padding: 0; font: 500 15px/1 var(--font-sans); color: var(--muted); text-decoration: none; border-radius: 4px; transition: color 0.2s, background-color 0.2s; }
+/* The sections by name, set up the rail like its name above them. */
+.rail .nav__links a { width: 32px; height: auto; padding: 10px 0; writing-mode: vertical-rl; rotate: 180deg; }
+@media (max-height: 760px) { .rail .rail__marks { display: none; } }
+.rail .nav__links a:hover, .rail__marks button:hover, .rail__marks a:hover { color: var(--text); }
+.rail .nav__links a[aria-current="true"] { color: var(--bg); background: var(--text); }
+.rail__marks { display: grid; gap: 2px; padding-top: 20px; }
+.rail__marks:empty { display: none; }
+.rail__marks button, .rail__marks a { height: 26px; background: none; border: 0; cursor: pointer; }
+.rail__marks button[aria-pressed="true"] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
+/* Reading the index (projects.js): its link is lit, not the last stage's Mark. */
+.at-more .rail__marks button[aria-pressed="true"] { color: var(--muted); background: none; }
+.rail__marks a[aria-current] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
+.menu { padding-top: calc(var(--bar) + 24px); }
+
+@media (min-width: 1024px) {
+  .nav.rail .nav__menu { display: none; }
+}
+@media (max-width: 1023px) {
+  .nav.rail { inset: 0 0 auto 0; grid-template-columns: 1fr auto; grid-template-rows: none; align-items: center; justify-items: start; width: auto; height: var(--bar); padding: 0 8px 0 16px; border-right: 0; translate: 0 -100%; }
+  .rail__name { display: inline-flex; align-items: center; min-height: 44px; padding: 0; writing-mode: horizontal-tb; rotate: none; }
+  .rail__mid { display: none; }
+  .nav.rail .nav__menu { justify-self: end; min-height: 44px; padding: 0 16px; font-size: 15px; }
+  /* Reading down, the bar steps up out of the way (deck.js); it stays while the menu is open or a key has focus in it. */
+  .docked.bar-away:not(.menu-open) .nav.rail:not(:focus-within) { translate: 0 -100%; transition-duration: 0.35s; }
+}

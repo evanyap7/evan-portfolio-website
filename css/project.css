@@ -36,29 +36,74 @@
   border-image: linear-gradient(var(--field) 0 0) fill 0 / 0 / 100vh 100vw 0;
 }
 
-/* A plain bar on the field: the wordmark on the column's left edge, the
-   sections, the resume. It stays at the top while the page scrolls. */
-.nav {
-  top: 0;
-  max-width: calc(var(--wide) - 48px);
-  height: calc(var(--nav) + 16px);
-  margin-top: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  /* After `border`, which would reset it. */
-  border-image: linear-gradient(var(--field) 0 0) fill 0 / 0 / 0 100vw;
-  background: none;
-  box-shadow: none;
+/* The rail (css/rail.css) is this page's navigation too. On a wide screen
+   the page's column is centred in what the rail leaves; the fields are
+   painted out past the column, so they still run under it to the screen's
+   edge. On a narrow one the rail is a bar fixed along the top, which the
+   page starts below. */
+@media (min-width: 1024px) {
+  body[data-mark] { padding-left: var(--rail); }
 }
 
-.nav__links a[aria-current="true"] { background: rgba(255, 255, 255, 0.1); }
+@media (max-width: 1023px) {
+  :root:root { scroll-padding-top: calc(var(--bar) + 16px); }
+  body[data-mark] { padding-top: var(--bar); }
+}
 
 .project {
   width: calc(100% - 2 * var(--gutter));
   max-width: calc(var(--wide) - 48px);
   margin: 0 auto;
   padding-top: clamp(48px, 7vw, 96px);
+}
+
+/* The row above the head: the way back, the page's Mark and its paint as
+   the Projects chapter names them, and the resume. The head's field is
+   painted behind it, so nothing in the row is positioned. */
+.project__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+}
+
+.project__mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 0 auto 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* Until the script has written it, the line takes no room. */
+.project__mark:empty { display: none; }
+
+.project__paint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project__paint i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.project__paint i:last-of-type { margin-right: 4px; }
+
+.project__resume { margin-left: auto; }
+
+@media (max-width: 1023px) {
+  /* The resume is in the menu. */
+  .project__resume { display: none; }
+}
+
+@media (max-width: 599px) {
+  .project__mark { flex-basis: 100%; font-size: var(--t-small); }
 }
 
 .back {

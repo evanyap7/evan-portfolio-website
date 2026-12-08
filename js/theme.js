@@ -110,13 +110,11 @@ function stepper() {
 export function initTheme() {
   if (!THEMES.includes(root.dataset.theme)) root.dataset.theme = 'dark';
 
-  // The home page: the row of three in the hero (one button, on a phone),
-  // and one button on the rail (the top bar on a narrow screen).
+  // The home page: the row of three in the hero (one button, on a phone).
+  // Every page: one button on the rail (the top bar on a narrow screen).
   document.querySelector('#top .box')?.append(row(false), stepper());
   const rail = document.querySelector('.nav.rail');
   rail?.insertBefore(stepper(), rail.querySelector('.nav__menu'));
-  // A project page: one button in its nav.
-  document.querySelector('.nav:not(.rail) .nav__end')?.prepend(stepper());
   // Every page's menu: the row, with each look named.
   const menu = document.querySelector('[data-menu]');
   if (menu) {
