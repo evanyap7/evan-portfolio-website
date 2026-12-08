@@ -154,72 +154,71 @@ function trading() {
   };
 }
 
-// The research agent: a claim to check, the sources it fetched, the one it
-// never fetched and so drops, and the truth rating it lands on.
-function research() {
-  const CLAIM = '“Net zero by 2030”';
-  const SOURCES = [['S1', 'PDF'], ['S2', 'HTML'], ['S3', 'PDF'], ['S4', 'HTML']];
-  const RATING = 72;
+// Chaperone: one worker agent's action goes through the gate, check by check,
+// and comes back as one of three decisions, which is logged. The action and
+// its outcome are the live-agent result in the case study.
+function chaperone() {
+  const ACTION = 'email the client list outside';
+  const CHECKS = ['Classify', 'Lineage', 'Scope', 'Fact-check', 'Payments', 'Injection'];
+  const DECISIONS = ['ALLOW', 'HOLD', 'BLOCK'];
+  const WITH = 'rule IDs · quoted evidence';
 
   const typed = el('span', 'demo__typed');
-  const rest = el('span', 'demo__rest', CLAIM);
-  const kind = el('small', 'demo__step', 'Claim check');
+  const rest = el('span', 'demo__rest', ACTION);
+  const who = el('small', 'demo__step', 'Sales agent · send');
   const out = el('p', 'demo__out');
-  out.append(typed, rest, kind);
+  out.append(typed, rest, who);
 
-  const fetched = SOURCES.map(([id, type]) => {
+  const checks = CHECKS.map((name) => {
     const row = el('li', 'demo__step');
-    row.append(el('code', null, id), el('span', null, type));
+    row.append(el('span', null, name));
     return row;
   });
-  const sources = el('ul', 'demo__sources');
-  sources.append(...fetched);
+  const gate = el('ul', 'demo__ledger demo__gate');
+  gate.append(...checks);
 
-  const dropped = el('p', 'demo__dropped demo__step');
-  dropped.append(el('code', null, 'S6'), el('span', null, 'never fetched · dropped'));
+  const outcomes = DECISIONS.map((name) => el('b', null, name));
+  const decide = el('p', 'demo__route demo__step');
+  decide.append(...outcomes);
 
-  const figure = el('b', null, String(RATING));
-  const fill = el('i');
-  fill.style.width = `${RATING}%`;
-  const meter = el('span', 'demo__meter');
-  meter.append(fill);
-  const rating = el('p', 'demo__rating demo__step');
-  rating.append(figure, el('span', null, 'truth rating, 0–100'), meter);
+  const verdict = el('p', 'demo__in demo__step', 'Blocked');
+  verdict.append(el('small', null, WITH));
+  const logged = el('p', 'demo__note demo__step', 'logged · SHA-256 chain');
 
   const run = el('div', 'demo__run');
   run.setAttribute('aria-hidden', 'true');
-  run.append(out, sources, dropped, rating);
+  run.append(out, gate, decide, verdict, logged);
 
   const type = (n) => {
-    typed.textContent = CLAIM.slice(0, n);
-    rest.textContent = CLAIM.slice(n);
+    typed.textContent = ACTION.slice(0, n);
+    rest.textContent = ACTION.slice(n);
   };
 
   return {
     run,
-    label: `Claim check: ${CLAIM}. Sources fetched: ${SOURCES.map(([id]) => id).join(', ')}. S6 was never fetched, so it is dropped. Truth rating: ${RATING}, on a scale of 0–100.`,
+    label: `A Sales agent’s action, “${ACTION}”, goes through one gate: ${CHECKS.join(', ')}. Of ${DECISIONS.join(', ')}, it comes back BLOCK, with the rule IDs and the quoted evidence, and is logged in a SHA-256 chain.`,
     reset() {
       type(0);
-      figure.textContent = '0';
+      outcomes.forEach((outcome) => outcome.classList.remove('is-on'));
     },
     play(at, show) {
-      const TYPE_MS = 45;
-      at(100, () => show(kind));
-      for (let n = 1; n <= CLAIM.length; n += 1) at(250 + n * TYPE_MS, () => type(n));
-      const done = 250 + CLAIM.length * TYPE_MS;
-      fetched.forEach((row, i) => at(done + 300 + i * 200, () => show(row)));
-      at(done + 1400, () => show(dropped));
-      at(done + 2100, () => show(rating));
-      // The figure counts up while its meter fills.
-      const COUNT_MS = 900;
-      for (let i = 1; i <= 18; i += 1) at(done + 2100 + (COUNT_MS * i) / 18, () => { figure.textContent = String(Math.round((RATING * i) / 18)); });
-      return done + 2100 + COUNT_MS;
+      const TYPE_MS = 30;
+      at(100, () => show(who));
+      for (let n = 1; n <= ACTION.length; n += 1) at(250 + n * TYPE_MS, () => type(n));
+      const done = 250 + ACTION.length * TYPE_MS;
+      checks.forEach((row, i) => at(done + 300 + i * 170, () => show(row)));
+      const checked = done + 300 + checks.length * 170;
+      at(checked + 250, () => show(decide));
+      at(checked + 700, () => outcomes.at(-1).classList.add('is-on'));
+      at(checked + 1100, () => show(verdict));
+      at(checked + 1600, () => show(logged));
+      return checked + 1600;
     },
   };
 }
 
 // The Marks that have a demo, by numeral.
-const DEMOS = { I: trading, II: ego, III: research };
+const DEMOS = { I: trading, II: ego, VII: chaperone };
 
 let box = null; // the demo's place on the stage
 let opener = null;

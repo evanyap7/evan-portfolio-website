@@ -17,7 +17,7 @@ const MARK_OF = {
 const FIRST_MARK = 1;
 // The Marks with a stage of their own (`stage` in js/marks.js), in the order
 // the chapter shows them. Every other Mark is a row in the index below them.
-const STAGED = [1, 0, 2];
+const STAGED = [1, 0, 6];
 // The drawing-set palette (paper, desk, ink, accent) and the pastels before it.
 const OLD_COLOURS = /#(fafaf7|e6e5e0|111214|4f5156|6c6e72|2541e6|ffb7d5|ffd98e|a9ddff|b9f2df|ff8fb1|ffe446|cdf5e6|ff9fb6|3a4a86|9b3158)\b|rgba\(17,\s*18,\s*20|rgba\(37,\s*65,\s*230/i;
 
@@ -236,16 +236,26 @@ export async function aboutSelf(win) {
   const rang = await until(() => !atRest(), 1000);
   const rested = await until(atRest, 6000);
 
+  // The one photograph in About is the team's. It is lazy, so it is
+  // scrolled to and waited for before it is measured.
+  const photos = [...about.querySelectorAll('img:not(.reactor__poster)')];
+  const photo = photos[0];
+  photo?.scrollIntoView({ behavior: 'instant', block: 'center' });
+  const photoLoaded = Boolean(photo) && await until(() => photo.complete && photo.naturalWidth > 0, 4000);
+  const photoBox = photo?.getBoundingClientRect();
+
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return [
-    result('About: no photo (the reactor\'s still is its only image)', about.querySelectorAll('img:not(.reactor__poster)').length === 0, `${about.querySelectorAll('img:not(.reactor__poster)').length} other images`),
+    result('About: one photo, the team’s, loaded, described and in its own proportions', photos.length === 1 && Boolean(photo?.closest('.about__team')) && photoLoaded && photo.alt.trim().length > 20
+      && Math.abs(photoBox.width / photoBox.height - photo.naturalWidth / photo.naturalHeight) < 0.02 && photoBox.left >= -1 && photoBox.right <= doc.documentElement.clientWidth + 1,
+      `${photos.length} images, loaded ${photoLoaded}, drawn ${Math.round(photoBox?.width ?? 0)}×${Math.round(photoBox?.height ?? 0)}`),
     result('About: the statement is whole, a word to a span', text.startsWith('I build things because I love solving problems.') && words.length === text.split(' ').length, `${words.length} spans: ${text}`),
     result('About: scrolled to, the statement is fully inked', inked, words.map((word) => win.getComputedStyle(word).opacity).join(' ')),
     result('About: the creed is in his words', about.querySelector('.about__creed')?.textContent.trim() === 'I love Jesus, and everything I have is from Him.', about.querySelector('.about__creed')?.textContent ?? 'missing'),
     result('About: the reactor fires a pulse when pressed and let go, and settles', pulsed && settled && hit.getAttribute('aria-label')?.length > 10 && about.querySelector('.reactor__poster')?.getAttribute('alt') === '', `pulsed ${pulsed}, settled ${settled}`),
     result('About: a tapped string rings, then comes to rest', strings.querySelectorAll('path').length === 6 && rang && rested, `rang ${rang}, rested ${rested}`),
-    result('About: its drawings are hidden from a screen reader', [strings, about.querySelector('.drill'), ...about.querySelectorAll('.glyph')].every((el) => el?.getAttribute('aria-hidden') === 'true')),
+    result('About: its drawings are hidden from a screen reader', [strings, ...about.querySelectorAll('.glyph')].every((el) => el?.getAttribute('aria-hidden') === 'true')),
   ];
 }
 
@@ -955,11 +965,11 @@ export async function openerStage(win) {
 // names it, says so to a screen reader, and presses the same Mark in the rail.
 export async function picker(win) {
   const doc = win.document;
-  const button = doc.querySelector('#work .marks button[data-mark="2"]');
-  if (!button) return [result('picker: Mark III is in the picker', false, 'missing')];
+  const button = doc.querySelector('#work .marks button[data-mark="6"]');
+  if (!button) return [result('picker: Mark VII is in the picker', false, 'missing')];
   const hint = doc.querySelector('.opener__hint')?.textContent.trim();
   button.click();
-  const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Decarbonisation Research Agent', 2000);
+  const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Chaperone', 2000);
   const status = doc.getElementById('p-status')?.textContent.trim();
   const rail = [...doc.querySelectorAll('[data-rail-marks] button')];
   const railPressed = rail.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mark).join(',');
@@ -968,9 +978,9 @@ export async function picker(win) {
   await until(() => doc.getElementById('p-name')?.textContent.trim() === 'E.G.O', 2000);
   return [
     result('picker: the hint says only Drag to turn, no render passes', hint === 'Drag to turn' && !doc.querySelector('.hall__pass'), hint),
-    result('picker: choosing Mark III names it', named && pressed === '2', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
-    result('picker: a screen reader is told which Mark', status === 'Mark III, Decarbonisation Research Agent', status),
-    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '2', railPressed),
+    result('picker: choosing Mark VII names it', named && pressed === '6', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
+    result('picker: a screen reader is told which Mark', status === 'Mark VII, Chaperone', status),
+    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '6', railPressed),
   ];
 }
 
@@ -1140,7 +1150,7 @@ export async function kitFrom(win) {
 }
 
 // The stage's demos (js/demo.js): at every size, the stages of the Trading
-// System, E.G.O and the Research Agent each play their project at work at full
+// System, E.G.O and Chaperone each play their project at work at full
 // strength. From 1024px wide the name keeps to the left and the demo to the
 // right; narrower, the demo comes under the name, clear of the suit. Neither
 // runs into the other or off the stage, every step ends up shown, and a
@@ -1161,7 +1171,7 @@ export async function stageDemo(win) {
 
   const out = [];
   // E.G.O last, so the chapter is left on the Mark the other checks expect.
-  for (const [i, title, says] of [[0, 'Systematic Trading System', 'state/KILL stops orders'], [2, 'Decarbonisation Research Agent', 'Truth rating: 72'], [FIRST_MARK, 'E.G.O', 'log lunch $14 and move my 3pm to 4']]) {
+  for (const [i, title, says] of [[0, 'Systematic Trading System', 'state/KILL stops orders'], [6, 'Chaperone', 'it comes back BLOCK'], [FIRST_MARK, 'E.G.O', 'log lunch $14 and move my 3pm to 4']]) {
     pick(i).click();
     await named(title);
     // Off the track the picker changes the Mark in place, wherever the page
