@@ -5,7 +5,7 @@
 // strings ring, and sound (js/strum.js), when a pointer crosses them or a
 // finger taps one, and strum once in silence the first time they are seen.
 // A button under them turns the sound off and on, and the choice is kept.
-// Drawings that loop (the passing drill, the barbell, the kopi) run only
+// Drawings that loop (the barbell, the kopi) run only
 // while on screen.
 
 import { createStrum } from './strum.js';

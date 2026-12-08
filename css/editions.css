@@ -283,8 +283,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    lightened into an accent that reads on the dark stage. */
 .demo { --demo-accent: color-mix(in oklab, var(--suit) 40%, var(--text)); }
 @supports (color: oklch(from red l c h)) { .demo { --demo-accent: oklch(from var(--suit) 0.82 max(c, 0.09) h); } }
-.demo__ledger li, .demo__sources li, .demo__dropped, .demo__key, .demo__note { font-size: max(13px, 0.86em); }
-.demo :where(.demo__ledger, .demo__sources, .demo__dropped, .demo__kill, .demo__key) code { font: 500 1em/1.3 var(--font-mono); color: var(--text); }
+.demo__ledger li, .demo__key, .demo__note { font-size: max(13px, 0.86em); }
+.demo :where(.demo__ledger, .demo__kill, .demo__key) code { font: 500 1em/1.3 var(--font-mono); color: var(--text); }
 /* The trading system: two curves that draw themselves, their figures in the
    empty corner above them, the four checks and the kill switch. */
 .demo__chart { position: relative; }
@@ -296,22 +296,12 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .demo__key { display: flex; gap: 1em; justify-content: space-between; min-width: 12.5em; color: var(--text-2); }
 .demo__key--rule, .demo .demo__key--rule code { color: var(--demo-accent); }
 .demo__ledger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3em; }
-.demo__ledger li, .demo__sources li { display: flex; gap: 0.6em; align-items: baseline; padding: 0.5em 0.75em; border-radius: 0.55em; white-space: nowrap; color: var(--text-2); background: color-mix(in oklab, var(--suit) 34%, var(--ink)); }
+.demo__ledger li { display: flex; gap: 0.6em; align-items: baseline; padding: 0.5em 0.75em; border-radius: 0.55em; white-space: nowrap; color: var(--text-2); background: color-mix(in oklab, var(--suit) 34%, var(--ink)); }
 .demo__kill { display: flex; gap: 0.7em; align-items: baseline; padding: 0.6em 0.9em; border-radius: 0.55em; font-weight: 500; color: var(--ink); background: var(--demo-accent); }
 .demo .demo__kill code { font-weight: 700; color: var(--ink); }
 .demo__note { text-align: right; color: var(--muted); }
-/* The research agent: the claim, the sources it fetched, the one it dropped,
-   and the rating, which counts up as its meter fills. */
-.demo__sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3em; }
-.demo__sources li { justify-content: center; padding-inline: 0.4em; }
-.demo__dropped { display: flex; gap: 0.7em; align-items: baseline; padding: 0.5em 0.75em; border-radius: 0.55em; color: var(--muted); background: color-mix(in oklab, var(--text) 6%, transparent); }
-.demo .demo__dropped code { color: var(--muted); text-decoration: line-through; }
-.demo__rating { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.8em; align-items: end; justify-self: start; min-width: 72%; padding: 0.8em 0.95em 0.8em; border-radius: 1.1em 1.1em 1.1em 0.3em; color: var(--ink); background: var(--text); }
-.demo__rating b { font: 900 2.6em/0.82 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.demo__rating > span:not(.demo__meter) { padding-bottom: 0.1em; font-size: max(13px, 0.86em); color: color-mix(in oklab, var(--ink) 72%, var(--text)); }
-.demo__meter { grid-column: 1 / -1; display: block; height: 4px; margin-top: 0.7em; overflow: hidden; border-radius: 2px; background: color-mix(in oklab, var(--ink) 14%, transparent); }
-.demo__meter i { display: block; height: 100%; background: var(--suit); transform-origin: 0 50%; transition: scale 0.9s var(--ease-out); }
-.demo__rating.is-wait .demo__meter i { scale: 0 1; }
+/* Chaperone borrows the parts above: E.G.O's bubbles and route for the action
+   and the decision, the ledger's rows for the gate's checks. */
 .opener__foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: var(--pad); }
 .opener__foot p { max-width: 58ch; margin: 0; font-size: var(--t-body); line-height: 1.4; color: var(--text-2); }
 .swatch { display: flex; gap: 6px; align-items: center; color: var(--muted); }
@@ -588,8 +578,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* About me -------------------------------------------------------------- */
 /* Who Evan is, in his words, each part with a drawing that moves (js/about.js):
    a statement that inks in as it is scrolled to, the arc reactor (js/reactor.js),
-   guitar strings to run a finger across, and a passing drill of five players
-   of five sizes. */
+   guitar strings to run a finger across. The floorball team has a photograph
+   instead. */
 .about { display: grid; gap: clamp(64px, 9vw, 144px); }
 .about__say, .about__creed { max-width: 17em; margin: 0; font: 900 clamp(32px, 5.4vw, 84px)/1 var(--display); letter-spacing: -0.045em; color: var(--text); text-wrap: balance; hyphens: none; -webkit-hyphens: none; }
 .about__copy { max-width: 34em; }
@@ -627,7 +617,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .reactor__charge-fill { stroke: hsl(var(--h) 95% 72%); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - 100 * var(--charge, 0)); }
 @media (hover: hover) { .reactor__charge { transition: opacity 200ms ease; } .reactor:hover .reactor__charge { opacity: 1; } }
 .about__origin, .about__team { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
-.about__team { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.about__team { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @supports (animation-timeline: view()) {
   /* The statement inks in a word at a time as it is scrolled to. */
   .about__say.is-split { view-timeline: --say block; }
@@ -652,17 +642,9 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .for-touch { display: none; }
 @media (hover: none) { .for-fine { display: none; } .for-touch { display: inline; } }
 
-/* The team: five players, five sizes, the ball going round. */
-.drill { display: block; width: 100%; max-width: 440px; justify-self: end; fill: none; stroke: var(--text); stroke-width: 1.5; overflow: visible; }
-.drill__lanes { stroke: var(--line-2); stroke-dasharray: 2 6; }
-.drill__player { transform-box: fill-box; transform-origin: center; animation: drill-take 7s linear infinite; animation-delay: calc(var(--at) * 7s - 7s); animation-play-state: paused; }
-.drill__ball { fill: var(--text); stroke: none; translate: 62px 196px; animation: drill-pass 7s cubic-bezier(0.5, 0, 0.2, 1) infinite; animation-play-state: paused; }
-.drill.is-live .drill__player, .drill.is-live .drill__ball { animation-play-state: running; }
-@keyframes drill-pass {
-  0% { translate: 62px 196px; } 18%, 20% { translate: 134px 72px; } 38%, 40% { translate: 292px 60px; }
-  58%, 60% { translate: 306px 206px; } 78%, 80% { translate: 214px 168px; } 98%, 100% { translate: 62px 196px; }
-}
-@keyframes drill-take { 0%, 12%, 100% { scale: 1; } 3% { scale: 1.16; } }
+/* The team itself: the one photograph in About, framed like a project's shot. */
+.about__photo { margin: 0; }
+.about__photo img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-2); }
 
 /* The rest, two to a row under a hairline each. */
 .about__also { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); margin: 0; padding: 0; list-style: none; }
@@ -681,7 +663,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 @media (max-width: 1023px) {
   .about__origin, .about__team { grid-template-columns: minmax(0, 1fr); }
   .about__plate { max-width: 360px; }
-  .drill { max-width: 360px; justify-self: start; }
 }
 @media (max-width: 719px) {
   .about__also { grid-template-columns: minmax(0, 1fr); }
