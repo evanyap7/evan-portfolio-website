@@ -1,5 +1,5 @@
 /* The home page as an "Editions" release page: a hero of one screen (the
-   name, the portrait), a rail that docks once the hero has passed, and sections that are
+   name, the portrait), a rail that docks once the hero has passed (css/rail.css), and sections that are
    sheets, each sliding up over the one before. Projects is one chapter that
    holds every Mark (dark opener, light content, dark interlude).
 
@@ -9,8 +9,6 @@
    outrank the `:root.lab .hero` rules in lab.css. */
 
 :root {
-  --rail: 72px;
-  --bar: 52px;                          /* the rail, as a top bar on a narrow screen */
   --pad: clamp(16px, 2.2vw, 32px);
   --sheet: clamp(18px, 2.2vw, 32px);    /* a sheet's top corners */
   --air: clamp(64px, 9vw, 140px);       /* a sheet's own breathing space (lab.css has --room) */
@@ -93,31 +91,21 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 @keyframes hero-settle { from { opacity: 0; translate: 0 5%; filter: blur(14px); } 30% { opacity: 1; } }
 
 #top .hero__lede { grid-area: 4 / 1; align-self: end; max-width: 18ch; margin: 0; padding-bottom: clamp(4px, 1vw, 14px); font: 500 clamp(20px, 2.1vw, 32px)/1.14 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
+/* What the work has won, across the foot from the pitch and above the theme
+   switch: three plain links, each to its project. Like the row of links at
+   the top it is there from the first frame, so it is no part of the entrance. */
+.hero__proof { grid-area: 4 / 3; align-self: end; justify-self: end; display: grid; justify-items: end; margin: 0; padding: 0 0 62px; list-style: none; font: 500 17px/1.25 var(--font-sans); white-space: nowrap; }
+.hero__proof a { display: inline-flex; align-items: center; min-height: 36px; margin-right: -10px; padding: 0 10px; border-radius: 6px; color: var(--text); text-decoration: none; white-space: pre; transition: background-color 0.2s; }
+.hero__proof a:hover { background: hsl(0 0% 100% / 0.1); }
+.hero__where { color: var(--text-2); }
+/* The portrait is as wide as the screen is tall, so on a narrower or a
+   squarer screen the longest line would run onto its sleeve. There the
+   result stands alone; the event's name stays for a screen reader. */
+@media (max-width: 1359px), (max-aspect-ratio: 159 / 100) {
+  .hero__where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 .inter__next:focus-visible { outline-color: var(--bg); outline-offset: -5px; }
 
-
-/* Rail ---------------------------------------------------------------- */
-.nav.rail { position: fixed; inset: 0 auto 0 0; z-index: 10; display: grid; grid-template-columns: none; grid-template-rows: auto 1fr auto; justify-items: center; width: var(--rail); max-width: none; height: auto; margin: 0; padding: 18px 0;
-  border: 0; border-radius: 0; background: var(--ink); box-shadow: none;
-  translate: -100% 0; visibility: hidden; transition: translate 0.5s var(--ease-out), visibility 0s 0.5s, opacity 900ms ease 500ms; }
-.docked .nav.rail, .menu-open .nav.rail { translate: none; visibility: visible; transition-delay: 0s; }
-.rail__name { writing-mode: vertical-rl; rotate: 180deg; padding: 6px 12px; font: 900 20px/1 var(--display); letter-spacing: -0.03em; color: var(--text); text-decoration: none; }
-.rail__mid { display: grid; align-content: center; justify-items: center; gap: 12px; }
-.rail .nav__links { display: grid; gap: 2px; font-size: inherit; }
-.rail .nav__links a, .rail__marks button, .rail__marks a { display: grid; place-items: center; width: 44px; height: 30px; min-height: 0; padding: 0; font: 500 15px/1 var(--font-sans); color: var(--muted); text-decoration: none; border-radius: 4px; transition: color 0.2s, background-color 0.2s; }
-/* The sections by name, set up the rail like its name above them. */
-.rail .nav__links a { width: 32px; height: auto; padding: 10px 0; writing-mode: vertical-rl; rotate: 180deg; }
-@media (max-height: 760px) { .rail .rail__marks { display: none; } }
-.rail .nav__links a:hover, .rail__marks button:hover, .rail__marks a:hover { color: var(--text); }
-.rail .nav__links a[aria-current="true"] { color: var(--bg); background: var(--text); }
-.rail__marks { display: grid; gap: 2px; padding-top: 20px; }
-.rail__marks:empty { display: none; }
-.rail__marks button, .rail__marks a { height: 26px; background: none; border: 0; cursor: pointer; }
-.rail__marks button[aria-pressed="true"] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
-/* Reading the index (projects.js): its link is lit, not the last stage's Mark. */
-.at-more .rail__marks button[aria-pressed="true"] { color: var(--muted); background: none; }
-.rail__marks a[aria-current] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
-.menu { padding-top: calc(var(--bar) + 24px); }
 
 /* Sheets --------------------------------------------------------------- */
 .slab, .chapter { position: relative; z-index: 1; border-radius: var(--sheet) var(--sheet) 0 0; }
@@ -376,6 +364,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .more__name { font: 600 clamp(var(--t-card), 2.5vw, 36px)/1.12 var(--font-sans); letter-spacing: -0.02em; color: var(--text); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.18em; transition: text-decoration-color 0.2s; }
 .more__row summary:hover .more__name { text-decoration-color: currentColor; }
 .more__role { font-size: var(--t-small); line-height: 1.2; color: var(--muted); }
+/* What the project won: the one thing on the row's right that is not muted. */
+.more__award { display: inline-block; margin-right: 6px; padding: 5px 11px 6px; border: 1px solid var(--line-2); border-radius: 999px; font-weight: 600; line-height: 1; color: var(--text); white-space: nowrap; }
 /* A plus that closes to a minus: two bars, one turning flat. */
 .more__sign { position: relative; align-self: center; width: 16px; height: 16px; color: var(--text); }
 .more__sign::before, .more__sign::after { content: ""; position: absolute; top: 7px; left: 0; width: 16px; height: 2px; background: currentColor; transition: rotate 0.35s var(--ease-out); }
@@ -426,13 +416,18 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    covers it the opener changes to the next Mark, which the gap after the
    sheet then shows whole for a moment (--dwell) before the next sheet comes.
    A sheet is a little taller than the screen, so the change has room to
-   happen out of sight. */
+   happen out of sight. Both are kept short: every Mark already costs two
+   screens of scroll to cover and uncover, and three Marks are read this way. */
 .paper--more, .paper__mark { display: none; }
 .marks-track .paper__mark { display: block; }
-.marks-track #work { --dwell: 40vh; --dwell: 40svh; }
-.marks-track #work .paper { min-height: 124vh; min-height: 124svh; border-radius: var(--sheet); }
+.marks-track #work { --dwell: 22vh; --dwell: 22svh; }
+.marks-track #work .paper { min-height: 114vh; min-height: 114svh; border-radius: var(--sheet); }
 .marks-track #work .paper:not(.paper--more) { margin-top: var(--dwell); }
 .marks-track #work .paper--more { display: block; margin-top: calc(100vh + var(--dwell)); margin-top: calc(100svh + var(--dwell)); }
+/* The last sheet ends the chapter, and the sheet after the chapter
+   (Experience) is paper too: its foot is square, so the two meet as one
+   sheet and no ink shows at the corners between them. */
+.marks-track #work .paper:has(> .more) { border-radius: var(--sheet) var(--sheet) 0 0; }
 .marks-track #work .inter { display: none; }
 
 /* Wide: the rail stands at the left, and the sheets clear it ------------- */
@@ -440,7 +435,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .slab, .opener, .paper, .inter { padding-left: var(--rail); }
   /* The footer has no inner column, so it keeps its own gutter past the rail. */
   .footer { padding-left: calc(var(--rail) + var(--pad)); }
-  .nav.rail .nav__menu { display: none; }
 }
 
 /* Narrow: the rail becomes a top bar ------------------------------------ */
@@ -450,7 +444,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
      in the room that is left, then the pitch and the two actions on the
      plain ground under it. The portrait no longer reaches the foot of the
      screen, so its lower edge fades out. */
-  .box { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; column-gap: 16px; }
+  .box { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto; column-gap: 16px; }
   .box__role { grid-area: 1 / 1; }
   .box__nav { grid-area: 1 / 2; margin-right: -10px; }
   #top .hero__title { grid-area: 3 / 1 / 4 / -1; }
@@ -468,7 +462,22 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
     mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), linear-gradient(#000 90%, transparent);
     mask-composite: intersect; }
   #top .hero__lede { grid-area: 5 / 1; max-width: 22ch; }
-  #top .hero__actions { grid-area: 6 / 1 / 7 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; padding-top: 12px; }
+  /* The results in a row under the pitch, each underlined as the link it
+     is, so three short phrases read as three and a row that wraps starts
+     clean. */
+  .hero__proof { grid-area: 6 / 1 / 7 / -1; justify-self: start; display: flex; flex-wrap: wrap; column-gap: 18px; padding: 0; font-size: var(--t-small); }
+  .hero__proof a { min-height: 44px; margin-right: 0; padding: 0; border-radius: 0; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .hero__proof a:hover { background: none; text-decoration-color: currentColor; }
+  #top .hero__actions { grid-area: 7 / 1 / 8 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; padding-top: 12px; }
+}
+/* A phone too narrow for the row on one line, or too short for the row at
+   all, goes without it: the hero stays one screen, and the same results are
+   on the project rows and under Credentials. */
+@media (max-width: 399px) {
+  .hero__proof { column-gap: 14px; }
+}
+@media (max-width: 349px), (max-width: 599px) and (max-height: 659px) {
+  .hero__proof { display: none; }
 }
 @media (max-width: 599px) {
   /* A phone sets the name on two lines, each word as wide as the screen
@@ -491,12 +500,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   #top .hero__actions .pill:not(.pill--solid) { padding-inline: 10px; }
 }
 @media (max-width: 1023px) {
-  .nav.rail { inset: 0 0 auto 0; grid-template-columns: 1fr auto; grid-template-rows: none; align-items: center; justify-items: start; width: auto; height: var(--bar); padding: 0 8px 0 16px; border-right: 0; translate: 0 -100%; }
-  .rail__name { display: inline-flex; align-items: center; min-height: 44px; padding: 0; writing-mode: horizontal-tb; rotate: none; }
-  .rail__mid { display: none; }
-  .nav.rail .nav__menu { justify-self: end; min-height: 44px; padding: 0 16px; font-size: 15px; }
-  /* Reading down, the bar steps up out of the way (deck.js); it stays while the menu is open or a key has focus in it. */
-  .docked.bar-away:not(.menu-open) .nav.rail:not(:focus-within) { translate: 0 -100%; transition-duration: 0.35s; }
 
   .opener { min-height: 92svh; }
   .opener__bar > span:last-child { display: none; }

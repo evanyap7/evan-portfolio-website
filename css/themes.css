@@ -9,7 +9,7 @@
 
 /* The switches -------------------------------------------------------- */
 /* Three buttons in a row (the hero and the menu), or one button that steps
-   to the next look (the rail, the top bar and a project page's nav). */
+   to the next look (the rail, which is the top bar on a narrow screen). */
 .theme { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 999px; }
 .theme__opt, .theme-cycle { display: inline-grid; place-items: center; grid-auto-flow: column; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 17px/1 var(--font-sans); cursor: pointer; transition: color 200ms, background-color 200ms; }
 .theme__opt { min-height: 38px; position: relative; }
@@ -32,7 +32,6 @@
   .nav.rail { grid-template-columns: 1fr auto auto; }
   .nav.rail .theme-cycle { grid-area: 1 / 2; align-self: center; }
   .nav.rail .nav__menu { grid-area: 1 / 3; }
-  .nav__end .theme-cycle { display: none; }
 }
 /* In the hero the row of three stands in the empty corner across from the
    pitch; on a phone's first screen, where it would crowd, one button stands
@@ -136,6 +135,9 @@
 
 /* What was written in white for a dark ground. */
 :root[data-theme="light"] :is(.box__nav a:hover, #top .hero__actions .pill:not(.pill--solid):hover) { background: hsl(var(--h) 30% 10% / 0.08); }
+@media (min-width: 1024px) {
+  :root[data-theme="light"] .hero__proof a:hover { background: hsl(var(--h) 30% 10% / 0.08); }
+}
 :root[data-theme="light"] :is(.rail__marks button[aria-pressed="true"], .rail__marks a[aria-current], .nav__links a[aria-current="true"]) { background: hsl(var(--h) 30% 10% / 0.1); }
 :root[data-theme="light"] .at-more .rail__marks button[aria-pressed="true"] { background: none; }
 :root[data-theme="light"] .rail .nav__links a[aria-current="true"] { background: var(--text); }
@@ -299,6 +301,9 @@
    rail's own switch, stand clear of it. */
 :root[data-theme="xmas"] .footer { padding-bottom: 76px; }
 :root[data-theme="xmas"] #top .box > .theme { bottom: 30px; }
+@media (min-width: 1024px) {
+  :root[data-theme="xmas"] .hero__proof { padding-bottom: 92px; }
+}
 /* On a phone the hero ends in its two buttons: they stand above the drift.
    The space is the row's own, so the portrait gives it up and the hero stays
    one screen tall. */

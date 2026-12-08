@@ -23,6 +23,15 @@ const SLUGS = {
   watchpartyyy: 8,
   others: 8,
 };
+// A role that opens with a result ("2nd place", "Top 5", "People’s Choice")
+// is split into the result and the rest, so an index row can set it apart.
+// The result is read from the role itself, so a project the updater adds or
+// rewords needs nothing more.
+const AWARD = /^(?:People’s Choice|Winner|Finalist|\d+(?:st|nd|rd|th) place|Top \d+(?: of \d+)?(?: finalist)?)$/i;
+export function award(role) {
+  const [first, ...rest] = role.split(' · ');
+  return rest.length && AWARD.test(first) ? [first, rest.join(' · ')] : [null, role];
+}
 // The Marks with a stage of their own, in the order the chapter shows them
 // (`stage` in js/marks.js), and the rest, which the index below them lists.
 const ALL = MARKS.map((p, i) => i);
@@ -206,7 +215,12 @@ export function initProjects() {
       const summary = el('summary');
       const sign = el('span', null, 'more__sign');
       sign.setAttribute('aria-hidden', 'true');
-      summary.append(el('span', p.mark, 'more__mark'), el('span', p.name, 'more__name'), el('span', p.role, 'more__role'), sign);
+      // What the project won leads its role, set apart from the rest.
+      const [won, rest] = award(p.role);
+      const role = el('span', null, 'more__role');
+      if (won) role.append(el('span', won, 'more__award'), ' ');
+      role.append(rest);
+      summary.append(el('span', p.mark, 'more__mark'), el('span', p.name, 'more__name'), role, sign);
       const lead = el('div', null, 'more__lead');
       lead.append(el('p', p.blurb, 'more__blurb'), el('p', null, 'paper__sub'), el('div', null, 'ctas'));
       const stack = el('ul', null, 'stack');

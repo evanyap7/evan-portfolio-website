@@ -5,7 +5,7 @@
 const WIDE = 1024;
 // The sections in page order. The hero is the dark ground; the rest are
 // sheets laid over it.
-const SECTIONS = ['top', 'about', 'experience', 'work', 'toolkit', 'contact'];
+const SECTIONS = ['top', 'about', 'work', 'experience', 'toolkit', 'contact'];
 const CARDS = ['assistant-bot', 'trading-agent', 'website-revamp', 'parallel-match', 'research-agent', 'v-bay', 'chaperone', 'valley', 'watchpartyyy', 'others'];
 // The Mark each old card link (#work-<slug>) picks in the Projects picker
 // (js/projects.js), and the Mark shown first.
@@ -92,7 +92,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .marks button, .marks a, .more__row summary, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .hero__proof a, .marks button, .marks a, .more__row summary, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -445,6 +445,34 @@ export async function projectPage(win) {
     result('page: next project exists', code === 200, next?.getAttribute('href')),
     result('page: big figures or none', [...doc.querySelectorAll('.stats dd')].every((dd) => dd.querySelector('[data-count]'))),
   ];
+  // The page wears the home page's rail (css/rail.css): docked from the
+  // start, Projects lit, and under the sections the Marks (js/pagemark.js),
+  // the one this page belongs to lit. A wide screen has it down the left
+  // edge, clear of the page's column; a narrow one along the top, with the
+  // menu. Nothing in the row above the head is positioned either.
+  const rail = doc.querySelector('header.nav.rail');
+  const wide = win.innerWidth >= WIDE;
+  const marks = [...doc.querySelectorAll('[data-rail-marks] a')];
+  const lit = marks.filter((a) => a.hasAttribute('aria-current'));
+  await until(() => rail && win.getComputedStyle(rail).translate === 'none', 1500);
+  const box = rail?.getBoundingClientRect();
+  const column = doc.querySelector('main.project')?.getBoundingClientRect();
+  const stands = Boolean(rail) && shown(rail) && win.getComputedStyle(rail).visibility === 'visible'
+    && (wide ? box.left === 0 && box.height >= win.innerHeight - 1 && column.left >= box.right
+      : box.top === 0 && box.width >= win.innerWidth - 20 && shown(rail.querySelector('[data-menu-button]')) && (back?.getBoundingClientRect().top ?? 0) >= box.bottom);
+  const codes = await Promise.all(marks.map((a) => win.fetch(a.href, { cache: 'no-store' }).then((response) => response.status, () => 0)));
+  const line = doc.querySelector('[data-page-mark]');
+  const mark = doc.body.dataset.mark?.toUpperCase();
+  const top = doc.querySelector('.project__top');
+  const flat = Boolean(top) && [top, ...top.children].every((node) => win.getComputedStyle(node).position === 'static');
+  out.push(
+    result('page: the rail is its navigation, docked from the start', stands, box ? `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}, column from ${Math.round(column?.left ?? -1)}` : 'missing'),
+    result('page: the rail lights Projects', rail?.querySelector('.nav__links a[aria-current="true"]')?.getAttribute('href') === '/#work'),
+    result('page: the rail lists the Marks, this page’s lit, each a page that exists', marks.length >= 2 && lit.length === 1 && codes.every((code) => code === 200),
+      `${marks.map((a) => a.textContent).join(' ')}; lit ${lit.map((a) => a.textContent).join(' ')}; ${codes.join(' ')}`),
+    result('page: beside the way back, its Mark and its paint', Boolean(line) && shown(line) && new RegExp(`^Mark ${mark} of [IVX]+`).test(line.textContent) && line.querySelectorAll('.project__paint i').length >= 1 && flat,
+      line?.textContent),
+  );
   // A face that speaks (js/says.js): pressed, its words show in its bubble.
   const face = doc.querySelector('button[data-says]');
   if (face) {
@@ -827,8 +855,30 @@ export async function hero(win) {
       pills.length === 2 && tall <= win.innerHeight + 1 && Math.abs(pills[0].top - pills[1].top) <= 1 && pills.every((pill) => pill.height >= 44),
       `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
   }
+  // What the work has won: three links at the foot of the hero, each to a
+  // project on the page and each naming its event (out of sight where there
+  // is no room for it). They sit between the pitch and the actions on a
+  // narrow screen; on a wide one, right of the portrait's body and above
+  // the theme switch. A phone too small for the row goes without it.
+  const proof = [...doc.querySelectorAll('#top .hero__proof a')];
+  const proofOn = proof.filter(shown).map((link) => link.getBoundingClientRect());
+  const lands = proof.length === 3 && proof.every((link) => {
+    const href = link.getAttribute('href');
+    return /^#work-./.test(href) && doc.getElementById(href.slice(1)) && /^[^,]+, \S/.test(link.textContent);
+  });
+  const lede = doc.querySelector('#top .hero__lede').getBoundingClientRect();
+  const row = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect().top);
+  const swatch = doc.querySelector('#top .box > .theme');
+  const body = a.left + a.width * 0.87;
+  const placed3 = win.innerWidth < WIDE
+    ? proofOn.every((box) => box.top >= lede.bottom - 1 && box.bottom <= Math.min(...row) + 1 && box.height >= 44)
+    : proofOn.length === 3 && proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body)
+      && (!swatch || !shown(swatch) || box.bottom <= swatch.getBoundingClientRect().top));
   return [
     ...phone,
+    result('hero: three results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
+    result('hero: the results stand clear of the portrait, the pitch and the switches', placed3,
+      `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
     result('hero: no scene behind it', !doc.querySelector('.scene, .scene__video, [data-scene-pause]')),
     result('hero: the portrait is loaded, shown and described', portrait.complete && portrait.naturalWidth > 0 && shown(portrait) && portrait.alt.trim().length > 0,
@@ -1203,6 +1253,19 @@ export async function moreIndex(win) {
   const rows = [...doc.querySelectorAll('#more-work .more__row')];
   if (!index || !link || rows.length < 2) return [result('index: it follows the stages', false, `${rows.length} rows`)];
   const pictures = await shots(win, rows);
+  // A result ("2nd place") is the first part of its project's role, set
+  // apart on the row; the rest of the role follows it, and nothing is lost.
+  const { MARKS } = await import('../js/marks.js');
+  const marks = rows.map((row) => {
+    const role = MARKS[row.dataset.more].role;
+    const mark = row.querySelector('.more__award');
+    const said = row.querySelector('.more__role').textContent;
+    return { mark, kept: mark ? role === `${mark.textContent} · ${said.slice(mark.textContent.length + 1)}` : said === role };
+  });
+  const won = {
+    ok: marks.every((m) => m.kept) && marks.some((m) => m.mark && shown(m.mark)) && marks.some((m) => !m.mark),
+    detail: `${marks.filter((m) => m.mark).map((m) => m.mark.textContent).join(' | ')}; ${marks.filter((m) => !m.kept).length} lost`,
+  };
   link.click();
   await wait(300);
   const top = Math.round(index.getBoundingClientRect().top);
@@ -1229,6 +1292,7 @@ export async function moreIndex(win) {
     result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
     result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
+    result('index: a row whose role opens with a result sets it apart, and only such a row', won.ok, won.detail),
     ...pictures,
   ];
 }

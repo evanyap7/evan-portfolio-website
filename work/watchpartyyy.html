@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="docked">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/figures.css">
   <link rel="stylesheet" href="/css/project.css">
+  <link rel="stylesheet" href="/css/rail.css">
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
@@ -34,26 +35,26 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
 
-  <header class="nav">
-    <a class="wordmark" href="/" aria-label="Evan Yap, home">evan<span class="wordmark__dot">.</span></a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="/#about">About</a>
-      <a href="/#experience">Experience</a>
-      <a href="/#work">Projects</a>
-      <a href="/#toolkit">Toolkit</a>
-      <a href="/#contact">Contact</a>
-    </nav>
-    <div class="nav__end">
-      <a class="pill pill--solid nav__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
-      <button class="pill nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
+  <header class="nav rail">
+    <a class="rail__name" href="/" aria-label="Evan Yap, home">Evan Yap</a>
+    <div class="rail__mid">
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/#about">About</a>
+        <a href="/#work" aria-current="true">Projects</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#toolkit">Toolkit</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="rail__marks" role="group" aria-label="Projects, by Mark" data-rail-marks></div>
     </div>
+    <button class="pill nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
   </header>
 
   <nav class="menu" id="menu" aria-label="Menu" hidden data-menu>
     <ul class="menu__links">
       <li><a href="/#about">About</a></li>
-      <li><a href="/#experience">Experience</a></li>
       <li><a href="/#work">Projects</a></li>
+      <li><a href="/#experience">Experience</a></li>
       <li><a href="/#toolkit">Toolkit</a></li>
       <li><a href="/#contact">Contact</a></li>
     </ul>
@@ -64,7 +65,11 @@
   </nav>
 
   <main id="main" class="project">
-    <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
+    <div class="project__top">
+      <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
+      <p class="project__mark" data-page-mark></p>
+      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+    </div>
     <header class="project__head">
       <h1 class="project__title vt-watchpartyyy">WatchPartyyy</h1>
       <p class="project__lede">A Chrome extension that keeps play, pause and seek in sync for friends watching Netflix together.</p>

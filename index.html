@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="css/figures.css">
   <link rel="stylesheet" href="css/lab.css">
   <link rel="stylesheet" href="css/fx.css">
+  <link rel="stylesheet" href="css/rail.css">
   <link rel="stylesheet" href="css/editions.css">
   <link rel="stylesheet" href="css/themes.css">
   <script type="importmap">
@@ -83,8 +84,8 @@
     <div class="rail__mid">
       <nav class="nav__links" aria-label="Primary">
         <a href="#about">About</a>
-        <a href="#experience">Experience</a>
         <a href="#work">Projects</a>
+        <a href="#experience">Experience</a>
         <a href="#toolkit">Toolkit</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -97,8 +98,8 @@
   <nav class="menu" id="menu" aria-label="Menu" hidden data-menu>
     <ul class="menu__links">
       <li><a href="#about">About</a></li>
-      <li><a href="#experience">Experience</a></li>
       <li><a href="#work">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
       <li><a href="#toolkit">Toolkit</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -137,6 +138,13 @@
             aria-hidden="true">
         </div>
         <p class="hero__lede">I build AI agents. One runs my day; one told me to stop trading.</p>
+        <!-- What the work has won, each line a way to its project. A phone
+             shows the result alone; the event stays for a screen reader. -->
+        <ul class="hero__proof" aria-label="Awards">
+          <li><a href="#work-valley">People’s Choice<span class="hero__where">, Indigitous #HACK SG</span></a></li>
+          <li><a href="#work-v-bay">2nd place<span class="hero__where">, Vietnam’s Grand Challenge</span></a></li>
+          <li><a href="#work-website-revamp">Top 5 of 100<span class="hero__where">, Corporate Website Revamp Challenge</span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -215,142 +223,6 @@
       </div>
     </section>
 
-    <section class="slab slab--paper" id="experience" aria-labelledby="experience-title">
-      <div class="slab__in">
-        <h2 class="title" id="experience-title">Experience</h2>
-        <div class="timeline" data-timeline>
-          <span class="timeline__fill" aria-hidden="true"></span>
-        <ol class="roles">
-          <li class="role" data-reveal data-item="univers">
-            <div class="role__who">
-              <h3 class="role__org"><img class="role__logo" src="img/logos/univers.svg" alt="Univers" width="104"
-                  height="22"></h3>
-              <p class="role__title">AI Business Consultant Intern · Aviation, transport, logistics</p>
-            </div>
-            <p class="role__dates mono">Aug 2026 – now</p>
-            <div class="role__body">
-              <ul class="role__points">
-                <li>Built an ESG agent that checks clients’ sustainability claims, citing only pages it fetched. The Senior Director approved it for further work.</li>
-                <li>Coaching a C-level executive on using AI to streamline their daily work.</li>
-              </ul>
-              <details class="role__more">
-                <summary>Two more</summary>
-                <ul class="role__points">
-                  <li>Modelled a client’s HVAC energy use to within 2–3 percentage points of observed ranges.</li>
-                  <li>Ranked AI and energy-management use cases and wrote up business cases and roadmaps for the Senior Director and clients.</li>
-                </ul>
-              </details>
-            </div>
-          </li>
-          <li class="role" data-reveal data-item="fitness">
-            <div class="role__who">
-              <h3 class="role__org">EvanYapFitness</h3>
-              <p class="role__title">Founder</p>
-            </div>
-            <p class="role__dates mono">Sept 2024 – Jan 2026</p>
-            <div class="role__body">
-              <ul class="role__points">
-                <li>Coached 30 paying clients online; 2.2k followers, 10k average views a post.</li>
-                <li>Halved my programming time per client with an AI-assisted workflow.</li>
-              </ul>
-            </div>
-          </li>
-        </ol>
-        <h3 class="roles__earlier mono">Earlier</h3>
-        <ol class="roles roles--earlier">
-          <li class="role" data-reveal data-item="nugget">
-            <div class="role__who">
-              <h4 class="role__org">The Social Nugget</h4>
-              <p class="role__title">Digital Marketing Intern</p>
-            </div>
-            <p class="role__dates mono">Dec 2024 – Mar 2025</p>
-            <div class="role__body">
-              <p class="role__points">Turned reach, click-through and A/B results into reports for the content calendar.</p>
-            </div>
-          </li>
-        </ol>
-        </div>
-        <h3 class="honours__title" id="credentials-title">Credentials</h3>
-        <div class="honours" data-shelf>
-          <div class="honours__group" id="recognition">
-            <h4 class="honours__tier mono">Awards</h4>
-            <dl class="rows rows--named">
-              <div data-item="peoples-choice">
-                <dt>People’s Choice Award, Indigitous #HACK SG</dt>
-                <dd>With Valley, which a YouVersion product manager is now product-testing in the US.</dd>
-                <dd class="cred__year mono">2026</dd>
-              </div>
-              <div data-item="top10">
-                <dt>Top 10 finalist, QwenWork x Hashmeta AI One-Person Company Hackathon</dt>
-                <dd>With Chaperone.</dd>
-                <dd class="cred__year mono">2026</dd>
-              </div>
-              <div data-item="top5">
-                <dt>Top 5 of 100, Corporate Website Revamp Challenge</dt>
-                <dd>Pitched live to the CEO.</dd>
-                <dd class="cred__year mono">2026</dd>
-              </div>
-              <div data-item="second">
-                <dt>2nd place, Vietnam’s Grand Challenge Hackathon</dt>
-                <dd>With Project V-Bẫy.</dd>
-                <dd class="cred__year mono">2026</dd>
-              </div>
-              <div data-item="nominated">
-                <dt>Nominated, Best Storytelling and Execution</dt>
-                <dd>03.007 Innovating with Design and AI, for Dragon Tiles.</dd>
-              </div>
-            </dl>
-          </div>
-          <div class="honours__group" id="scholarship">
-            <h4 class="honours__tier mono">Scholarship</h4>
-            <dl class="rows rows--named">
-              <div data-item="scholarship" class="has-logo">
-                <dt><img class="honours__logo honours__logo--sutd" src="img/logos/sutd.svg" alt="" width="200" height="78" loading="lazy">SUTD STEP Scholarship</dt>
-                <dd>1 of 6, Technology Entrepreneurship Programme.</dd>
-              </div>
-            </dl>
-          </div>
-          <div class="honours__group" id="certifications">
-            <h4 class="honours__tier mono">Certifications</h4>
-            <dl class="rows rows--named">
-              <div data-item="vertex" class="has-logo">
-                <dt><img class="honours__logo honours__logo--mono" src="img/logos/google-cloud.svg" alt="" width="24" height="24" loading="lazy">Prompt Design in Vertex AI</dt>
-                <dd>Google Cloud skill badge. <a class="text-link"
-                    href="https://www.credly.com/badges/3ff0ec8a-ee9e-4176-8f15-516fcbd9c2e9" target="_blank"
-                    rel="noopener">Credential <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a
-                      new tab)</span></a></dd>
-                <dd class="cred__year mono">2024</dd>
-              </div>
-              <div data-item="cpt" class="has-logo">
-                <dt><img class="honours__logo honours__logo--wide" src="img/logos/ncsf.webp" alt="" width="220" height="84" loading="lazy">Certified Personal Trainer</dt>
-                <dd>NCCPT-CPT, National Council on Strength and Fitness.</dd>
-                <dd class="cred__year mono">2025</dd>
-              </div>
-            </dl>
-          </div>
-          <div class="honours__group" id="education">
-            <h4 class="honours__tier mono">Education</h4>
-            <dl class="rows rows--named">
-              <div data-item="sutd" class="has-logo">
-                <dt><img class="honours__logo honours__logo--sutd" src="img/logos/sutd.svg" alt="" width="200" height="78" loading="lazy">Singapore University of Technology and Design</dt>
-                <dd>B.Eng. Engineering Systems and Design, M.Sc. Technology Entrepreneurship.</dd>
-                <dd class="cred__year mono">May 2030, expected</dd>
-              </div>
-              <div data-item="vinuni" class="has-logo">
-                <dt><img class="honours__logo honours__logo--white" src="img/logos/vinuni.webp" alt="" width="350" height="214" loading="lazy">VinUniversity</dt>
-                <dd>Entrepreneurial Solutions to Vietnam’s Grand Challenge course.</dd>
-                <dd class="cred__year mono">May 2026</dd>
-              </div>
-              <div data-item="vjc" class="has-logo">
-                <dt><img class="honours__logo honours__logo--round" src="img/logos/vjc.webp" alt="" width="266" height="266" loading="lazy">Victoria Junior College</dt>
-                <dd>A-Levels. Hockey vice-captain; first runners-up, 2022 National School Games.</dd>
-                <dd class="cred__year mono">2021–2022</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
     <section class="chapter" id="work" aria-labelledby="work-title">
       <div class="opener">
         <!-- The Mark's plate: the project's own material, drawn in its paint
@@ -505,6 +377,143 @@
       <div class="inter">
         <p class="inter__line" id="n-line" data-reveal>Answers only from what it retrieved.</p>
         <a class="inter__next" href="#work" id="n-link"><span class="mono" id="n-mark">Next project · III</span><strong id="n-name">Decarbonisation Research Agent</strong><span class="mono" aria-hidden="true">Suit up →</span></a>
+      </div>
+    </section>
+
+    <section class="slab slab--paper" id="experience" aria-labelledby="experience-title">
+      <div class="slab__in">
+        <h2 class="title" id="experience-title">Experience</h2>
+        <div class="timeline" data-timeline>
+          <span class="timeline__fill" aria-hidden="true"></span>
+        <ol class="roles">
+          <li class="role" data-reveal data-item="univers">
+            <div class="role__who">
+              <h3 class="role__org"><img class="role__logo" src="img/logos/univers.svg" alt="Univers" width="104"
+                  height="22"></h3>
+              <p class="role__title">AI Business Consultant Intern · Aviation, transport, logistics</p>
+            </div>
+            <p class="role__dates mono">Aug 2026 – now</p>
+            <div class="role__body">
+              <ul class="role__points">
+                <li>Built an ESG agent that checks clients’ sustainability claims, citing only pages it fetched. The Senior Director approved it for further work.</li>
+                <li>Coaching a C-level executive on using AI to streamline their daily work.</li>
+              </ul>
+              <details class="role__more">
+                <summary>Two more</summary>
+                <ul class="role__points">
+                  <li>Modelled a client’s HVAC energy use to within 2–3 percentage points of observed ranges.</li>
+                  <li>Ranked AI and energy-management use cases and wrote up business cases and roadmaps for the Senior Director and clients.</li>
+                </ul>
+              </details>
+            </div>
+          </li>
+          <li class="role" data-reveal data-item="fitness">
+            <div class="role__who">
+              <h3 class="role__org">EvanYapFitness</h3>
+              <p class="role__title">Founder</p>
+            </div>
+            <p class="role__dates mono">Sept 2024 – Jan 2026</p>
+            <div class="role__body">
+              <ul class="role__points">
+                <li>Coached 30 paying clients online; 2.2k followers, 10k average views a post.</li>
+                <li>Halved my programming time per client with an AI-assisted workflow.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+        <h3 class="roles__earlier mono">Earlier</h3>
+        <ol class="roles roles--earlier">
+          <li class="role" data-reveal data-item="nugget">
+            <div class="role__who">
+              <h4 class="role__org">The Social Nugget</h4>
+              <p class="role__title">Digital Marketing Intern</p>
+            </div>
+            <p class="role__dates mono">Dec 2024 – Mar 2025</p>
+            <div class="role__body">
+              <p class="role__points">Turned reach, click-through and A/B results into reports for the content calendar.</p>
+            </div>
+          </li>
+        </ol>
+        </div>
+        <h3 class="honours__title" id="credentials-title">Credentials</h3>
+        <div class="honours" data-shelf>
+          <div class="honours__group" id="recognition">
+            <h4 class="honours__tier mono">Awards</h4>
+            <dl class="rows rows--named">
+              <div data-item="peoples-choice">
+                <dt>People’s Choice Award, Indigitous #HACK SG</dt>
+                <dd>With Valley, which a YouVersion product manager is now product-testing in the US.</dd>
+                <dd class="cred__year mono">2026</dd>
+              </div>
+              <div data-item="top10">
+                <dt>Top 10 finalist, QwenWork x Hashmeta AI One-Person Company Hackathon</dt>
+                <dd>With Chaperone.</dd>
+                <dd class="cred__year mono">2026</dd>
+              </div>
+              <div data-item="top5">
+                <dt>Top 5 of 100, Corporate Website Revamp Challenge</dt>
+                <dd>Pitched live to the CEO.</dd>
+                <dd class="cred__year mono">2026</dd>
+              </div>
+              <div data-item="second">
+                <dt>2nd place, Vietnam’s Grand Challenge Hackathon</dt>
+                <dd>With Project V-Bẫy.</dd>
+                <dd class="cred__year mono">2026</dd>
+              </div>
+              <div data-item="nominated">
+                <dt>Nominated, Best Storytelling and Execution</dt>
+                <dd>03.007 Innovating with Design and AI, for Dragon Tiles.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="honours__group" id="scholarship">
+            <h4 class="honours__tier mono">Scholarship</h4>
+            <dl class="rows rows--named">
+              <div data-item="scholarship" class="has-logo">
+                <dt><img class="honours__logo honours__logo--sutd" src="img/logos/sutd.svg" alt="" width="200" height="78" loading="lazy">SUTD STEP Scholarship</dt>
+                <dd>1 of 6, Technology Entrepreneurship Programme.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="honours__group" id="certifications">
+            <h4 class="honours__tier mono">Certifications</h4>
+            <dl class="rows rows--named">
+              <div data-item="vertex" class="has-logo">
+                <dt><img class="honours__logo honours__logo--mono" src="img/logos/google-cloud.svg" alt="" width="24" height="24" loading="lazy">Prompt Design in Vertex AI</dt>
+                <dd>Google Cloud skill badge. <a class="text-link"
+                    href="https://www.credly.com/badges/3ff0ec8a-ee9e-4176-8f15-516fcbd9c2e9" target="_blank"
+                    rel="noopener">Credential <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a
+                      new tab)</span></a></dd>
+                <dd class="cred__year mono">2024</dd>
+              </div>
+              <div data-item="cpt" class="has-logo">
+                <dt><img class="honours__logo honours__logo--wide" src="img/logos/ncsf.webp" alt="" width="220" height="84" loading="lazy">Certified Personal Trainer</dt>
+                <dd>NCCPT-CPT, National Council on Strength and Fitness.</dd>
+                <dd class="cred__year mono">2025</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="honours__group" id="education">
+            <h4 class="honours__tier mono">Education</h4>
+            <dl class="rows rows--named">
+              <div data-item="sutd" class="has-logo">
+                <dt><img class="honours__logo honours__logo--sutd" src="img/logos/sutd.svg" alt="" width="200" height="78" loading="lazy">Singapore University of Technology and Design</dt>
+                <dd>B.Eng. Engineering Systems and Design, M.Sc. Technology Entrepreneurship.</dd>
+                <dd class="cred__year mono">May 2030, expected</dd>
+              </div>
+              <div data-item="vinuni" class="has-logo">
+                <dt><img class="honours__logo honours__logo--white" src="img/logos/vinuni.webp" alt="" width="350" height="214" loading="lazy">VinUniversity</dt>
+                <dd>Entrepreneurial Solutions to Vietnam’s Grand Challenge course.</dd>
+                <dd class="cred__year mono">May 2026</dd>
+              </div>
+              <div data-item="vjc" class="has-logo">
+                <dt><img class="honours__logo honours__logo--round" src="img/logos/vjc.webp" alt="" width="266" height="266" loading="lazy">Victoria Junior College</dt>
+                <dd>A-Levels. Hockey vice-captain; first runners-up, 2022 National School Games.</dd>
+                <dd class="cred__year mono">2021–2022</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
       </div>
     </section>
 
