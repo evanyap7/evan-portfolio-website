@@ -1271,7 +1271,9 @@ export async function moreIndex(win) {
   const top = Math.round(index.getBoundingClientRect().top);
   // On the pinned track, the way to the index is lit while it is read.
   const track = doc.documentElement.classList.contains('marks-track');
-  const lit = !track || [...doc.querySelectorAll('[data-rail-marks] a, #work .marks a')].every((a) => a.getAttribute('aria-current') === 'location');
+  // The links are lit on the frame after the scroll (projects.js), which a
+  // loaded machine may draw late, so the state is waited for, not read once.
+  const lit = !track || await until(() => [...doc.querySelectorAll('[data-rail-marks] a, #work .marks a')].every((a) => a.getAttribute('aria-current') === 'location'), 2000);
   const [first, second] = rows;
   first.querySelector('summary').click();
   await wait(200);
