@@ -124,7 +124,7 @@
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
         <p class="project__summary">Tap a borderline call, such as a penalty, and the screen splits into the real match and a what-if one, with the change in win chance. Every club and player is synthetic.</p>
-        <p>It was our entry to the Microsoft x Premier League "Inside the Game" developer hackathon. A fan taps a contestable moment (a foul, offside, card, penalty or substitution) and asks "what if that wasn't a foul?". There is a demo video under two minutes, and the live demo needs no login.</p>
+        <p>It was our entry to the Microsoft x Premier League "Inside the Game" developer hackathon. A fan taps a contestable moment (a foul, offside, card, penalty or substitution) and asks "what if that wasn't a foul?". There is a demo video under two minutes.</p>
       </div></div>
       <div><h2 class="mono">How "what if" works</h2><div class="prose">
         <ol>
@@ -162,7 +162,7 @@
       </div></div>
       <div><h2 class="mono">Evidence</h2><dl class="facts">
         <div><dt>Realism</dt><dd>Over 360 simulated matches: 2.78 goals, 27.4 shots, 82% pass accuracy, 24.4 fouls and 3.2 yellow cards per match. All 16 metrics fall inside approximate top-flight ranges. That is a sanity band, not measured truth.</dd></div>
-        <div><dt>Speed</dt><dd>A full match simulates in about 60 ms. Featured moments are precomputed at 500 rollouts and return in about a second. A fresh fork on the single-CPU deployed API takes about 25 seconds, so the demo points you to featured moments first.</dd></div>
+        <div><dt>Speed</dt><dd>A full match simulates in about 60 ms. Featured moments are precomputed at 500 rollouts and return in about a second. A fresh fork on the single-CPU API we deployed took about 25 seconds, so the demo pointed people to featured moments first.</dd></div>
         <div><dt>Languages</dt><dd>18 interface languages, with Arabic laid out right to left. A test fails if any language misses a key.</dd></div>
       </dl></div>
       <div><h2 class="mono">Limits</h2><div class="prose">
@@ -177,17 +177,15 @@
         </ul>
       </div></div>
       <div><h2 class="mono">The Microsoft stack</h2><dl class="facts">
-        <div><dt>Agent Framework and Azure AI Foundry</dt><dd>The four agents, with managed identity, guardrails and a template fallback. Live.</dd></div>
-        <div><dt>MCP</dt><dd>Season precedent served as tools. Live.</dd></div>
-        <div><dt>Azure Container Apps</dt><dd>Four apps: front end, simulator API, agents API and the MCP server, in Japan East. Live.</dd></div>
+        <div><dt>Agent Framework and Azure AI Foundry</dt><dd>The four agents, with managed identity, guardrails and a template fallback. Deployed for the submission.</dd></div>
+        <div><dt>MCP</dt><dd>Season precedent served as tools. Deployed for the submission.</dd></div>
+        <div><dt>Azure Container Apps</dt><dd>Four apps: front end, simulator API, agents API and the MCP server, in Japan East. Deployed for the submission.</dd></div>
         <div><dt>Microsoft Fabric</dt><dd>Season tables and the precedent query in SQL. Ready, but not loaded for this submission.</dd></div>
       </dl></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Python · React · TypeScript · Microsoft Agent Framework · Azure AI Foundry · MCP · Azure Container Apps</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
           <a class="pill pill--solid" href="https://youtu.be/Qt4DRwWWmOo" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-          <a class="pill" href="https://github.com/evanyap7/Parallel-Match" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-          <a class="pill" href="https://pm-web.agreeableflower-13af161d.japaneast.azurecontainerapps.io/" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-        </p></div>
+          <a class="pill" href="https://github.com/evanyap7/Parallel-Match" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>        </p></div>
     </div>
     <a class="next" data-mark="ii" href="/work/assistant-bot.html">
       <span class="next__title"><span><span class="next__pre">Next</span> E.G.O</span> <span aria-hidden="true">→</span></span>
