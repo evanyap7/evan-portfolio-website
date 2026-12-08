@@ -18,6 +18,7 @@ import { initMotion } from './motion.js';
 import { initProjects } from './projects.js';
 import { initReactor } from './reactor.js';
 import { initReveal } from './reveal.js';
+import { initSays } from './says.js';
 import { initSuit } from './suit.js';
 import { initTheme } from './theme.js';
 
@@ -68,6 +69,7 @@ initKitPick();
 initCount();
 initCopy();
 initReveal();
+initSays();
 initAbout();
 initReactor();
 initMotion();

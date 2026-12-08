@@ -5,7 +5,7 @@
 
 const EASE = 0.2; // share of the remaining distance covered per frame
 const RADIUS = 0.46; // the circle's radius, as a share of the figure's width: the helmet down to the chest
-const RISE = 0.08; // the circle sits this share of the figure's width above the pointer, so a pointer on the face takes in the raised faceplate
+const RISE = 0.08; // the circle sits this share of the figure's width above the pointer, so a pointer on the face takes in the top of the helmet
 const HINT_DELAY = 1400; // ms after load before the one automatic sweep
 const HINT_TIME = 1500; // ms the sweep takes
 const TAP_TIME = 1300; // ms a tap keeps the circle open on a touch screen

@@ -45,9 +45,9 @@ npm run check:browser            # the full headless-Chrome suite, about 8 minut
 | `index.html` | Main page: hero, About, Projects, Experience, Toolkit, Contact |
 | `work/`, `case-studies/` | One page per project, and the trading agent case study |
 | `css/` | `base.css` (tokens), `layout.css`, `home.css`, `editions.css` (the sheets and the Projects opener), `project.css` (project pages and the write-up styles), `figures.css`, `lab.css` |
-| `js/` | `main.js` starts everything; `motion.js`, `reel.js` + `scenes.js` (diagram player) |
-| `js/lab.js`, `js/helmet.js`, `img/evan-holo.webp`, `img/evan-suit.webp` | The hero: the live page's state, the portrait cutout, and the suit the pointer uncovers over it |
-| `js/marks.js`, `js/projects.js`, `js/deck.js` | The nine projects' data (a Mark with `stage` has a stage of its own, in that order; one without is a row in the index), the picker, the index, and the sheets covering the hero |
+| `js/` | `main.js` starts everything; `motion.js`, `reel.js` + `scenes.js` (diagram player); `says.js` (a face that speaks when pressed: E.G.O's avatar, `img/ego-avatar.webp`, on its page) |
+| `js/lab.js`, `js/helmet.js`, `img/evan-holo.webp`, `img/evan-suit.webp`, `img/evan-suit-2x.webp` | The hero: the live page's state, the portrait cutout, and the suit the pointer uncovers over it (a render of `models/hall/mark-7.glb`, at two sizes) |
+| `js/marks.js`, `js/projects.js`, `js/deck.js` | The nine projects' data (a Mark with `stage` has a stage of its own, in that order; one without is a row in the index; one with a `shot` shows that picture of the project, a file in `img/previews`, under its links; give its `size` unless it is 1440 by 900), the picker, the index, and the sheets covering the hero |
 | `js/kit.js`, `js/kitpick.js` | The Toolkit: its fold on a phone, and the project filter (a chip per project in `js/marks.js`, from each Mark's `stack`; GSAP, from the import map in `index.html`, adds the glide) |
 | `js/finale.js` | Contact's entrance: the rows arrive in turn and the address decodes into place (GSAP's ScrambleText), and the portrait below suits up |
 | `js/demo.js` | The Projects stage's demo: at every size, a Mark can play its project at work in front of the stage (the Trading System's curves and checks, E.G.O's exchange, the Research Agent's claim check). The words are the ones on its plate in `img/art` |

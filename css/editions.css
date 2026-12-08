@@ -69,7 +69,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .hero__portrait { -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
 /* The suit, through a circle that follows the pointer (helmet.js sets
    where and how wide). Its picture (1232 x 1120) is the portrait's plus 120
-   rows on top for the raised faceplate and 132 and 220 columns at the sides
+   rows on top for the helmet and 132 and 220 columns at the sides
    for the whole shoulders, so it starts higher and stands wider. */
 .hero__helmet { left: -15%; width: 140%; top: -12%; height: 112%; opacity: 0; transition: opacity 0.35s ease;
   -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent);
@@ -170,8 +170,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .contact__portrait { -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
 /* 160cqw: from the reactor to the picture's farthest corner, past the soft edge. */
 .contact__figure .contact__suit { --suit-k: 1; left: -15%; width: 140%; top: -12%; height: 112%; transition: --suit-k 1.8s cubic-bezier(0.65, 0, 0.35, 1);
-  -webkit-mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 47.6% 84.6%, #000 82%, transparent);
-  mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 47.6% 84.6%, #000 82%, transparent); }
+  -webkit-mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 48.5% 81.4%, #000 82%, transparent);
+  mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 48.5% 81.4%, #000 82%, transparent); }
 .contact__figure.is-armed .contact__suit { --suit-k: 0; }
 .contact__figure.is-armed.is-suited .contact__suit { --suit-k: 1; }
 @media (min-width: 1024px) {
@@ -358,6 +358,11 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .cta:hover { background: var(--solid-hover); }
 .cta span { transition: translate 0.25s var(--ease-out); }
 .cta:hover span { translate: 4px 0; }
+/* A picture of the project itself, under a sheet's links (projects.js). */
+.paper__shot { margin: clamp(28px, 3vw, 40px) 0 0; }
+.paper__shot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-2); }
+.paper__shot--tall { max-width: 340px; }
+.paper__shot figcaption { margin-top: 10px; font-size: var(--t-small); line-height: 1.4; color: var(--muted); }
 /* Every project as a plain link, for a browser without the picker. */
 /* The index (projects.js): the projects without a stage, a row each on the
    last stage's sheet. A row opens in place to the words a sheet carries. */
