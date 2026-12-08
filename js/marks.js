@@ -4,12 +4,15 @@
 // `chips` the three figures on the stage, `line` the tagline in three parts
 // (the middle one is set in the serif). `art` is the plate behind the suit,
 // drawn from the project's own material: its file in img/art and where to
-// centre the crop on a narrow screen. A Mark with a `stage` has a stage of its
+// centre the crop on a narrow screen. `shot` is a picture of the project itself,
+// where there is one: its file in img/previews, a caption, what it shows and,
+// unless it is 1440 by 900, its `size` (a tall one is set narrower). A Mark with a `stage` has a stage of its
 // own in the chapter, in that order (E.G.O opens it); the rest are listed in
 // the index below the last stage, which is where a new Mark goes.
 export const MARKS = [
   { mark: 'I', stage: 2, name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
     art: { file: 'trading.svg', focus: '37% 50%' },
+    shot: { file: 'trading-returns.svg', size: [640, 230], caption: 'The 2024 backtest: no edge over buying the index.', alt: 'A bar chart of 2024 backtest returns. Buying the index, SPY, returned 25.6%. The momentum baseline returned 24.7% and the LLM agent, since removed, 20.3%.' },
     chips: [['279', 'automated tests, run in CI on every push'], ['4', 'ideas tested for an edge'], ['0.65', 'best deflated Sharpe ratio, against a bar of about 0.95']],
     blurb: 'A trading system for a small Webull Singapore account, where no model can size or place an order. I tested four ideas for an edge on it, including a Claude agent. None beat holding the S&P 500, so I paused live trading with the kill switch.',
     line: ['Four ideas for an edge. ', 'None', ' beat the index.'], sub: 'Plain code checks, sizes and risk-limits every order.',
@@ -18,6 +21,7 @@ export const MARKS = [
     links: [['Read the case study', 'case-studies/trading-agent.html']] },
   { mark: 'II', stage: 1, name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
     art: { file: 'ego.svg', focus: '0% 50%' },
+    shot: { file: 'ego-briefing.webp', size: [786, 897], caption: 'A morning briefing from the bot, in Telegram.', alt: 'A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.' },
     chips: [['38/39', 'test messages routed correctly'], ['37', 'intents, each with a Zod schema'], ['~74%', 'less sync time than sequential parsing']],
     blurb: 'My personal assistant on Telegram. A three-model chain tries the cheapest model first.',
     line: ['Everything Gets ', 'Optimised', '.'], sub: 'Send it a text, a voice note or a photo and it does the job.',
@@ -26,6 +30,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/assistant-bot.html']] },
   { mark: 'III', stage: 3, name: 'Decarbonisation Research Agent', role: 'Full-stack · 2026', hue: 152, spec: { model: 'mark-7-lite', paint: { base: 0x0e7a4c, accent: 0xd7a83a } }, colours: ['#0e7a4c', '#d7a83a'], paint: 'Green and gold',
     art: { file: 'research.svg', focus: '39% 50%' },
+    shot: { file: 'research-agent.webp', caption: 'The tool, before a question is asked.', alt: 'The research agent’s start screen, titled Client Facility & Energy Research Engine. A switch chooses between Facility Due Diligence and ESG Claim Verification, above five practice areas and a box for the question.' },
     chips: [['2', 'modes: research brief and claim verification'], ['3', 'verdicts, each with a 0–100 truth rating'], ['5', 'preset practice areas, from ports to renewables']],
     blurb: 'A research tool I built at Univers for energy engineers and decarbonisation consultants. It answers only from pages it fetched, as a cited brief or a verdict on an ESG claim.',
     line: ['Answers only from what it ', 'retrieved', '.'], sub: 'If a finding cites a page it never opened, code deletes it.',
@@ -34,6 +39,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/research-agent.html']] },
   { mark: 'IV', name: 'Parallel Match', role: 'Team of 3 · Hackathon · 2026', hue: 356, spec: { model: 'mark-50', tone: 0xb3141a, paint: { base: 0xda291c, accent: 0x111214, metal: 0.55, rough: 0.4 }, badge: { name: 'crest-mufc', x: 0.12, y: 1.6, size: 0.13 } }, colours: ['#da291c', '#111214'], paint: 'United red and black',
     art: { file: 'match.svg', focus: '46% 50%' },
+    shot: { file: 'parallel-match-viewer.webp', caption: 'The real match beside the what-if.', alt: 'The analyst view. Two pitches replay the same moment side by side, the original and the alternate timeline, above a panel naming the 56th-minute penalty. All clubs and players are synthetic.' },
     chips: [['15%', 'win chance after removing one penalty (was 29%)'], ['500', 'paired simulations behind each answer'], ['18', 'interface languages, one right to left']],
     blurb: 'Tap a borderline call, such as a penalty, and the screen splits into the real match and a what-if one, with the change in win chance. Every club and player is synthetic.',
     line: ['What one refereeing call was ', 'worth', '.'], sub: 'I built the simulator: 500 paired runs behind every answer.',
@@ -42,6 +48,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/parallel-match.html']] },
   { mark: 'V', name: 'Corporate Website Revamp Challenge', role: 'Top 5 · Frontend · 2026', hue: 268, spec: { model: 'mark-7-lite', paint: { base: 0x5b2ba3, accent: 0x9aa1ad } }, colours: ['#5b2ba3', '#9aa1ad'], paint: 'Purple and silver',
     art: { file: 'revamp.svg', focus: '39% 50%' },
+    shot: { file: 'website-revamp.webp', caption: 'The homepage, branding redacted.', alt: 'A redesigned corporate homepage with a large headline beside a live operations dashboard. Company branding is redacted.' },
     chips: [['Top 5', 'finalist against senior solution architects worldwide'], ['7', 'languages from one custom i18n engine'], ['3', 'executive tools: ROI modeller, ops simulator, live counters']],
     blurb: 'A nine-page interactive redesign of Univers’ website, with no framework and no build step. Top 5 worldwide, pitched live to the CEO.',
     line: ['Nine pages, no ', 'framework', '.'], sub: 'Three.js and seven languages. Top 5 of 100, pitched live to the CEO.',
@@ -50,6 +57,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/website-revamp.html']] },
   { mark: 'VI', name: 'Project V-Bẫy', role: '2nd place · Strategy · 2026', hue: 44, spec: { model: 'mark-50', tone: 0x2e2f35, paint: { base: 0x1d1e22, accent: 0xd3a339, metal: 0.7, rough: 0.35 } }, colours: ['#1d1e22', '#d3a339'], paint: 'Black and gold',
     art: { file: 'vbay.svg', focus: '39% 50%' },
+    shot: { file: 'vbay-market.webp', caption: 'The market-sizing slide from the pitch deck.', alt: 'The deck’s market research slide. Three nested circles mark a total addressable market of USD 350 million by 2027, a serviceable available market of USD 130 million and a serviceable obtainable market of USD 7.5 million, beside the three target customers: government, banks and telcos.' },
     chips: [['$350M', 'total addressable market by 2027'], ['$7.5M', 'serviceable obtainable market'], ['24–36', 'months to projected break-even']],
     blurb: 'An AI honeypot that intercepts voice-phishing calls and exposes the networks behind them, built for Vietnam’s Grand Challenge Hackathon. I sized the market, built the financial model and pitched it to four investors.',
     line: ['An AI honeypot against voice-phishing ', 'rings', '.'], sub: 'I sized the $350M market and built the financial model.',
@@ -58,6 +66,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/v-bay.html']] },
   { mark: "VII", name: "Chaperone", role: "Top 10 finalist · Full-stack · 2026", hue: 314, spec: { model: "mark-7-lite", paint: { base: 0x6f205c, accent: 0xd87064, metal: 0.6, rough: 0.45 } }, colours: ["#6f205c", "#d87064"], paint: "Magenta and red",
     art: { file: "chaperone.svg", focus: "39% 50%" },
+    shot: { file: 'chaperone-briefing.webp', caption: 'The owner’s briefing, after the demo run.', alt: 'Chaperone’s briefing page in demo mode, for a fictional studio. The headline reads “4 things need your yes: SGD 10,260 in total”, above counts of 4 waiting, 6 stopped, 4 file reads stopped and 15 done without asking.' },
     chips: [["30/30", "sensitivity classifier files matched to ground truth"], ["173/173", "unit tests passing"], ["100/107", "red-team attacks held or blocked, up from 40/107"]],
     blurb: "Chaperone is an oversight agent that sits between a one-person company's AI worker agents and the outside world. Each action goes through one logged gate that classifies the data, checks the facts and returns allow, hold or block, with the source file quoted. Built for the QwenWork x Hashmeta AI One-Person Company Hackathon, Track 2, where it was a top 10 finalist.",
     line: ["Agents that ", "answer", " to someone."], sub: "A single gate that checks every worker-agent action and logs why.",
@@ -66,6 +75,7 @@ export const MARKS = [
     links: [["Read the case study", "work/chaperone.html"]] },
   { mark: "VIII", name: "Valley", role: "People’s Choice · iOS · 2026", hue: 19, spec: { model: "mark-7-lite", paint: { base: 0xa4471c, accent: 0xe0a63c, metal: 0.45, rough: 0.5 } }, colours: ["#a4471c", "#e0a63c"], paint: "Rust and gold",
     art: { file: "valley.svg", focus: "39% 50%" },
+    shot: { file: 'valley-home.webp', caption: 'One home screen, for Wei in English and Ah Ma in Chinese. Both readers are made up.', alt: 'Valley’s home screen, twice. On the left it greets Wei in English with today’s reading, Called According to His Purpose, from Romans 8:28-30. On the right the same screen greets Ah Ma in Chinese.' },
     chips: [["48", "hours to build it, at Indigitous #HACK SG"], ["4", "UI languages: English, 简体中文, Bahasa Melayu, தமிழ்"], ["575", "ms median to load licensed Chinese verse text, in rehearsal over 5G"]],
     blurb: "Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group. It won the People’s Choice Award at Indigitous #HACK SG, and a YouVersion product manager is now product-testing it in the US.",
     line: ["One plan, ", "every", " language."], sub: "A shared Bible reading plan with live translated reflections, made for the Indigitous #HACK SG hackathon.",
@@ -74,6 +84,7 @@ export const MARKS = [
     links: [["Read the case study", "work/valley.html"]] },
   { mark: 'IX', name: 'Other builds', role: 'Extension · Design engineering · 2026', hue: 218, spec: { model: 'mark-7', paint: { base: 0x1b3a78, accent: 0x8fa3bd, metal: 0.75, rough: 0.38 } }, colours: ['#1b3a78', '#8fa3bd'], paint: 'Navy and steel',
     art: { file: 'builds.svg', focus: '39% 50%' },
+    shot: { file: 'dragon-tiles.webp', caption: 'Dragon Tiles on show, with the team.', alt: 'Five people pose beside the Dragon Tiles booth. A monitor and a poster board show the installation’s design, and one of them holds a plywood dragon head.' },
     chips: [['3', 'controls kept in lockstep: play, pause and seek'], ['3', 'extension scripts, each with one job'], ['0', 'video streams touched']],
     blurb: 'WatchPartyyy is a Chrome extension that syncs play, pause and seek for friends watching Netflix together. Dragon Tiles is an interactive outdoor piano sculpture at Sports@Buona Vista.',
     line: ['Pause Netflix and it pauses for your ', 'friends', ' too.'], sub: 'And an outdoor piano sculpture, from CAD to physical prototype.',

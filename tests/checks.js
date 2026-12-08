@@ -434,11 +434,26 @@ export async function projectPage(win) {
   const back = doc.querySelector('main .back');
   const next = doc.querySelector('main .next');
   const code = next ? await win.fetch(next.href, { cache: 'no-store' }).then((response) => response.status, () => 0) : 0;
-  return [
+  // The head's field is painted out past its own box, up behind the way
+  // back. A positioned head would paint it over that link, and no hit test
+  // sees paint, so the cause is what is checked.
+  const head = doc.querySelector('.project__head');
+  const placed = head ? win.getComputedStyle(head).position : 'missing';
+  const out = [
     result('page: link back to all work', back?.getAttribute('href') === '/#work'),
+    result('page: the head is not positioned, so its field stays behind the way back', placed === 'static', placed),
     result('page: next project exists', code === 200, next?.getAttribute('href')),
     result('page: big figures or none', [...doc.querySelectorAll('.stats dd')].every((dd) => dd.querySelector('[data-count]'))),
   ];
+  // A face that speaks (js/says.js): pressed, its words show in its bubble.
+  const face = doc.querySelector('button[data-says]');
+  if (face) {
+    const bubble = doc.getElementById(face.getAttribute('aria-controls'));
+    face.click();
+    const said = await until(() => bubble?.textContent === face.dataset.says && win.getComputedStyle(bubble).visibility === 'visible', 1000);
+    out.push(result('page: its face says its words when pressed', said, bubble?.textContent));
+  }
+  return out;
 }
 
 // Diagram notes are large enough to read: the smallest renders at least 9px
@@ -757,7 +772,7 @@ export async function discovery(win) {
 
 // The hero: the portrait stands in front of the name on a flat ground, with
 // no scene behind it. A suit with its helmet open lies over the portrait
-// (taller and wider than it, by the raised faceplate and the shoulders), out
+// (taller and wider than it, by the helmet and the shoulders), out
 // of sight until a pointer is over the hero or a finger taps the portrait, and
 // then it shows only through a circle at that spot.
 export async function hero(win) {
@@ -1130,6 +1145,53 @@ export async function stageDemo(win) {
   return out;
 }
 
+// A picture of the project itself (`shot`, js/marks.js) stands under the
+// links of its sheet or its row, once, and nowhere else. Off the track the
+// rows are inside the one sheet, which is filled again for each Mark chosen:
+// a row keeps its picture through that. The file is read here, inside the
+// check, as markCount does.
+async function shots(win, rows) {
+  const doc = win.document;
+  let MARKS;
+  try {
+    ({ MARKS } = await import('../js/marks.js'));
+  } catch (error) {
+    return [result('shots: js/marks.js can be read', false, error.message)];
+  }
+  const wrong = () => rows.filter((row) => {
+    const shot = MARKS[Number(row.dataset.more)]?.shot;
+    const figures = [...row.querySelectorAll('.paper__shot')];
+    if (!shot) return figures.length > 0;
+    const img = figures[0]?.querySelector('img');
+    return figures.length !== 1 || !img?.getAttribute('src').endsWith(`/${shot.file}`) || img.alt !== shot.alt
+      || figures[0].querySelector('figcaption')?.textContent !== shot.caption;
+  }).map((row) => row.querySelector('.more__name')?.textContent.trim());
+  const onSheets = () => [...doc.querySelectorAll('#work .paper__shot img')].filter((img) => !img.closest('.more__row')).map((img) => img.getAttribute('src'));
+  const named = (i) => until(() => doc.getElementById('p-name')?.textContent.trim() === MARKS[i].name, 2000);
+  const before = wrong();
+  // Another Mark with a stage and a picture: choose it, then the first again.
+  const pick = STAGED.find((i) => i !== FIRST_MARK && MARKS[i]?.shot);
+  let sheet = [];
+  let after = [];
+  if (pick !== undefined) {
+    doc.querySelector(`#work .marks button[data-mark="${pick}"]`)?.click();
+    await named(pick);
+    sheet = onSheets();
+    doc.querySelector(`#work .marks button[data-mark="${FIRST_MARK}"]`)?.click();
+    await named(FIRST_MARK);
+    after = wrong();
+  }
+  const files = [...new Set(MARKS.filter((p) => p.shot).map((p) => p.shot.file))];
+  const codes = await Promise.all(files.map((file) => win.fetch(new URL(`img/previews/${file}`, doc.baseURI), { cache: 'no-store' }).then((response) => response.status, () => 0)));
+  const missing = files.filter((file, i) => codes[i] !== 200);
+  return [
+    result('shots: a row shows its project\'s picture once, and only where there is one', before.length === 0, before.join(' | ')),
+    result('shots: a chosen Mark\'s sheet shows its picture once', pick === undefined || sheet.filter((src) => src.endsWith(`/${MARKS[pick].shot.file}`)).length === 1, sheet.join(' ')),
+    result('shots: the rows keep their pictures when another Mark is chosen', after.length === 0, after.join(' | ')),
+    result('shots: every picture is a file that exists', missing.length === 0, missing.join(' ') || `${files.length} files`),
+  ];
+}
+
 // The index (js/projects.js): the projects without a stage, a row each below
 // the last stage's sheet. The picker's link lands on it; a row opens in place
 // to that project's words and a link to a page that exists, and closes the
@@ -1140,6 +1202,7 @@ export async function moreIndex(win) {
   const link = doc.querySelector('#work .marks a');
   const rows = [...doc.querySelectorAll('#more-work .more__row')];
   if (!index || !link || rows.length < 2) return [result('index: it follows the stages', false, `${rows.length} rows`)];
+  const pictures = await shots(win, rows);
   link.click();
   await wait(300);
   const top = Math.round(index.getBoundingClientRect().top);
@@ -1166,6 +1229,7 @@ export async function moreIndex(win) {
     result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
     result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
+    ...pictures,
   ];
 }
 

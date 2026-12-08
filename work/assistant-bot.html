@@ -65,10 +65,20 @@
 
   <main id="main" class="project">
     <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
-    <header class="project__head">
+    <header class="project__head project__head--face">
       <h1 class="project__title vt-assistant-bot">E.G.O</h1>
       <p class="project__lede">A personal assistant on Telegram that runs expenses, calendars, workouts, bill splitting and email from a text, a voice note or a photo.</p>
       <p class="mono label">Everything Gets Optimised · Full-stack developer · Aug 2026 – now</p>
+      <div class="face">
+        <button class="face__button" type="button" data-says="hi im ego!" aria-controls="ego-says">
+          <picture>
+            <source srcset="/img/ego-avatar-still.webp" media="(prefers-reduced-motion: reduce)">
+            <img src="/img/ego-avatar.webp" width="480" height="480" decoding="async" alt="E.G.O’s avatar: a cartoon man in sunglasses, a navy suit and a red tie.">
+          </picture>
+          <span class="visually-hidden">Press to hear from it.</span>
+        </button>
+        <p class="face__says" id="ego-says" role="status"></p>
+      </div>
       <dl class="stats">
         <div><dt>Intents, each validated by a Zod schema</dt><dd><span data-count>37</span></dd></div>
         <div><dt>Test messages routed correctly (my own set of 39, Nov 2026)</dt><dd><span data-count>38/39</span></dd></div>
@@ -117,6 +127,10 @@
       <div><h2 class="mono">Overview</h2><div class="prose">
         <p class="project__summary">One Telegram chat for my money, calendar, workouts and to-dos. I type or send a voice note and it does the task.</p>
         <p>A message like "log lunch $14 and move my 3pm to 4" becomes two tool calls and one reply, and I can undo both.</p>
+        <figure class="project__photo">
+          <img src="/img/previews/ego-briefing.webp" width="786" height="897" loading="lazy" decoding="async" alt="A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.">
+          <figcaption>A morning briefing from the bot, in Telegram.</figcaption>
+        </figure>
       </div></div>
       <div><h2 class="mono">What it does</h2><dl class="facts">
         <div><dt>Finance</dt><dd>Apple Pay taps and DBS PayLah! and Grab emails log and categorise themselves. It handles 15+ currencies, bill splitting with an IOU ledger, budgets with pacing alerts and CSV export.</dd></div>
@@ -140,7 +154,12 @@
         <li><strong>Cheapest model first.</strong> A single Haiku call costs about $0.001 against about $0.021 for Sonnet and $0.042 for Opus, and a credits command warns me at 10% and 5% balance.</li>
         <li><strong>Only I get full access.</strong> Friends I approve get a limited guest mode that works in private chats only and is rate-limited, and anyone not approved fails closed. It also has verified webhooks, Zod-validated tool inputs, confirmation tokens for destructive actions, soft deletes and an undo on every change.</li>
         <li><strong>All state lives in Google Sheets.</strong> That means cold-start serverless functions are fine and I can inspect or edit my data by hand.</li>
-      </ul></div></div>
+      </ul>
+        <figure class="project__photo">
+          <img src="/img/previews/ego-duplicate.webp" width="786" height="557" loading="lazy" decoding="async" alt="A Telegram message from the bot headed Skipped Duplicate Transaction. It names the merchant, Grab, the amount, SGD 18.40, and when the purchase was already logged, then explains that an order confirmation followed by a delivery email looked like the same purchase, so nothing new was added.">
+          <figcaption>A purchase it had already logged, skipped, with the reason.</figcaption>
+        </figure>
+      </div></div>
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
           <div><dt>Routing</dt><dd>38 of 39 messages picked the right tool (97%), re-run on 2 November 2026 against the live models. The miss was "what's the capital of Australia?", which the model answered itself instead of searching.</dd></div>

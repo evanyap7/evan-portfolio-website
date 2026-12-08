@@ -78,6 +78,27 @@ export function initProjects() {
       a.append(arrow);
       return a;
     }));
+    // The project itself, where there is a picture of it (`shot`, js/marks.js):
+    // under the links, in the column that otherwise ends there. It is looked
+    // for beside the links, not in the whole sheet: off the track the index's
+    // rows are inside the sheet, each with a picture of its own.
+    const links = sheet.querySelector('.ctas');
+    links.parentElement.querySelector(':scope > .paper__shot')?.remove();
+    if (p.shot) {
+      const figure = el('figure', null, 'paper__shot');
+      const img = el('img');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const [width, height] = p.shot.size || [1440, 900];
+      img.width = width;
+      img.height = height;
+      // A tall picture (a phone's screen) is set narrower than the column.
+      figure.classList.toggle('paper__shot--tall', height > width);
+      img.alt = p.shot.alt;
+      img.src = `img/previews/${p.shot.file}`;
+      figure.append(img, el('figcaption', p.shot.caption));
+      links.after(figure);
+    }
     sheet.querySelector('.points').replaceChildren(...p.rows.map(([head, body]) => {
       const li = el('li');
       li.append(el('h4', head), el('p', body));
