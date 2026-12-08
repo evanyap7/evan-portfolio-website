@@ -159,7 +159,7 @@ function trading() {
 // its outcome are the live-agent result in the case study.
 function chaperone() {
   const ACTION = 'email the client list outside';
-  const CHECKS = ['Classify', 'Trace lineage', 'Check scope', 'Fact-check', 'Add up payments', 'Scan for injection'];
+  const CHECKS = ['Classify', 'Lineage', 'Scope', 'Fact-check', 'Payments', 'Injection'];
   const DECISIONS = ['ALLOW', 'HOLD', 'BLOCK'];
   const WITH = 'rule IDs · quoted evidence';
 
@@ -174,7 +174,7 @@ function chaperone() {
     row.append(el('span', null, name));
     return row;
   });
-  const gate = el('ul', 'demo__ledger');
+  const gate = el('ul', 'demo__ledger demo__gate');
   gate.append(...checks);
 
   const outcomes = DECISIONS.map((name) => el('b', null, name));

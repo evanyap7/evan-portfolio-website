@@ -301,7 +301,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .demo .demo__kill code { font-weight: 700; color: var(--ink); }
 .demo__note { text-align: right; color: var(--muted); }
 /* Chaperone borrows the parts above: E.G.O's bubbles and route for the action
-   and the decision, the ledger's rows for the gate's checks. */
+   and the decision, the ledger's rows for the gate's six checks, three to a
+   row so the demo stays inside a short stage. */
+.demo__gate { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.demo__gate li { justify-content: center; padding-inline: 0.4em; }
 .opener__foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: var(--pad); }
 .opener__foot p { max-width: 58ch; margin: 0; font-size: var(--t-body); line-height: 1.4; color: var(--text-2); }
 .swatch { display: flex; gap: 6px; align-items: center; color: var(--muted); }
