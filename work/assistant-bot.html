@@ -72,7 +72,7 @@
     </div>
     <header class="project__head project__head--face">
       <h1 class="project__title vt-assistant-bot">E.G.O</h1>
-      <p class="project__lede">A personal assistant on Telegram that runs expenses, calendars, workouts, bill splitting and email from a text, a voice note or a photo.</p>
+      <p class="project__lede">A money and training coach on Telegram that logs expenses, splits bills, paces budgets and coaches workouts from a text, a voice note or a photo.</p>
       <p class="mono label">Everything Gets Optimised · Full-stack developer · Aug 2026 – now</p>
       <div class="face">
         <button class="face__button" type="button" data-says="hi im ego!" aria-controls="ego-says">
@@ -130,7 +130,7 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">One Telegram chat for my money, calendar, workouts and to-dos. I type or send a voice note and it does the task.</p>
+        <p class="project__summary">One Telegram chat for my money and my training. I type or send a voice note and it does the task.</p>
         <p>A message like "log lunch $14 and move my 3pm to 4" becomes two tool calls and one reply, and I can undo both.</p>
         <figure class="project__photo">
           <img src="/img/previews/ego-briefing.webp" width="786" height="897" loading="lazy" decoding="async" alt="A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.">
@@ -140,16 +140,16 @@
       <div><h2 class="mono">What it does</h2><dl class="facts">
         <div><dt>Finance</dt><dd>Apple Pay taps and DBS PayLah! and Grab emails log and categorise themselves. It handles 15+ currencies, bill splitting with an IOU ledger, budgets with pacing alerts and CSV export.</dd></div>
         <div><dt>Workout coach</dt><dd>Reads today's session from a 90-day powerlifting programme, walks me through it set by set and starts a rest timer after each one. I log with "100 x 5", or swap and drop exercises in plain language.</dd></div>
-        <div><dt>Calendar</dt><dd>Routes events to personal or work, finds free slots, reschedules in plain language and turns a schedule screenshot into up to 30 events, retrying through Google's rate limits.</dd></div>
-        <div><dt>Friend scheduling</dt><dd>Friends can message the bot to ask when I'm free and request a slot. I get an Approve or Decline button, and an approved slot goes straight into my calendar. They only ever see free time, never what I'm busy with. The model reads their message but never my calendar, and code computes the slots from start and end times alone.</dd></div>
+        <div><dt>Calendar</dt><dd>Moved to Meta&#39;s Muse. EGO used to turn a schedule screenshot into up to 30 events, and now points calendar requests to Muse.</dd></div>
+        <div><dt>Friend scheduling</dt><dd>Dropped. Friends could once message the bot to ask when I was free, but that feature has been removed and EGO now answers only me.</dd></div>
         <div><dt>To-dos and briefs</dt><dd>"Remind me to call John" nags every 30 minutes until it is done. There is a morning agenda, an evening recap and a weekly spending report.</dd></div>
-        <div><dt>Email, memory, search</dt><dd>Inbox triage, voice-drafted replies, encrypted notes and web answers with citations.</dd></div>
+        <div><dt>Email, memory, search</dt><dd>Email triage and drafts, remembered notes and web search moved to Muse. EGO keeps read-only Gmail access for payment emails.</dd></div>
       </dl></div>
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
           <li><strong>Commands skip the model.</strong> Slash commands, buttons, cron jobs and plain "weight x reps" logging skip the model entirely.</li>
           <li><strong>Haiku works out the request.</strong> Anything else goes to the cheapest model to work out what was asked.</li>
-          <li><strong>Sonnet picks the tools.</strong> It picks typed tools for finance, workouts, calendar, to-dos, email and search. Opus is the last resort for hard cases.</li>
+          <li><strong>Sonnet picks the tools.</strong> It picks typed tools for finance, workouts, splits and subscriptions. Opus steps in only when Sonnet fails.</li>
           <li><strong>The tools do the work.</strong> They read and write Google Sheets, Calendar and Gmail, then reply with an undo button.</li>
         </ol>
         <p>Voice notes are transcribed by Gemini first and then routed like text. Photos, such as a schedule screenshot, go through the same chain. It runs on Vercel as stateless functions, with state held in Google Sheets and six scheduled jobs for briefs, reminders, the rest timer, recurring items and cleanup.</p>
@@ -157,7 +157,7 @@
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
         <li><strong>Skip the model where I can.</strong> Anything predictable is plain code, which is faster and costs nothing.</li>
         <li><strong>Cheapest model first.</strong> A single Haiku call costs about $0.001 against about $0.021 for Sonnet and $0.042 for Opus, and a credits command warns me at 10% and 5% balance.</li>
-        <li><strong>Only I get full access.</strong> Friends I approve get a limited guest mode that works in private chats only and is rate-limited, and anyone not approved fails closed. It also has verified webhooks, Zod-validated tool inputs, confirmation tokens for destructive actions, soft deletes and an undo on every change.</li>
+        <li><strong>Only I get full access.</strong> It answers only me, and anyone else is ignored before any Sheets call. It also has verified webhooks, Zod-validated tool inputs, confirmation tokens for destructive actions, soft deletes and an undo on every change.</li>
         <li><strong>All state lives in Google Sheets.</strong> That means cold-start serverless functions are fine and I can inspect or edit my data by hand.</li>
       </ul>
         <figure class="project__photo">
