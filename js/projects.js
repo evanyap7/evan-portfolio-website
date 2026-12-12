@@ -27,7 +27,7 @@ const SLUGS = {
 // is split into the result and the rest, so an index row can set it apart.
 // The result is read from the role itself, so a project the updater adds or
 // rewords needs nothing more.
-const AWARD = /^(?:People’s Choice|Winner|Finalist|\d+(?:st|nd|rd|th) place|Top \d+(?: of \d+)?(?: finalist)?)$/i;
+const AWARD = /^(?:People’s Choice|Winner|Finalist|\d+(?:st|nd|rd|th) place|Top \d+(?: of \d+\+?)?(?: finalist)?)$/i;
 export function award(role) {
   const [first, ...rest] = role.split(' · ');
   return rest.length && AWARD.test(first) ? [first, rest.join(' · ')] : [null, role];
