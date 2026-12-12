@@ -31,6 +31,14 @@ const until = async (test, ms) => {
   for (let t = 0; t < ms && !test(); t += 100) await wait(100);
   return test();
 };
+// The page has drawn a frame, and whatever it does on that frame is done; false
+// if none came in `ms`. The CI runner draws 3D in software and can go many
+// seconds without a frame while timers still run, so a check of something the
+// page does on a frame waits for the frame, not for a length of time.
+const drawn = (win, ms = 60000) => Promise.race([
+  new Promise((done) => { win.requestAnimationFrame(() => setTimeout(() => done(true))); }),
+  wait(ms).then(() => false),
+]);
 // Six sections in story order, one h1, and headings that never skip a level.
 export function structure(win) {
   const ids = [...win.document.querySelectorAll('main > section')].map((section) => section.id).join(',');
@@ -1281,9 +1289,9 @@ export async function moreIndex(win) {
   const top = Math.round(index.getBoundingClientRect().top);
   // On the pinned track, the way to the index is lit while it is read.
   const track = doc.documentElement.classList.contains('marks-track');
-  // The links are lit on the frame after the scroll (projects.js), which a
-  // loaded machine may draw late, so the state is waited for, not read once.
-  const lit = !track || await until(() => [...doc.querySelectorAll('[data-rail-marks] a, #work .marks a')].every((a) => a.getAttribute('aria-current') === 'location'), 2000);
+  // The links are lit on the frame after the scroll (projects.js).
+  const frame = !track || await drawn(win);
+  const lit = !track || [...doc.querySelectorAll('[data-rail-marks] a, #work .marks a')].every((a) => a.getAttribute('aria-current') === 'location');
   const [first, second] = rows;
   first.querySelector('summary').click();
   await wait(200);
@@ -1300,7 +1308,7 @@ export async function moreIndex(win) {
   await wait(100);
   return [
     result('index: the picker\'s link lands on it', top >= -1 && top <= 120 && /^\+\d+/.test(link.textContent.trim()), `top ${top}, link "${link.textContent.trim()}"`),
-    result('index: while it is read, its links say so', lit, `track ${track}`),
+    result('index: while it is read, its links say so', lit, `track ${track}, frame drawn ${frame}`),
     result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
     result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
