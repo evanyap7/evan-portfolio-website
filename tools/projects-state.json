@@ -39,12 +39,12 @@
     "chaperone": {
       "slug": "chaperone",
       "status": "published",
-      "pushedAt": "2026-11-29T11:48:06Z",
-      "readmeHash": "723322a93ed2e2d48bb86c82b33a243189eb871c42ad060c89c9002248efe0b1",
+      "pushedAt": "2026-12-12T07:55:27Z",
+      "readmeHash": "c5c9068aa7a9de7cd418dccf57a6e3f16a7675fd979204d9c8454cfd46f86cae",
       "draft": {
-        "id": "chaperone-1795509727",
+        "id": "chaperone-1797070374",
         "regen": 0,
-        "kind": "new",
+        "kind": "changed",
         "model": "mark-7-lite",
         "colours": [
           "#6f205c",

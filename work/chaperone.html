@@ -160,7 +160,7 @@
           <div><dt>Tests</dt><dd>173 of 173 unit tests pass, including adversarial regressions, and CI runs them on Node 18, 20 and 22.</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The classifier files and scenarios come from the starter kit plus ones I wrote, not an independent benchmark, and 7 of the 107 red-team attacks still get through. Injection detection is pattern-based, so new phrasings or languages can slip past it, and paraphrase detection misses translations and thorough rewrites. The hash chain shows tampering but does not prevent it, live state is held in memory and is lost on restart, and the gate only checks agents that are routed through it.</p>
+          <p>The classifier files and scenarios come from the starter kit plus ones I wrote, not an independent benchmark, and 7 of the 107 red-team attacks still count as failures, though those tests compare against an old copy of the injection pattern rather than the engine. Injection detection is pattern-based, so new phrasings or languages can slip past it, and paraphrase detection misses translations and thorough rewrites. The hash chain shows tampering but does not prevent it, live state is held in memory and is lost on restart, and the gate only checks agents that are routed through it.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
