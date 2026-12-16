@@ -8,6 +8,7 @@
 // Drawings that loop (the barbell, the kopi) run only
 // while on screen.
 
+import { isPaused } from './pause.js';
 import { createStrum } from './strum.js';
 
 // Each word of the statement in a span numbered --i, of --n in all.
@@ -170,7 +171,7 @@ function initStrings(svg) {
   const seen = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     seen.disconnect();
-    strumAll(false);
+    if (!isPaused()) strumAll(false);
   }, { threshold: 0.9 });
   seen.observe(svg);
 }

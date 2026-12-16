@@ -11,6 +11,7 @@
 // stands as written.
 
 import { CONTACT_EMAIL } from './config.js';
+import { isPaused } from './pause.js';
 
 const REDUCE = window.matchMedia('not all');
 // What the address is scrambled from: the characters an address is made of.
@@ -30,6 +31,10 @@ export function initFinale() {
     gsap.set(rows, { opacity: 0, y: 18 });
 
     const play = () => {
+      if (isPaused()) {
+        gsap.set(rows, { clearProps: 'transform,opacity' });
+        return;
+      }
       // The scramble swaps letters of other widths in and out, so the address
       // holds its own width meanwhile and the Copy button beside it stays put.
       // A screen reader is given the real address throughout.

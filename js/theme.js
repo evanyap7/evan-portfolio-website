@@ -5,6 +5,7 @@
 // This builds the switches, remembers a choice on the device, and starts
 // and stops Christmas's snow (js/snow.js, fetched only when it is needed).
 
+import { isPaused, onMotion } from './pause.js';
 import { quiet } from './quiet.js';
 
 const THEMES = ['dark', 'light', 'xmas'];
@@ -25,10 +26,10 @@ const following = (theme) => THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]
 let snow = null;
 
 function weather(theme) {
-  if (theme === 'xmas') {
+  if (theme === 'xmas' && !isPaused()) {
     import('./snow.js').then((module) => {
       snow = module;
-      if (current() === 'xmas') module.startSnow();
+      if (current() === 'xmas' && !isPaused()) module.startSnow();
     });
   } else {
     snow?.stopSnow();
@@ -63,7 +64,7 @@ function choose(theme, button) {
   } catch {
     // Private browsing: the choice lasts for this page only.
   }
-  if (!document.startViewTransition || document.hidden) {
+  if (!document.startViewTransition || document.hidden || isPaused()) {
     set(theme);
     return;
   }
@@ -129,6 +130,9 @@ export function initTheme() {
   window.addEventListener('storage', (event) => {
     if (event.key === 'theme' && THEMES.includes(event.newValue) && event.newValue !== current()) set(event.newValue);
   });
+
+  // Paused, the snow is cleared away; it falls again with the rest.
+  onMotion(() => weather(current()));
 
   // The snow waits for the page to settle before it starts.
   if (current() === 'xmas') quiet().then(() => weather('xmas'));

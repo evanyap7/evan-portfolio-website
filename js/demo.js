@@ -11,6 +11,8 @@
 // js/projects.js calls showDemo with the Mark on show. A Mark without a demo
 // keeps the stage as it was.
 
+import { isPaused, onMotion } from './pause.js';
+
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -18,10 +20,11 @@ const el = (tag, cls, text) => {
   return node;
 };
 
-// E.G.O: one message, routed down the model chain, two tool calls, one reply.
+// E.G.O: one message, too much for plain code so Sonnet takes it, two tool
+// calls, one reply.
 function ego() {
-  const MESSAGE = 'log lunch $14 and move my 3pm to 4';
-  const REPLY = 'Logged $14 lunch · moved 3pm to 4pm';
+  const MESSAGE = 'log lunch $14 and split $60 dinner with Sam';
+  const REPLY = 'Logged $14 lunch · Sam owes you $30';
 
   const typed = el('span', 'demo__typed');
   const rest = el('span', 'demo__rest', MESSAGE);
@@ -29,7 +32,7 @@ function ego() {
   const out = el('p', 'demo__out');
   out.append(typed, rest, sent);
 
-  const first = el('b', null, 'Haiku');
+  const first = el('b', null, 'Plain code');
   const second = el('b', null, 'Sonnet');
   const route = el('p', 'demo__route demo__step');
   route.append(first, el('i', null, '→'), second);
@@ -39,13 +42,13 @@ function ego() {
     row.append(el('span', null, tool), el('code', null, result));
     return row;
   };
-  const sheets = call('Sheets', 'Lunch · Food · 14.00');
-  const calendar = call('Calendar', '3pm → 4pm');
+  const sheets = call('Expenses', 'Lunch · Food · 14.00');
+  const split = call('Split', 'Sam · 30.00');
   const calls = el('ul', 'demo__calls');
-  calls.append(sheets, calendar);
+  calls.append(sheets, split);
 
   const reply = el('p', 'demo__in demo__step', REPLY);
-  reply.append(el('small', null, '2 tool calls · Haiku → Sonnet'));
+  reply.append(el('small', null, '2 tool calls · Sonnet'));
 
   const run = el('div', 'demo__run');
   run.setAttribute('aria-hidden', 'true');
@@ -58,7 +61,7 @@ function ego() {
 
   return {
     run,
-    label: `A message to E.G.O, “${MESSAGE}”, answered after 2 tool calls, Haiku then Sonnet: “${REPLY}”.`,
+    label: `A message to E.G.O, “${MESSAGE}”, answered by Sonnet after 2 tool calls: “${REPLY}”.`,
     // Back to the moment before the message is sent.
     reset() {
       type(0);
@@ -79,7 +82,7 @@ function ego() {
         second.classList.add('is-on');
       });
       at(done + 1200, () => show(sheets));
-      at(done + 1550, () => show(calendar));
+      at(done + 1550, () => show(split));
       at(done + 2100, () => show(reply));
       return done + 2100;
     },
@@ -218,7 +221,7 @@ function chaperone() {
 }
 
 // The Marks that have a demo, by numeral.
-const DEMOS = { I: trading, II: ego, VII: chaperone };
+const DEMOS = { I: trading, II: chaperone, VI: ego };
 
 let box = null; // the demo's place on the stage
 let opener = null;
@@ -265,7 +268,21 @@ const onScroll = () => {
   if (armed && !queued) queued = window.requestAnimationFrame(look);
 };
 
+// Motion paused (pause.js): the demo stands as it ends, every step taken.
+const finish = () => {
+  stop();
+  armed = false;
+  live.reset();
+  steps().forEach((part) => part.classList.remove('is-wait'));
+  live.play((ms, step) => step(), () => {});
+  box.classList.add('is-played');
+};
+
 const arm = () => {
+  if (isPaused()) {
+    finish();
+    return;
+  }
   stop();
   box.classList.remove('is-played');
   steps().forEach((part) => part.classList.add('is-wait'));
@@ -306,3 +323,4 @@ export function showDemo(mark) {
 }
 
 window.addEventListener('scroll', onScroll, { passive: true });
+onMotion(() => { if (live) arm(); });

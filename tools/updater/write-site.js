@@ -417,10 +417,12 @@ function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl 
     parentUrl && `          <a class="pill" href="${e(parentUrl)}" target="_blank" rel="noopener">Original repo ${NEW_TAB}</a>`,
   ].filter(Boolean);
   const links = pills.length ? `      <div><h2 class="mono">Links</h2><p class="links">\n${pills.join('\n')}\n        </p></div>\n` : '';
+  // The same links again in the head, where the page opens: the first one solid.
+  const headLinks = pills.length ? `      <p class="links project__links">\n${pills.join('\n').replaceAll('          <a', '        <a').replace('class="pill"', 'class="pill pill--solid"')}\n      </p>\n` : '';
   const values = {
     name: e(d.name), blurb: e(d.blurb), label: e(d.label), sub: e(d.sub), overview: e(d.overview),
     slug, markId: numeral.toLowerCase(), reel: reelFigure(d),
-    stats, facts, ...sections(d), stack, links,
+    stats, facts, ...sections(d), stack, links, headLinks,
     nextMark: next.mark, nextHref: next.href, nextName: next.name,
   };
   const out = template.replace(/\{\{(\w+)\}\}/g, (m, key) => {

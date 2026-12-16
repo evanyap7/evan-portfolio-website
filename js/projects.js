@@ -1,9 +1,11 @@
 // Projects: one chapter, one Mark per project (js/marks.js). Three have a
 // stage of their own; the rest are rows in the index below the last of them.
+// A screen without the track (a phone, a tablet) shows one Mark's sheet at a
+// time, so there the other staged Marks are rows in the index too.
 // Choosing a Mark, in the chapter's picker or the rail's, changes the words
 // on the stage and the light sheet below it, and tells the suit (suit.js)
 // which armour to assemble. The page marks itself `marks-on`; without this
-// script the chapter shows Mark II, and the list of every project below it.
+// script the chapter shows Mark I, and the list of every project below it.
 
 import { showDemo } from './demo.js';
 import { hasChip } from './kitpick.js';
@@ -13,15 +15,16 @@ import { MARKS } from './marks.js';
 // a project lands on its Mark.
 const SLUGS = {
   'trading-agent': 0,
-  'assistant-bot': 1,
-  'research-agent': 2,
-  'parallel-match': 3,
-  'website-revamp': 4,
-  'v-bay': 5,
-  chaperone: 6,
-  valley: 7,
-  watchpartyyy: 8,
-  others: 8,
+  chaperone: 1,
+  'deck-builder': 2,
+  valley: 3,
+  'parallel-match': 4,
+  'assistant-bot': 5,
+  'website-revamp': 6,
+  'research-agent': 7,
+  'v-bay': 8,
+  watchpartyyy: 9,
+  others: 9,
 };
 // A role that opens with a result ("2nd place", "Top 5", "People’s Choice")
 // is split into the result and the rest, so an index row can set it apart.
@@ -39,6 +42,7 @@ const STAGED = ALL.filter((i) => MARKS[i].stage).sort((a, b) => MARKS[a].stage -
 const ORDER = STAGED.length ? STAGED : ALL;
 const MORE = ALL.filter((i) => !ORDER.includes(i));
 const FIRST = ORDER[0];
+const ROWS = ALL.filter((i) => i !== FIRST);
 const LAST = MARKS.at(-1).mark;
 const SWAP_MS = 230;
 
@@ -159,7 +163,6 @@ export function initProjects() {
   };
 
   const render = (p) => {
-    const next = MARKS[ORDER[(ORDER.indexOf(MARKS.indexOf(p)) + 1) % ORDER.length]];
     $('p-mark').textContent = `Mark ${p.mark} of ${LAST}`;
     $('p-role').textContent = p.role;
     name.textContent = p.name;
@@ -173,10 +176,13 @@ export function initProjects() {
     });
     $('p-blurb').textContent = p.blurb;
     $('p-paint').textContent = p.paint;
+    // The stage's own way to the project: from the keyboard, the sheet's link
+    // is a long way past the picker.
+    const read = $('p-read');
+    read.href = p.links[0][1];
+    read.setAttribute('aria-label', `${p.links[0][0]}: ${p.name}`);
     chapter.style.setProperty('--suit', p.colours[0]);
     chapter.style.setProperty('--suit-2', p.colours[1] || p.colours[0]);
-    // The interlude carries the next project's line, so it wears its paint.
-    chapter.style.setProperty('--suit-next', next.colours[0]);
     if (swatches[1]) swatches[1].hidden = !p.colours[1];
     // The plate behind the suit, if this Mark has one.
     if (art && artImg) {
@@ -190,16 +196,19 @@ export function initProjects() {
     // On the track every Mark has its own sheet; otherwise the one sheet
     // shows the chosen Mark.
     if (!onTrack()) fill(paper, p);
-    $('n-line').replaceChildren(next.line.join(''));
-    $('n-mark').textContent = `Next project · ${next.mark}`;
-    $('n-name').textContent = next.name;
     fig?.classList.toggle('nostill', !p.still);
     showDemo(p.mark);
     fitName();
   };
 
-  // The index: the projects without a stage, one row each below the last
-  // stage's sheet. A row opens in place to the words a sheet carries, and
+  // The line under a row's name is the project's own, from its card in the
+  // list of every project; a Mark that holds two projects has both.
+  const lineOf = (i) => Object.keys(SLUGS).filter((slug) => SLUGS[slug] === i)
+    .map((slug) => document.querySelector(`#work-${slug} .work__line`)?.textContent.trim())
+    .filter(Boolean).join(' ');
+
+  // The index: one row per project below the last stage's sheet. The ones
+  // with a stage are hidden on the track, where each has a sheet. A row opens in place to the words a sheet carries, and
   // (where the browser groups <details> by name) closes the one open before.
   const more = MORE.length ? el('section', null, 'more') : null;
   if (more) {
@@ -207,11 +216,13 @@ export function initProjects() {
     more.setAttribute('aria-labelledby', 'more-title');
     const title = el('h3', 'More projects', 'more__title');
     title.id = 'more-title';
-    more.append(title, ...MORE.map((i) => {
+    title.tabIndex = -1;
+    more.append(title, ...ROWS.map((i) => {
       const p = MARKS[i];
       const row = el('details', null, 'more__row');
       row.setAttribute('name', 'more-work');
       row.dataset.more = i;
+      row.classList.toggle('more__row--staged', ORDER.includes(i));
       const summary = el('summary');
       const sign = el('span', null, 'more__sign');
       sign.setAttribute('aria-hidden', 'true');
@@ -221,6 +232,16 @@ export function initProjects() {
       if (won) role.append(el('span', won, 'more__award'), ' ');
       role.append(rest);
       summary.append(el('span', p.mark, 'more__mark'), el('span', p.name, 'more__name'), role, sign);
+      const line = lineOf(i);
+      if (line) summary.append(el('span', line, 'more__line'));
+      // Opening a row closes the one open before it, which may be above: the
+      // row the visitor pressed stays where it was on the screen.
+      summary.addEventListener('click', (event) => {
+        event.preventDefault();
+        const top = summary.getBoundingClientRect().top;
+        row.open = !row.open;
+        window.scrollBy({ top: summary.getBoundingClientRect().top - top, behavior: 'instant' });
+      });
       const lead = el('div', null, 'more__lead');
       lead.append(el('p', p.blurb, 'more__blurb'), el('p', null, 'paper__sub'), el('div', null, 'ctas'));
       const stack = el('ul', null, 'stack');
@@ -256,6 +277,7 @@ export function initProjects() {
     link.addEventListener('click', (event) => {
       event.preventDefault();
       more.scrollIntoView({ behavior: 'instant', block: 'start' });
+      more.querySelector('.more__title').focus({ preventScroll: true });
     });
     return link;
   };
@@ -278,7 +300,6 @@ export function initProjects() {
     const p = MARKS[i];
     pickers.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.mark) === i)));
     reveal(i);
-    $('p-status').textContent = `Mark ${p.mark}, ${p.name}`;
     window.clearTimeout(swapTimer);
     chapter.classList.remove('swap');
     if (still || instant) render(p);
@@ -379,6 +400,8 @@ export function initProjects() {
     window.scrollTo({ top: Math.round(top + y), behavior: 'instant' });
   };
   const choose = (i) => {
+    // Said only for a choice: scrolling down the track changes Mark too.
+    $('p-status').textContent = `Mark ${MARKS[i].mark}, ${MARKS[i].name}`;
     if (!onTrack()) return select(i);
     select(i, { instant: true });
     goTo(i);
@@ -416,8 +439,6 @@ export function initProjects() {
     choose(Number(button.dataset.mark));
     if (!onTrack()) toChapter();
   });
-  // The link itself goes to the chapter; the click moves on a Mark.
-  $('n-link')?.addEventListener('click', () => select(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]));
 
   root.classList.add('marks-on');
   render(MARKS[current]);

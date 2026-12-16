@@ -7,6 +7,7 @@
 // or trackpad; none of it runs under reduced motion or without the lab.
 
 import { whenActive } from './gate.js';
+import { isPaused } from './pause.js';
 
 const root = document.documentElement;
 const REDUCE = window.matchMedia('not all');
@@ -92,7 +93,7 @@ function initLiquid() {
 
 export function initFx() {
   if (!root.classList.contains('lab') || REDUCE.matches) return;
-  initLiquid();
+  if (!isPaused()) initLiquid();
   if (!FINE.matches) return;
   // Held until the site is awake, so the gate stays the only thing on screen.
   whenActive(() => {

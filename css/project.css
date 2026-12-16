@@ -11,16 +11,19 @@
   --band: var(--suit);
   --band-ink: #fff;
 }
+/* Each one's first colour in js/marks.js: reorder the Marks there and
+   these move with them (tests/checks.js compares the two). */
 [data-mark="i"] { --suit: #6b5034; }
-[data-mark="ii"] { --suit: #9c2219; }
-[data-mark="iii"] { --suit: #0e7a4c; }
-[data-mark="iv"] { --suit: #da291c; }
-[data-mark="v"] { --suit: #5b2ba3; }
-[data-mark="vii"] { --suit: #6f205c; }
-[data-mark="viii"] { --suit: #a4471c; }
-[data-mark="ix"] { --suit: #1b3a78; }
+[data-mark="ii"] { --suit: #6f205c; }
+[data-mark="iii"] { --suit: #0f6b6b; }
+[data-mark="iv"] { --suit: #a4471c; }
+[data-mark="v"] { --suit: #da291c; }
+[data-mark="vi"] { --suit: #9c2219; }
+[data-mark="vii"] { --suit: #5b2ba3; }
+[data-mark="viii"] { --suit: #0e7a4c; }
+[data-mark="x"] { --suit: #1b3a78; }
 /* Black and gold: the black is the ground already, so the gold leads. */
-[data-mark="vi"] {
+[data-mark="ix"] {
   --suit: #1d1e22;
   --field: color-mix(in oklab, #d3a339 13%, var(--bg));
   --chip: color-mix(in oklab, #d3a339 22%, var(--bg));
@@ -219,7 +222,7 @@
     position: relative;
     display: block;
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 5;
     align-self: start;
     margin-top: 0;
   }
@@ -273,6 +276,35 @@
   hyphens: manual;
   text-wrap: pretty;
 }
+
+/* Who made it, then the project's own links, before any figures. */
+.project__by,
+.project__private {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: var(--t-small);
+}
+
+.project__lede + .project__by { margin-top: 24px; }
+
+.project__by .text-link {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 200ms;
+}
+
+@media (hover: hover) {
+  .project__by .text-link:hover { text-decoration-color: var(--text); }
+}
+
+.project__private { max-width: 40em; margin-top: 20px; }
+.project__links { margin-top: 28px; }
 
 /* Big figures: the number over its label, each on a chip of the paint,
    as on the main page's chapter. */
@@ -428,6 +460,30 @@
   line-height: 1.7;
 }
 
+/* Who the page is by and when they are free, after the write-up. */
+.hire {
+  margin-top: clamp(56px, 7vw, 104px);
+  padding: clamp(24px, 3.2vw, 44px);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.hire__title {
+  font-size: clamp(26px, 2.8vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.hire__text {
+  max-width: 34em;
+  margin: 16px 0 28px;
+  color: var(--text-2);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
 /* The next project at the end of every page: a field of its paint, the
    width of the screen, running on under the footer. */
 .next {
@@ -482,8 +538,9 @@
 
 @media (max-width: 719px) {
   .project__body h2 {
-    color: var(--muted);
-    font-size: 17px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 
   .stats {
@@ -564,6 +621,7 @@
 }
 
 .facts dd {
+  overflow-wrap: anywhere;
   color: var(--text-2);
   line-height: 1.6;
 }
@@ -591,7 +649,7 @@
 
 @media (max-width: 719px) {
   .facts > div { grid-template-columns: minmax(0, 1fr); }
-  .project__body.rows > div { padding: 36px 0; }
+  .project__body.rows > div { row-gap: 20px; padding: 36px 0; }
 }
 
 /* Motion --------------------------------------------------------------- */

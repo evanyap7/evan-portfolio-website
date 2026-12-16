@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Valley | Evan Yap</title>
-  <meta name="description" content="Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.">
+  <meta name="description" content="An iOS app for families and church groups who don’t all read the Bible in the same language. Everyone follows one plan in their own language. People’s Choice Award, Indigitous #HACK SG.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="Valley | Evan Yap">
-  <meta property="og:description" content="Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.">
+  <meta property="og:description" content="An iOS app for families and church groups who don’t all read the Bible in the same language. Everyone follows one plan in their own language. People’s Choice Award, Indigitous #HACK SG.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/valley">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="viii">
+<body data-mark="iv">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -68,12 +68,18 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
       <h1 class="project__title vt-valley">Valley</h1>
-      <p class="project__lede">Valley is an iOS app where a family or church group reads one Bible plan together, each person in their own language. Reflections written in one language are translated live for everyone in the group.</p>
+      <p class="project__lede">An iOS app for families and church groups who don’t all read the Bible in the same language. Everyone follows one plan in their own language, and what you write gets translated for the rest of the group.</p>
       <p class="mono label">Indigitous #HACK SG · People’s Choice Award · Team lead · Nov 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://youtu.be/yOhnSBFlQps" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/Valley" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/JWHaan/Valley" target="_blank" rel="noopener">Original team repo <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <dl class="stats">
         <div><dt>hours to build it, at Indigitous #HACK SG</dt><dd><span data-count>48</span></dd></div>
         <div><dt>UI languages: English, 简体中文, Bahasa Melayu, தமிழ்</dt><dd><span data-count>4</span></dd></div>
@@ -124,8 +130,8 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">A shared Bible reading plan with live translated reflections, made for the Indigitous #HACK SG hackathon.</p>
-        <p>In many Singaporean families and church groups, people read the Bible in different languages. Grandma may read Chinese, the kids English, a friend Malay or Tamil. Most reading apps assume one shared language, so someone gets left out of the plan and the conversation. Valley was built at Indigitous #HACK SG for the YouVersion BridgeWord challenge. It lets a group follow one plan while each person reads and writes in their own language. Valley won the People’s Choice Award, and a YouVersion product manager is now product-testing it in the US.</p>
+        <p class="project__summary">One reading plan for the whole family, even if Grandma reads Chinese and the kids read English.</p>
+        <p>That’s normal in a lot of Singaporean families and church groups. But most reading apps assume everyone shares one language, so someone gets left out of the plan and the conversation. We built Valley in 48 hours at Indigitous #HACK SG, for YouVersion’s BridgeWord challenge. It won the People’s Choice Award, and a YouVersion product manager is now product-testing it in the US.</p>
       </div></div>
       <div><h2 class="mono">What it does</h2><dl class="facts">
         <div><dt>Platform</dt><dd>iOS app in Swift and SwiftUI</dd></div>
@@ -138,33 +144,34 @@
       </dl></div>
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
-          <li><strong>Set a language profile.</strong> Onboarding asks which languages a person lives in. A shared profile store tells every screen which languages that person reads.</li>
-          <li><strong>Start or join a group.</strong> Anyone can start a group, pick a plan and invite friends. The group shows who has read today and how the week is going.</li>
-          <li><strong>Read the plan.</strong> Scripture comes from a licensed translation where one exists. A machine-translated day is labelled and links back to the original.</li>
-          <li><strong>Write a reflection.</strong> A reader writes in their own language. If a reflection fails to send, the app retries it.</li>
-          <li><strong>Translate it.</strong> Apple&#39;s on-device translation is tried first. If it is not available, a Supabase Edge Function calls Gemma running in Ollama on a laptop.</li>
-          <li><strong>Deliver it live.</strong> Supabase Realtime sends the check-ins and reflections, so the whole group sees them as they arrive.</li>
+          <li><strong>Pick your languages.</strong> The app asks which ones you read when you first open it, and every screen follows that.</li>
+          <li><strong>Start or join a group.</strong> Anyone can start one, pick a plan and invite friends. You can see who has read today.</li>
+          <li><strong>Read the day’s passage.</strong> It uses a licensed translation where there is one. Anything machine-translated is labelled and links back to the original.</li>
+          <li><strong>Write a reflection.</strong> In your own language. If it fails to send, the app tries again.</li>
+          <li><strong>Translate it.</strong> Apple’s on-device translation goes first. If that isn’t available, a Supabase Edge Function asks Gemma, running in Ollama on a laptop.</li>
+          <li><strong>Everyone sees it.</strong> Supabase Realtime sends check-ins and reflections to the group as they happen.</li>
         </ol>
       </div></div>
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
-        <li><strong>Licensed Scripture first.</strong> Bible text is never machine-translated when a licensed version exists, and anything machine-made is labelled. The cost is a fallback to English where no licensed version exists, such as Malay.</li>
-        <li><strong>UI follows the person, content follows the group.</strong> Each person sees the interface in their profile language while the plan follows the group. This needs a shared language profile that every screen reads.</li>
-        <li><strong>Run offline on seeded data.</strong> The app works with no backend, so bad Wi-Fi cannot break a demo. Groups started offline only last until the app is quit.</li>
-        <li><strong>Open-weight model on a laptop.</strong> Gemma runs in Ollama and needs no API key, reached through a Cloudflare tunnel. The laptop must stay awake and online, and an optional hosted fallback exists.</li>
-        <li><strong>Built for older readers.</strong> VoiceOver labels, large touch targets and calm motion serve readers like the Ah Ma persona.</li>
+        <li><strong>Never machine-translate the Bible if a licensed version exists.</strong> The catch is that Malay doesn’t have one, so it falls back to English.</li>
+        <li><strong>Your buttons, the group’s plan.</strong> The app is in your language while the plan stays the same for everyone.</li>
+        <li><strong>It works with no internet.</strong> We didn’t want bad Wi-Fi to kill the demo, so it can run on seeded data. Groups started offline only last until you quit the app.</li>
+        <li><strong>The translation model runs on a laptop.</strong> No API key needed, but the laptop has to stay awake and online. There’s an optional hosted backup.</li>
+        <li><strong>Built with Ah Ma in mind.</strong> Big touch targets, VoiceOver labels and calm motion.</li>
       </ul></div></div>
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
-          <div><dt>Verse loading</dt><dd>Licensed Chinese verse text loaded in a median of 575 ms, p90 696 ms, with no failures (N = 30), against a 1.5 s target.</dd></div>
-          <div><dt>Translation</dt><dd>A study aid translated from English to Malay on 20 verses in a median of 1250 ms, p90 2041 ms, with no failures or timeouts.</dd></div>
-          <div><dt>Deadlines</dt><dd>A real call with a 0.5 s deadline gave up after 507 ms, so &ldquo;Try again&rdquo; is reachable. A call cancelled at 0.2 s stopped 213 ms after it started.</dd></div>
+          <div><dt>Verse loading</dt><dd>Licensed Chinese text loaded in a median of 575 ms (p90 696 ms) over 30 tries, with no failures. My target was 1.5 seconds.</dd></div>
+          <div><dt>Translation</dt><dd>Translating a study aid from English to Malay took a median of 1250 ms (p90 2041 ms) over 20 verses, with no failures.</dd></div>
+          <div><dt>Deadlines</dt><dd>If a call takes too long, the app gives up and shows “Try again”. With a 0.5 s limit, it gave up after 507 ms.</dd></div>
         </dl>
         <details class="more"><summary>Limits</summary>
-          <p>All of these numbers come from one overnight rehearsal on 29 Nov 2026, on an iPhone 15 over 5G. The venue network was not measured, and nobody has rated the Malay output. The personas (Sarah, Wei and Ah Ma) and the eight friends are made up, and there are no real accounts. The database uses an open demo policy. Translation depends on a laptop model. There is no licensed Malay Bible, so the app falls back to English. The Malay and Tamil strings, and the Chinese, Malay and Tamil plans, have not been checked by a native speaker. Apple&#39;s on-device translator does not handle Tamil.</p>
+          <p>These all come from one overnight rehearsal on 29 November 2026, on an iPhone 15 over 5G. I didn’t measure the venue’s network. Nobody has rated the Malay output, and no native speaker has checked the Malay and Tamil app text or the Chinese, Malay and Tamil plans. Apple’s on-device translator doesn’t do Tamil. The people in the demo (Sarah, Wei, Ah Ma and the eight friends) are made up, there are no real accounts, and the database uses an open demo policy.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>I led a team of three over the 48 hours of Indigitous #HACK SG and wrote about 80% of the commits. I built the language profile that every screen reads, onboarding, Home, Community and the group flows. Then I merged the reader and plans work and hardened it for a live demo: offline messaging, retry when a reflection fails to send, legible text in dark mode, 44 pt touch targets, shared motion tokens and VoiceOver labels. I also built the on-device probes, ran the overnight rehearsal on an iPhone over 5G, and made the demo script, slides and film. Jiawei built the Bible reader and the other-language pane. Kynaston built the plans, the Supabase backend and the translation pipeline. The original team repo is JWHaan/Valley, and the Source link is my copy of it. The app started from the YouVersion SDK&#39;s sample app.</p>
+        <p>I led a team of three and wrote about 80% of the commits. I built the language profile, onboarding, Home, Community and the group flows. Then I merged everyone’s work and got it ready for a live demo: offline messages, retries, dark mode you can actually read, big touch targets and VoiceOver labels. I also ran the overnight rehearsal and made the demo script, slides and film.</p>
+        <p>Jiawei built the Bible reader and the other-language pane. Kynaston built the plans, the Supabase backend and the translation pipeline. The original team repo is JWHaan/Valley, and the Source link is my copy. We started from the YouVersion SDK’s sample app.</p>
         <figure class="project__photo">
           <img src="/img/valley-team.webp" srcset="/img/valley-team-540.webp 540w, /img/valley-team.webp 900w" sizes="(min-width: 720px) 420px, calc(100vw - 40px)" width="900" height="1200" loading="lazy" decoding="async" alt="Five people standing beside the board for Challenge 4, “One Bible, Many Languages”. Four of them wear teal #HACK T-shirts.">
           <figcaption>At Indigitous #HACK SG, beside the challenge Valley was built for.</figcaption>
@@ -177,8 +184,16 @@
           <a class="pill" href="https://github.com/JWHaan/Valley" target="_blank" rel="noopener">Original team repo <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </p></div>
     </div>
-    <a class="next" data-mark="ix" href="/work/others.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Dragon Tiles</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="v" href="/work/parallel-match.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Parallel Match</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

@@ -6,18 +6,19 @@ const WIDE = 1024;
 // The sections in page order. The hero is the dark ground; the rest are
 // sheets laid over it.
 const SECTIONS = ['top', 'about', 'work', 'experience', 'toolkit', 'contact'];
-const CARDS = ['assistant-bot', 'trading-agent', 'website-revamp', 'parallel-match', 'research-agent', 'v-bay', 'chaperone', 'valley', 'watchpartyyy', 'others'];
+const CARDS = ['trading-agent', 'chaperone', 'deck-builder', 'valley', 'parallel-match', 'assistant-bot', 'website-revamp', 'research-agent', 'v-bay', 'watchpartyyy', 'others'];
 // The Mark each old card link (#work-<slug>) picks in the Projects picker
 // (js/projects.js), and the Mark shown first.
 const MARK_OF = {
-  'trading-agent': 0, 'assistant-bot': 1, 'research-agent': 2, 'parallel-match': 3,
-  'website-revamp': 4, 'v-bay': 5, chaperone: 6, valley: 7, watchpartyyy: 8,
-  others: 8,
+  'trading-agent': 0, chaperone: 1, 'deck-builder': 2, valley: 3,
+  'parallel-match': 4, 'assistant-bot': 5, 'website-revamp': 6, 'research-agent': 7,
+  'v-bay': 8, watchpartyyy: 9,
+  others: 9,
 };
-const FIRST_MARK = 1;
+const FIRST_MARK = 0;
 // The Marks with a stage of their own (`stage` in js/marks.js), in the order
 // the chapter shows them. Every other Mark is a row in the index below them.
-const STAGED = [1, 0, 6];
+const STAGED = [0, 1, 5];
 // The drawing-set palette (paper, desk, ink, accent) and the pastels before it.
 const OLD_COLOURS = /#(fafaf7|e6e5e0|111214|4f5156|6c6e72|2541e6|ffb7d5|ffd98e|a9ddff|b9f2df|ff8fb1|ffe446|cdf5e6|ff9fb6|3a4a86|9b3158)\b|rgba\(17,\s*18,\s*20|rgba\(37,\s*65,\s*230/i;
 
@@ -100,7 +101,7 @@ export function fonts(win) {
 // it is measured by that area.
 export function targets(win) {
   if (win.innerWidth >= WIDE) return [];
-  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .hero__proof a, .marks button, .marks a, .more__row summary, .kitpick__chip, .stack__more a, .cta, .inter__next, [data-copy], .contact__address, .back, .next, .footer a';
+  const selector = '.nav a, .nav button, .menu a, .pill, .work__card, .box__nav a, .hero__proof a, .marks button, .marks a, .more__row summary, .kitpick__chip, .stack__more a, .cta, [data-copy], .contact__address, .back, .next, .footer a';
   // Layout sizes, so a rise animation's transform mid-flight cannot round a
   // 44px pill down to 43.99.
   const small = [...win.document.querySelectorAll(selector)].filter(shown).filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44);
@@ -395,7 +396,10 @@ export async function opener(win) {
   const title = doc.getElementById('work-title');
   const buttons = [...doc.querySelectorAll('#work .marks button')];
   const pressed = buttons.filter((b) => b.getAttribute('aria-pressed') === 'true');
-  const rows = doc.querySelectorAll('#more-work .more__row').length;
+  // On the track a staged Mark has its own sheet, so its row steps out;
+  // elsewhere only the first Mark, which the stage opens on, has no row.
+  const rows = [...doc.querySelectorAll('#more-work .more__row')].filter(shown).length;
+  const due = expected - (doc.documentElement.classList.contains('marks-track') ? STAGED.length : 1);
   const stage = doc.querySelector('#work .opener__stage');
   const name = doc.getElementById('p-name');
   const cta = doc.querySelector('#work .paper .cta');
@@ -412,7 +416,7 @@ export async function opener(win) {
     ...oneRow,
     result('Projects: one chapter, titled Projects', title?.tagName === 'H2' && title.textContent.trim() === 'Projects' && Boolean(title.closest('#work')), title?.textContent),
     result('Projects: every staged Mark in the picker, one pressed', buttons.map((b) => b.dataset.mark).join(',') === STAGED.join(',') && pressed.length === 1, `marks ${buttons.map((b) => b.dataset.mark).join(',')}, ${pressed.length} pressed`),
-    result('Projects: every other Mark is a row in the index', rows === expected - STAGED.length, `${rows} rows for ${expected} marks`),
+    result('Projects: every other Mark is a row in the index', rows === due, `${rows} rows for ${expected} marks, ${due} due`),
     result('Projects: the Mark\'s name sits whole on its stage', Boolean(s && n) && n.left >= s.left - 1 && n.right <= s.right + 1 && name.scrollWidth <= name.clientWidth + 1,
       n ? `name ${Math.round(n.left)}–${Math.round(n.right)} in stage ${Math.round(s.left)}–${Math.round(s.right)}` : 'missing'),
     result('Projects: the sheet links to a project page that exists', code === 200, cta?.getAttribute('href')),
@@ -490,6 +494,44 @@ export async function projectPage(win) {
       `${marks.map((a) => a.textContent).join(' ')}; lit ${lit.map((a) => a.textContent).join(' ')}; ${codes.join(' ')}`),
     result('page: beside the way back, its Mark and its paint', Boolean(line) && shown(line) && new RegExp(`^Mark ${mark} of [IVX]+`).test(line.textContent) && line.querySelectorAll('.project__paint i').length >= 1 && flat,
       line?.textContent),
+  );
+  // css/project.css keeps the paints by numeral, so a reordered Mark can leave
+  // a page in another project's colour: compare it with the Mark's own swatch.
+  const paintOf = (value) => {
+    const probe = doc.createElement('i');
+    probe.style.color = value;
+    doc.body.append(probe);
+    const colour = win.getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  };
+  const swatch = line?.querySelector('.project__paint i');
+  const own = win.getComputedStyle(doc.body).getPropertyValue('--suit').trim();
+  const onward = doc.querySelector('a.next[data-mark]');
+  const target = onward && await win.fetch(onward.href, { cache: 'no-store' }).then((response) => response.text(), () => '');
+  const targetMark = target?.match(/<body[^>]*data-mark="([ivx]+)"/)?.[1];
+  out.push(
+    result('page: its colour is its own Mark’s paint', Boolean(swatch && own) && paintOf(own) === win.getComputedStyle(swatch).backgroundColor, `--suit ${own || 'unset'}, swatch ${swatch?.style.background}`),
+    result('page: the link onward carries the numeral of the page it opens', Boolean(onward) && onward.dataset.mark === targetMark, `${onward?.dataset.mark}, opens ${targetMark}`),
+  );
+  // Who it is by and where to see it, before any figures: the head carries
+  // the links the write-up ends with, the first one solid. Below the write-up,
+  // when Evan is free, with the resume and an email link.
+  const hrefs = (selector) => [...doc.querySelectorAll(selector)].map((a) => a.getAttribute('href')).join(' ');
+  const foot = hrefs('.project__body .links a, .case__links a');
+  const heads = [...doc.querySelectorAll('.project__head .project__links a')];
+  const first = doc.querySelector('.project__head .stats');
+  const by = doc.querySelector('.project__head .project__by');
+  const above = (node) => !first || Boolean(node.compareDocumentPosition(first) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+  const hire = doc.querySelector('main .hire');
+  const pills = [...(hire?.querySelectorAll('a.pill') ?? [])];
+  out.push(
+    result('page: the head says who it is by', Boolean(by) && shown(by) && /Evan Yap/.test(by.textContent) && above(by), by?.textContent.trim()),
+    result('page: the links at the end are in the head too, the first one solid', hrefs('.project__head .project__links a') === foot
+      && heads.every((a, i) => shown(a) && above(a) && a.classList.contains('pill--solid') === (i === 0)), `${heads.length} in the head; ${foot || 'none at the end'}`),
+    result('page: after the write-up, when Evan is free, with the resume and an email link', Boolean(hire) && shown(hire)
+      && /Part-time or remote from Feb 2027, full-time from Aug 2027\./.test(hire.textContent) && Boolean(hire.compareDocumentPosition(next) & win.Node.DOCUMENT_POSITION_FOLLOWING)
+      && pills.length === 2 && pills[0].pathname.endsWith('.pdf') && pills[1].protocol === 'mailto:', pills.map((a) => a.textContent.trim()).join(' | ')),
   );
   // A face that speaks (js/says.js): pressed, its words show in its bubble.
   const face = doc.querySelector('button[data-says]');
@@ -973,8 +1015,8 @@ export async function openerStage(win) {
 // names it, says so to a screen reader, and presses the same Mark in the rail.
 export async function picker(win) {
   const doc = win.document;
-  const button = doc.querySelector('#work .marks button[data-mark="6"]');
-  if (!button) return [result('picker: Mark VII is in the picker', false, 'missing')];
+  const button = doc.querySelector('#work .marks button[data-mark="1"]');
+  if (!button) return [result('picker: Mark II is in the picker', false, 'missing')];
   const hint = doc.querySelector('.opener__hint')?.textContent.trim();
   button.click();
   const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Chaperone', 2000);
@@ -983,12 +1025,12 @@ export async function picker(win) {
   const railPressed = rail.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mark).join(',');
   const pressed = [...doc.querySelectorAll('#work .marks button[aria-pressed="true"]')].map((b) => b.dataset.mark).join(',');
   doc.querySelector(`#work .marks button[data-mark="${FIRST_MARK}"]`)?.click();
-  await until(() => doc.getElementById('p-name')?.textContent.trim() === 'E.G.O', 2000);
+  await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Systematic Trading System', 2000);
   return [
     result('picker: the hint says only Drag to turn, no render passes', hint === 'Drag to turn' && !doc.querySelector('.hall__pass'), hint),
-    result('picker: choosing Mark VII names it', named && pressed === '6', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
-    result('picker: a screen reader is told which Mark', status === 'Mark VII, Chaperone', status),
-    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '6', railPressed),
+    result('picker: choosing Mark II names it', named && pressed === '1', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
+    result('picker: a screen reader is told which Mark', status === 'Mark II, Chaperone', status),
+    result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '1', railPressed),
   ];
 }
 
@@ -1093,7 +1135,7 @@ export async function kitPick(win) {
     result('kit filter: E.G.O lights its own tools, Claude API among them, and not Python', Boolean(ego) && lit.includes('TypeScript') && lit.includes('Claude API') && !lit.includes('Python'), lit.join(', ')),
     result('kit filter: the tools used come first in every row', fronted),
     result('kit filter: the count and a screen reader say how many', counted === String(lit.length) && status === `Showing ${lit.length} of ${before.length} tools, used in E.G.O.`, `${counted}; ${status}`),
-    result('kit filter: only the chosen chip is pressed', /^II\s*E\.G\.O$/.test(chosen), chosen),
+    result('kit filter: only the chosen chip is pressed', /^VI\s*E\.G\.O$/.test(chosen), chosen),
     result('kit filter: no horizontal scroll with a project chosen', fits, `scroll ${root.scrollWidth} vs client ${root.clientWidth}`),
     result('kit filter: Everything puts the list back as it was written', after.join('|') === before.join('|') && left === 0 && back === 'Everything' && still, `${left} left stepped back, pressed ${back}, settled ${still}`),
   ];
@@ -1127,12 +1169,19 @@ export async function finale(win) {
 // The way back from Projects (js/projects.js, js/kitpick.js): where the
 // Toolkit's filter has a chip for a project, its sheet's stack ends in a link
 // that lands on the Toolkit with that project picked and its chip focused,
-// unfolding the Toolkit on a phone. V-Bẫy (Mark VI) has no chip, so no link.
+// unfolding the Toolkit on a phone. V-Bẫy (Mark IX) has no chip, so no link.
 export async function kitFrom(win) {
   const doc = win.document;
-  const link = doc.querySelector('#work a[data-kitpick-for="II"]');
+  // Off the pinned track one sheet shows the chosen Mark, so choose E.G.O first.
+  const choose = (i) => doc.querySelector(`#work .marks button[data-mark="${i}"]`)?.click();
+  const ego = () => doc.querySelector('#work a[data-kitpick-for="VI"]');
+  if (!ego()) {
+    choose(MARK_OF['assistant-bot']);
+    await until(ego, 2000);
+  }
+  const link = ego();
   if (!link) return [result('kit link: E.G.O\'s sheet links to the Toolkit', false, 'missing')];
-  const stray = doc.querySelectorAll('#work a[data-kitpick-for="VI"]').length;
+  const stray = doc.querySelectorAll('#work a[data-kitpick-for="IX"]').length;
   const size = `${link.offsetWidth}×${link.offsetHeight}`;
   const tall = !shown(link) || win.innerWidth >= WIDE || (link.offsetWidth >= 44 && link.offsetHeight >= 44);
   const toggle = doc.querySelector('[data-kit-toggle]');
@@ -1147,13 +1196,15 @@ export async function kitFrom(win) {
   doc.querySelector('[data-kitpick-all]')?.click();
   await until(() => [...doc.querySelectorAll('#kit-tools .tools li')].every((li) => !li.style.transform && !li.style.opacity), 3000);
   if (folded) toggle.click();
+  choose(FIRST_MARK);
+  await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Systematic Trading System', 2000);
   win.history.replaceState(null, '', win.location.pathname + win.location.search);
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return [
     result('kit link: it lands on the Toolkit', top >= -1 && top <= 120, `top ${top}`),
-    result('kit link: E.G.O is picked and its chip has the focus', /^II\s*E\.G\.O$/.test(pressed) && focused, `${pressed}, focused ${focused}`),
-    result('kit link: at least 44px to tap, and none for a project without a chip', tall && stray === 0, `${size}, ${stray} for Mark VI`),
+    result('kit link: E.G.O is picked and its chip has the focus', /^VI\s*E\.G\.O$/.test(pressed) && focused, `${pressed}, focused ${focused}`),
+    result('kit link: at least 44px to tap, and none for a project without a chip', tall && stray === 0, `${size}, ${stray} for Mark IX`),
   ];
 }
 
@@ -1178,8 +1229,9 @@ export async function stageDemo(win) {
   const plays = [[1440, 800], [1024, 700], [768, 1024], [393, 852]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
 
   const out = [];
-  // E.G.O last, so the chapter is left on the Mark the other checks expect.
-  for (const [i, title, says] of [[0, 'Systematic Trading System', 'state/KILL stops orders'], [6, 'Chaperone', 'it comes back BLOCK'], [FIRST_MARK, 'E.G.O', 'log lunch $14 and move my 3pm to 4']]) {
+  let typed = '';
+  // The Trading System last, so the chapter is left on the Mark the other checks expect.
+  for (const [i, title, says] of [[5, 'E.G.O', 'log lunch $14 and split $60 dinner with Sam'], [1, 'Chaperone', 'it comes back BLOCK'], [FIRST_MARK, 'Systematic Trading System', 'state/KILL stops orders']]) {
     pick(i).click();
     await named(title);
     // Off the track the picker changes the Mark in place, wherever the page
@@ -1199,6 +1251,7 @@ export async function stageDemo(win) {
     // Narrow, the suit has its own place beside or below the demo.
     const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
     const apart = inStage && (beside ? name.right <= demo.left : name.bottom <= demo.top + 1 && clear(demo, suit));
+    if (title === 'E.G.O') typed = box.querySelector('.demo__typed')?.textContent ?? '';
     if (plays) out.push(result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`));
     out.push(
       result(`demo: ${title}, the name then the demo, each whole on the stage`, apart, demo ? `name to ${Math.round(name.right)} × ${Math.round(name.bottom)}, demo ${Math.round(demo.left)}–${Math.round(demo.right)} × ${Math.round(demo.top)}–${Math.round(demo.bottom)}, suit ${Math.round(suit.left)}–${Math.round(suit.right)} × ${Math.round(suit.top)}–${Math.round(suit.bottom)}, stage to ${Math.round(stage.right)} × ${Math.round(stage.top)}–${Math.round(stage.bottom)}` : 'missing'),
@@ -1206,8 +1259,7 @@ export async function stageDemo(win) {
       result(`demo: ${title}, a screen reader is given it as one picture`, figure?.getAttribute('role') === 'img' && label.includes(says) && figure.querySelector('.demo__run')?.getAttribute('aria-hidden') === 'true', label),
     );
   }
-  const typed = box.querySelector('.demo__typed')?.textContent ?? '';
-  if (plays) out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and move my 3pm to 4', typed));
+  if (plays) out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and split $60 dinner with Sam', typed));
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return out;
@@ -1268,7 +1320,7 @@ export async function moreIndex(win) {
   const doc = win.document;
   const index = doc.getElementById('more-work');
   const link = doc.querySelector('#work .marks a');
-  const rows = [...doc.querySelectorAll('#more-work .more__row')];
+  const rows = [...doc.querySelectorAll('#more-work .more__row')].filter(shown);
   if (!index || !link || rows.length < 2) return [result('index: it follows the stages', false, `${rows.length} rows`)];
   const pictures = await shots(win, rows);
   // A result ("2nd place") is the first part of its project's role, set
@@ -1287,6 +1339,7 @@ export async function moreIndex(win) {
   link.click();
   await wait(300);
   const top = Math.round(index.getBoundingClientRect().top);
+  const focused = doc.activeElement?.id === 'more-title';
   // On the pinned track, the way to the index is lit while it is read.
   const track = doc.documentElement.classList.contains('marks-track');
   // The links are lit on the frame after the scroll (projects.js).
@@ -1298,8 +1351,11 @@ export async function moreIndex(win) {
   const cta = first.querySelector('.cta');
   const code = cta ? await win.fetch(cta.href, { cache: 'no-store' }).then((response) => response.status, () => 0) : 0;
   const filled = first.open && shown(first.querySelector('.points li')) && first.querySelector('.paper__line')?.textContent.trim().length > 0;
+  // The row above closes as this one opens; the one pressed must not move.
+  const was = second.getBoundingClientRect().top;
   second.querySelector('summary').click();
   await wait(200);
+  const moved = Math.round(second.getBoundingClientRect().top - was);
   const grouped = !('name' in win.HTMLDetailsElement.prototype) || (second.open && !first.open);
   const names = rows.map((row) => row.querySelector('.more__name')?.textContent.trim()).join(' | ');
   second.open = false;
@@ -1311,6 +1367,9 @@ export async function moreIndex(win) {
     result('index: while it is read, its links say so', lit, `track ${track}, frame drawn ${frame}`),
     result('index: a row opens to its project, with a link to a page that exists', filled && code === 200, `${cta?.getAttribute('href')} ${code}`),
     result('index: opening another row closes the first', grouped, `first ${first.open}, second ${second.open}`),
+    result('index: the row that was pressed stays where it was', Math.abs(moved) <= 2, `moved ${moved}px`),
+    result('index: the picker\'s link moves focus to it', focused),
+    result('index: every row says what its project is', rows.every((row) => row.querySelector('.more__line')?.textContent.trim().length > 10)),
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
     result('index: a row whose role opens with a result sets it apart, and only such a row', won.ok, won.detail),
     ...pictures,
@@ -1389,6 +1448,53 @@ export function pageMorph(win) {
   const title = win.document.querySelector('h1.project__title');
   const named = title ? win.getComputedStyle(title).viewTransitionName : 'missing';
   return [result('page: its title is named for the change from the home page', named === `t-${slug}`, named)];
+}
+
+// The pause motion button (js/pause.js): one beside every theme switch, each
+// at least 44px and clear of it. Pressed, it is remembered, every button says
+// so, and the loops stop; pressed again, they run. The snow is in Christmas,
+// so it is asked for here at the sizes `themes` uses too.
+export async function pauseMotion(win) {
+  const doc = win.document;
+  const root = doc.documentElement;
+  const buttons = [...doc.querySelectorAll('[data-motion-toggle]')];
+  const inMenu = doc.querySelector('[data-menu] [data-motion-toggle]');
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  const boxes = buttons.filter(shown).map((button) => button.getBoundingClientRect());
+  const others = [...doc.querySelectorAll('.theme, .theme-cycle, .nav__menu, .rail__name, .box__nav a, .hero__proof a, .hero__actions .pill')].filter(shown).map((el) => el.getBoundingClientRect());
+  const over = boxes.filter((a) => others.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+  const out = [
+    result('pause: a named button on the rail and in the menu, and in the hero', buttons.length === (doc.getElementById('top') ? 3 : 2) && buttons.every((button) => button.textContent.trim() === 'Pause motion'), `${buttons.length} buttons`),
+    result('pause: at least 44px, clear of the controls beside it', boxes.length > 0 && over.length === 0 && boxes.every((box) => box.width >= 44 && box.height >= 44), boxes.map((box) => `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}`).join(' | ')),
+  ];
+  if (!inMenu) return out;
+  const full = [[1440, 800], [393, 852]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
+  const pick = async (name) => {
+    doc.querySelector(`[data-menu] [data-theme-set="${name}"]`)?.click();
+    await until(() => root.dataset.theme === name && !root.classList.contains('theme-swap'), 5000);
+  };
+  const looping = () => doc.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length;
+  const snow = () => doc.querySelector('canvas.snow');
+  const said = (value) => buttons.every((button) => button.getAttribute('aria-pressed') === value);
+  try {
+    if (full) {
+      await pick('xmas');
+      await until(snow, 6000);
+    }
+    inMenu.click();
+    await wait(100);
+    out.push(result('pause: pressed, it is remembered and every button says so', said('true') && win.localStorage.getItem('motion') === 'paused' && root.classList.contains('motion-paused'), String(win.localStorage.getItem('motion'))));
+    out.push(result('pause: nothing on the page loops, and no snow falls', looping() === 0 && !snow(), `${looping()} looping, snow ${Boolean(snow())}`));
+    inMenu.click();
+    const again = !full || await until(() => snow() && looping() > 0, 6000);
+    out.push(result('pause: pressed again, motion is back', again && said('false') && win.localStorage.getItem('motion') === null && !root.classList.contains('motion-paused'), `${looping()} looping`));
+  } finally {
+    win.localStorage.removeItem('motion');
+    if (full) await pick('dark');
+    win.localStorage.setItem('theme', 'dark');
+  }
+  return out;
 }
 
 // The three looks (js/theme.js, css/themes.css, js/snow.js). Every other

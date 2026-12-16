@@ -3,6 +3,8 @@
 // mask on .hero__helmet) that follows the pointer. Without this script it
 // stays hidden.
 
+import { isPaused } from './pause.js';
+
 const EASE = 0.2; // share of the remaining distance covered per frame
 const RADIUS = 0.46; // the circle's radius, as a share of the figure's width: the helmet down to the chest
 const RISE = 0.08; // the circle sits this share of the figure's width above the pointer, so a pointer on the face takes in the top of the helmet
@@ -98,7 +100,7 @@ export function initHelmet() {
   // One sweep across the face after the page has settled, so the helmet is
   // found without being told about. It gives way to the first real pointer.
   const hint = () => {
-    if (moved || window.scrollY > 40) return;
+    if (moved || window.scrollY > 40 || isPaused()) return;
     hinting = true;
     const from = { x: box.width * 0.3, y: box.height * 0.24 };
     const end = { x: box.width * 0.74, y: box.height * 0.17 };

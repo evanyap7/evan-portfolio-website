@@ -50,7 +50,7 @@ export function initDeck() {
     // (projects.js) one sheet after another slides over the opener and away.
     let cover = 0;
     if (pin) {
-      for (const sheet of work.querySelectorAll('.paper, .inter')) {
+      for (const sheet of work.querySelectorAll('.paper')) {
         const r = sheet.getBoundingClientRect();
         if (r.height) cover += Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / vh;
       }

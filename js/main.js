@@ -1,3 +1,5 @@
+// First: it says whether motion is paused before anything starts.
+import { initPause } from './pause.js';
 import { initAbout } from './about.js';
 import { CONTACT_EMAIL } from './config.js';
 import { initCopy } from './contact.js';
@@ -64,6 +66,8 @@ applyContactEmail();
 initMenu();
 // After the menu: the switch adds its row to it.
 initTheme();
+// After the theme: its button stands beside each switch.
+initPause();
 initIndex();
 initKit();
 initKitPick();

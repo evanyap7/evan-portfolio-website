@@ -10,7 +10,7 @@
   <meta property="og:description" content="How I built a trading system with hard risk limits, tested four ideas for an edge on it, and found none.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/case-studies/trading-agent">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
 <body data-mark="i">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -68,12 +68,18 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
       <h1 class="project__title vt-trading-agent case__title">I built a trading system, tested four ideas for an edge, and found none.</h1>
       <p class="mono label">Case study · Systematic Trading System · Python</p>
-      <p class="project__lede">A trading system for a small Webull Singapore account, where no model can size or place an order. I tested four ideas for an edge on it, including a Claude agent. None beat holding the S&amp;P 500, so I paused live trading with the kill switch.</p>
+      <p class="project__lede">A trading system for my small Webull account. I tested four ideas for beating the market, including a Claude agent. None of them beat just holding the S&amp;P 500, so I hit the kill switch.</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://github.com/evanyap7/evans-trading-agent" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/evans-trading-agent/blob/HEAD/docs/backtest-llm-vs-baseline-2024.md" target="_blank" rel="noopener">LLM backtest report <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/evans-trading-agent/blob/HEAD/docs/quant-research-report.md" target="_blank" rel="noopener">Quant research report <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <dl class="stats">
         <div><dt>Automated tests, run in CI on every push</dt><dd><span data-count>279</span></dd></div>
         <div><dt>Ideas tested for an edge, each against holding the index</dt><dd><span data-count>4</span></dd></div>
@@ -124,13 +130,13 @@
     <article class="case__body">
       <h2>The short version</h2>
       <ul class="case__list">
-        <li><strong>What I built.</strong> A swing-trading system where the agent may only <em>propose</em>. Deterministic code verifies, sizes and risk-checks every idea, and a ledger records each step.</li>
-        <li><strong>What I found.</strong> No edge in any of four ideas. Claude did not beat a free rule and cost about $27 a year, so I removed it.</li>
-        <li><strong>The closest result.</strong> The momentum rule returned +66.8% against SPY's +70.1% from 2022 to 2026, at about half the drawdown. I report that as the result, and live trading stays paused.</li>
+        <li><strong>What I built.</strong> A swing-trading system where the agent can only <em>suggest</em> a trade. Plain code then checks it, sizes it and runs the risk limits, and every step goes into a ledger.</li>
+        <li><strong>What I found.</strong> None of my four ideas had an edge. Claude didn’t beat a free rule and would have cost about $27 a year, so I took it out.</li>
+        <li><strong>The closest I got.</strong> My momentum rule made +66.8% against SPY’s +70.1% from 2022 to 2026, with about half the drawdown. That’s still a loss to the index, so live trading stays paused.</li>
       </ul>
 
       <h2>How it is built</h2>
-      <p>In the version I tested, proposing a trade was the only step that used a model. Proposals now come from a rule behind the same checks.</p>
+      <p>When I tested it, suggesting the trade was the only step that used a model. Now a simple rule does that, behind the same checks.</p>
 
       <div class="flow" role="group" aria-label="Pipeline, in three stages">
         <section class="flow__lane">
@@ -164,18 +170,18 @@
           </ol>
         </section>
       </div>
-      <p class="case__note">Blue marks the only step that was ever a model.</p>
+      <p class="case__note">Blue is the only step that was ever a model.</p>
 
       <h2>Four design decisions</h2>
       <ul class="case__list">
-        <li><strong>The proposer cannot size or send an order.</strong> An independent verifier rejects anything ungrounded or without edge after costs, and size is capped at 2% risk per trade.</li>
-        <li><strong>The risk limits are a file the agent cannot write.</strong> They change only through a human git commit.</li>
-        <li><strong>Execution never retries blindly.</strong> If the broker’s answer is unclear, it asks the broker again before resending anything.</li>
-        <li><strong>The audit trail is tamper-evident, and the kill switch is a file.</strong> Editing the hash-chained ledger breaks the chain, and creating <code>state/KILL</code> stops new orders.</li>
+        <li><strong>Whatever suggests a trade can’t size it or send it.</strong> A separate verifier rejects anything without evidence, or without an edge after costs. Each trade risks 2% at most.</li>
+        <li><strong>The agent can’t touch the risk limits.</strong> They’re in a file it can’t write to. Only I can change them, with a git commit.</li>
+        <li><strong>It never blindly resends an order.</strong> If the broker’s reply is unclear, it asks the broker what happened first.</li>
+        <li><strong>You can’t quietly edit the history.</strong> Each ledger entry is hash-chained to the last, so changing one breaks the chain. The kill switch is just a file: create <code>state/KILL</code> and new orders stop.</li>
       </ul>
 
       <h2>Four tests for an edge</h2>
-      <p>Each idea had to beat simply holding the index. None did.</p>
+      <p>Each idea had to beat just holding the index. None did.</p>
 
       <div class="case__table" role="region" aria-label="Research results, scrollable" tabindex="0">
         <table>
@@ -194,14 +200,14 @@
 
       <h3 class="case__sub">How I tested it</h3>
       <ul class="case__list">
-        <li><strong>No lookahead, and a test for it.</strong> It rewrites the future of a price series and checks that no past signal moves.</li>
-        <li><strong>Walk-forward selection.</strong> Settings are chosen on two years of data and scored only on the next six months.</li>
-        <li><strong>A correction for luck.</strong> The deflated Sharpe ratio counts every variant I tried.</li>
-        <li><strong>Stated biases.</strong> The universe is today's survivors, which flatters every return.</li>
+        <li><strong>No peeking at the future.</strong> One test rewrites the future of a price series and checks that no past signal changes.</li>
+        <li><strong>Walk-forward testing.</strong> I pick settings on two years of data, then score them only on the next six months.</li>
+        <li><strong>A correction for luck.</strong> Try enough ideas and one will look good by chance. The deflated Sharpe ratio counts every variant I tried.</li>
+        <li><strong>One bias I couldn’t remove.</strong> I only used stocks that still exist today, which makes every return look better than it should.</li>
       </ul>
 
       <h2>The Claude test</h2>
-      <p>I replayed 2024 over the 100 most liquid US stocks and set the bar first: Claude had to beat the momentum baseline on both Sharpe ratio and win rate. It did not.</p>
+      <p>I replayed 2024 on the 100 most liquid US stocks. I set the bar before running it: Claude had to beat the momentum rule on both Sharpe ratio and win rate. It didn’t.</p>
       <figure class="project__photo project__photo--wide">
         <img src="/img/previews/trading-returns.svg" width="640" height="230" loading="lazy" decoding="async" alt="A bar chart of 2024 backtest returns. Buying the index, SPY, returned 25.6%. The momentum baseline returned 24.7% and the LLM agent, since removed, 20.3%.">
         <figcaption>The chart from the repository’s README.</figcaption>
@@ -221,23 +227,31 @@
         </table>
       </div>
 
-      <p>Its Sharpe lead of 0.03 is noise and its win rate was lower, so I removed the model and kept the test harness. It was one bull-market year and one run.</p>
+      <p>A Sharpe lead of 0.03 is just noise, and the win rate was lower. So I removed the model and kept the test setup. This was one run on one bull-market year.</p>
 
       <h2>A bug in my first comparison</h2>
-      <p>My first comparison was invalid. The harness never loaded the API key, so every call failed and the backtester swallowed each error as "no trade", printing a fake 0% win rate. It now aborts if an agent only produces errors.</p>
+      <p>My first comparison was wrong. The test never loaded the API key, so every Claude call failed, and the backtester counted each error as "no trade" and printed a 0% win rate. Now it stops if an agent only returns errors.</p>
 
       <h2>Where it stands</h2>
-      <p>It placed its first real orders on 23 September 2026, one share at a time. I paused live trading with the kill switch on 1 October.</p>
+      <p>It placed its first real orders on 23 September 2026, one share at a time. On 1 October I paused it with the kill switch.</p>
 
       <p class="links case__links">
         <a class="pill" href="https://github.com/evanyap7/evans-trading-agent" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <a class="pill" href="https://github.com/evanyap7/evans-trading-agent/blob/HEAD/docs/backtest-llm-vs-baseline-2024.md" target="_blank" rel="noopener">LLM backtest report <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         <a class="pill" href="https://github.com/evanyap7/evans-trading-agent/blob/HEAD/docs/quant-research-report.md" target="_blank" rel="noopener">Quant research report <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
       </p>
-  <p class="case__fine">An engineering project, not investment advice. Backtest results do not predict live performance.</p>
+  <p class="case__fine">This is an engineering project, not investment advice. Backtests don’t predict live performance.</p>
     </article>
-    <a class="next" data-mark="iii" href="/work/research-agent.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Decarbonisation Research Agent</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="ii" href="/work/chaperone.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Chaperone</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

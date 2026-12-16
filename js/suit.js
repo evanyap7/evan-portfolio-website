@@ -7,6 +7,7 @@
 // coasts to a stop. projects.js says which Mark to form (the `mark` event).
 
 import { whenActive } from './gate.js';
+import { isPaused, onMotion } from './pause.js';
 import { quiet } from './quiet.js';
 
 const reduce = matchMedia('not all').matches;
@@ -281,13 +282,14 @@ function mountSuit(fig) {
   let code = null;
   let visible = false;
   let formed = false;    // the model stands and may run
+  let formedAt = 0;
   let pending = true;    // the wanted suit has not been assembled yet
   let run = 0;
   let first = true;
 
   const sync = () => {
     if (!hall || reduce) return;
-    if (formed && visible && !document.hidden) hall.start(); else hall.stop();
+    if (formed && visible && !document.hidden && !isPaused()) hall.start(); else hall.stop();
   };
 
   async function form() {
@@ -299,7 +301,7 @@ function mountSuit(fig) {
     fig.classList.remove('live');
     fig.classList.add('forming');
     const prepared = Promise.resolve(hall.prepare(spec)).catch(() => {});
-    if (code && !reduce) {
+    if (code && !reduce && !isPaused()) {
       try {
         const model = await stage.loadModel(spec.model);
         if (my !== run) return;
@@ -309,13 +311,14 @@ function mountSuit(fig) {
     }
     await prepared;
     if (my !== run) return;
-    const shown = await Promise.resolve(hall.setSuit(spec, { instant: reduce })).then((ok) => ok !== false, () => false);
+    const shown = await Promise.resolve(hall.setSuit(spec, { instant: reduce || isPaused() })).then((ok) => ok !== false, () => false);
     if (my !== run) return;
     fig.classList.remove('forming');
     if (!shown) { code?.clear(); return; }   // the still stays, where there is one
     fig.classList.add('live');
     code?.release();
     formed = true;
+    formedAt = performance.now();
     sync();
     if (first) {
       first = false;
@@ -355,6 +358,22 @@ function mountSuit(fig) {
     tryForm();
   });
 
+  // Motion paused (pause.js) while the code flies or the suit still grows in:
+  // it is put up whole instead. Paused, it can still be turned by hand.
+  onMotion(() => {
+    if (!hall) return;
+    hall.state.spin = 0;
+    const growing = formed && performance.now() - formedAt < 900;
+    if (isPaused() && (growing || (!formed && !pending))) {
+      run += 1;
+      code?.clear();
+      pending = true;
+      if (visible) tryForm();
+    } else {
+      sync();
+    }
+  });
+
   const TURN_PER_PX = 0.012;
   let grab = null;
   fig.addEventListener('pointerdown', (event) => {
@@ -387,7 +406,7 @@ function mountSuit(fig) {
     grab = null;
     if (!hall) return;
     hall.state.held = false;
-    hall.state.spin = paused ? 0 : Math.max(-9, Math.min(9, hall.state.spin));
+    hall.state.spin = paused || isPaused() ? 0 : Math.max(-9, Math.min(9, hall.state.spin));
   };
   fig.addEventListener('pointerup', letGo);
   fig.addEventListener('pointercancel', letGo);
@@ -406,7 +425,7 @@ function mountSuit(fig) {
   window.addEventListener('scroll', () => {
     const dy = window.scrollY - lastY;
     lastY = window.scrollY;
-    if (!hall || !formed || grab || !visible || Math.abs(dy) > window.innerHeight) return;
+    if (!hall || !formed || grab || !visible || isPaused() || Math.abs(dy) > window.innerHeight) return;
     hall.turn(dy * TURN_PER_SCROLL);
   }, { passive: true });
 
@@ -424,7 +443,7 @@ function mountSuit(fig) {
   }, { threshold: [0, 0.3] }).observe(fig);
 }
 
-// Without WebGL 2 the still stays (Mark II's; the others show their name alone).
+// Without WebGL 2 the still stays (E.G.O's, Mark VI; the others show their name alone).
 export function initSuit() {
   const figure = document.querySelector('[data-suit]');
   if (!figure || !webgl2 || !('IntersectionObserver' in window)) return;
