@@ -28,10 +28,10 @@
 .rail__marks { display: grid; gap: 2px; padding-top: 20px; }
 .rail__marks:empty { display: none; }
 .rail__marks button, .rail__marks a { height: 26px; background: none; border: 0; cursor: pointer; }
-.rail__marks button[aria-pressed="true"] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
-/* Reading the index (projects.js): its link is lit, not the last stage's Mark. */
-.at-more .rail__marks button[aria-pressed="true"] { color: var(--muted); background: none; }
-.rail__marks a[aria-current] { color: var(--text); background: hsl(0 0% 100% / 0.12); }
+/* The chosen Mark is lit only while Projects is the section being read, and
+   not while its index is (projects.js): there the index's own link is. */
+:root:not(.at-more) .rail:has(.nav__links a[href="#work"][aria-current="true"]) .rail__marks button[aria-pressed="true"],
+.rail__marks a[aria-current] { color: var(--text); background: var(--rail-lit, hsl(0 0% 100% / 0.12)); }
 .menu { padding-top: calc(var(--bar) + 24px); }
 
 @media (min-width: 1024px) {

@@ -28,26 +28,57 @@
   .theme--named .theme__opt:not([aria-pressed="true"]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .nav.rail .theme-cycle { align-self: end; }
+/* The rail's own gap is wide for two buttons that belong together. */
+.nav.rail .motion-toggle { margin-top: -12px; }
+/* The pause motion button (js/pause.js), beside each switch: two bars, and a
+   play mark while motion is paused. The named one, in the menu, keeps its
+   bars and fills in like the look that is on. */
+.motion-toggle { display: inline-grid; place-items: center; grid-auto-flow: column; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 17px/1 var(--font-sans); cursor: pointer; transition: color 200ms, background-color 200ms; }
+.motion-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.motion-toggle__play { fill: currentColor; }
+.motion-toggle:not([aria-pressed="true"]) .motion-toggle__play, .motion-toggle--named .motion-toggle__play, .motion-toggle[aria-pressed="true"]:not(.motion-toggle--named) .motion-toggle__pause { display: none; }
+.motion-toggle[aria-pressed="true"] { color: var(--text); }
+.motion-toggle--named { padding: 0 18px 0 14px; border: 1px solid var(--line-2); }
+.motion-toggle--named[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+@media (hover: hover) {
+  .motion-toggle:not(.motion-toggle--named[aria-pressed="true"]):hover { color: var(--text); }
+}
 @media (max-width: 1023px) {
-  .nav.rail { grid-template-columns: 1fr auto auto; }
-  .nav.rail .theme-cycle { grid-area: 1 / 2; align-self: center; }
-  .nav.rail .nav__menu { grid-area: 1 / 3; }
+  .nav.rail { grid-template-columns: 1fr auto auto auto; }
+  .nav.rail .motion-toggle { grid-area: 1 / 2; align-self: center; margin: 0 -12px 0 0; }
+  .nav.rail .theme-cycle { grid-area: 1 / 3; align-self: center; }
+  .nav.rail .nav__menu { grid-area: 1 / 4; }
 }
 /* In the hero the row of three stands in the empty corner across from the
    pitch; on a phone's first screen, where it would crowd, one button stands
    in the corner beside the role. */
 #top .box > .theme { position: absolute; right: 0; bottom: 0; z-index: 4; }
 #top .box > .theme-cycle { display: none; }
+/* 46px, the height of the row it stands beside; the row is 144px wide. */
+#top .box > .motion-toggle { position: absolute; right: 152px; bottom: 0; z-index: 4; width: 46px; height: 46px; border: 1px solid var(--line-2); }
 @media (max-width: 599px) {
+  #top .box > .motion-toggle { top: -6px; right: 36px; bottom: auto; width: 44px; height: 44px; border: 0; }
   #top .box > .theme { display: none; }
   #top .box > .theme-cycle { display: inline-grid; position: absolute; top: -6px; right: -10px; z-index: 4; }
 }
 @media (hover: none) and (pointer: coarse) {
   @supports (transition-timing-function: linear(0, 1)) {
-    .theme__opt, .theme-cycle { transition: color 200ms, background-color 200ms, scale var(--press-out); }
-    .theme__opt:active, .theme-cycle:active { scale: 0.92; transition: color 200ms, background-color 200ms, scale var(--press-in); }
+    .theme__opt, .theme-cycle, .motion-toggle { transition: color 200ms, background-color 200ms, scale var(--press-out); }
+    .theme__opt:active, .theme-cycle:active, .motion-toggle:active { scale: 0.92; transition: color 200ms, background-color 200ms, scale var(--press-in); }
   }
 }
+
+/* Motion paused ------------------------------------------------------- */
+/* The loops stop on their finished picture. What plays once (the hero's
+   entrance, a part rising in as it is scrolled to) is there at once; those
+   are cut to nothing rather than taken away, so they do not play again when
+   motion is turned back on. The scripts see to the rest (js/pause.js). */
+:root.motion-paused :is(.glyph g, .glyph .glyph__steam) { animation: none; }
+:root.motion-paused body::before, :root.motion-paused body::after { animation: none !important; }
+:root.motion-paused #top :is(.hero__word, .hero__portrait, .hero__lede) { animation-duration: 1ms !important; animation-delay: 0s !important; }
+:root.motion-paused :is([data-reveal], .word__in, .demo__step, .demo__line, .demo__route b, .contact__suit) { transition-duration: 0s !important; transition-delay: 0s !important; }
+:root.motion-paused .is-visible .pair :is(.keys__white rect, .keys__waves) { animation-duration: 1ms !important; animation-delay: 0s !important; }
+:root.motion-paused::view-transition-group(*), :root.motion-paused::view-transition-old(*), :root.motion-paused::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; }
 
 /* Changing the look: the new one opens in a circle from the switch. For
    that moment nothing keeps a transition name of its own, so the whole page
@@ -138,8 +169,9 @@
 @media (min-width: 1024px) {
   :root[data-theme="light"] .hero__proof a:hover { background: hsl(var(--h) 30% 10% / 0.08); }
 }
-:root[data-theme="light"] :is(.rail__marks button[aria-pressed="true"], .rail__marks a[aria-current], .nav__links a[aria-current="true"]) { background: hsl(var(--h) 30% 10% / 0.1); }
-:root[data-theme="light"] .at-more .rail__marks button[aria-pressed="true"] { background: none; }
+:root[data-theme="light"] { --rail-lit: hsl(var(--h) 30% 10% / 0.1); }
+/* A project page's field, a step paler, so the greys on it read. */
+:root[data-theme="light"] [data-mark]:not([data-mark="ix"]) { --field: color-mix(in oklab, var(--suit) 20%, var(--bg)); }
 :root[data-theme="light"] .rail .nav__links a[aria-current="true"] { background: var(--text); }
 :root[data-theme="light"] .reel__track { stroke: hsl(var(--h) 30% 10% / 0.16); }
 :root[data-theme="light"] .is-doc { stroke: hsl(var(--h) 30% 10% / 0.3); }
@@ -179,7 +211,8 @@
   :root[data-theme="xmas"] .pill--solid:not(.contact__links .pill:not([href*="resume/"])):hover { border-color: var(--berry-deep); background: var(--berry-deep); }
 }
 :root[data-theme="xmas"] .theme__opt[aria-pressed="true"] { background: var(--berry); color: #fff; }
-:root[data-theme="xmas"] .theme-cycle { color: var(--accent); }
+:root[data-theme="xmas"] :is(.theme-cycle, .motion-toggle) { color: var(--accent); }
+:root[data-theme="xmas"] .motion-toggle--named[aria-pressed="true"] { border-color: var(--berry); background: var(--berry); color: #fff; }
 /* What is chosen on the dark is red too: the section the reader is in, and
    the project the Toolkit is showing. */
 :root[data-theme="xmas"] :is(.rail .nav__links a[aria-current="true"], .kitpick__chip[aria-pressed="true"]) { border-color: var(--berry); background: var(--berry); color: #fff; }
@@ -301,6 +334,9 @@
    rail's own switch, stand clear of it. */
 :root[data-theme="xmas"] .footer { padding-bottom: 76px; }
 :root[data-theme="xmas"] #top .box > .theme { bottom: 30px; }
+@media (min-width: 600px) {
+  :root[data-theme="xmas"] #top .box > .motion-toggle { bottom: 30px; }
+}
 @media (min-width: 1024px) {
   :root[data-theme="xmas"] .hero__proof { padding-bottom: 92px; }
 }

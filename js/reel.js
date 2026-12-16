@@ -2,6 +2,7 @@
 // drawn in its finished state; this animates it from empty and loops it.
 // Loaded on demand by main.js.
 
+import { isPaused, onMotion } from './pause.js';
 import { SCENES } from './scenes.js';
 
 const LOOP_MS = 9000;
@@ -16,7 +17,9 @@ export function startReels(reels) {
   reels.forEach(mount);
 }
 
-// A reel runs while it is on screen and the visitor has not paused it.
+// A reel runs while it is on screen and the visitor has not paused it, here
+// or with the page's own pause motion button (pause.js). That button stops
+// every reel; a reel's own button still plays that one.
 function mount(reel) {
   const scene = SCENES[reel.dataset.reel];
   if (!scene) return;
@@ -25,7 +28,8 @@ function mount(reel) {
   const clock = reel.querySelector('[data-reel-clock]');
   let timeline = null;
   let inView = false;
-  let paused = false;
+  let chosen = false;      // paused with this reel's own button
+  let paused = isPaused();
   let frame = 0;
 
   const tick = () => {
@@ -51,12 +55,19 @@ function mount(reel) {
 
   if (toggle) {
     toggle.hidden = false;
+    toggle.setAttribute('aria-pressed', String(paused));
     toggle.addEventListener('click', () => {
       paused = !paused;
+      chosen = paused;
       toggle.setAttribute('aria-pressed', String(paused));
       sync();
     });
   }
+  onMotion(() => {
+    paused = isPaused() || chosen;
+    toggle?.setAttribute('aria-pressed', String(paused));
+    sync();
+  });
   if (clock) clock.hidden = false;
 
   new IntersectionObserver(([entry]) => {

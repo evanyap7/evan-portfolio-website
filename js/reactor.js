@@ -7,6 +7,7 @@
 // to fire a pulse; drag it to spin it; with a mouse it also turns to face
 // the pointer.
 
+import { isPaused, onMotion } from './pause.js';
 import { quiet } from './quiet.js';
 
 export const CHARGE_S = 1.4;      // seconds of holding to full power
@@ -53,7 +54,9 @@ export function initReactor() {
   const reduce = window.matchMedia('not all').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const state = {
-    hue: 205, charging: false, power: 0, pulse: 0, spin: 0, tx: 0, ty: 0, dragX: 0, dragY: 0, vx: 0, vy: 0, onTick: null, onCrawl: null,
+    hue: 205, charging: false, power: 0, pulse: 0, spin: 0, tx: 0, ty: 0, dragX: 0, dragY: 0, vx: 0, vy: 0, onTick: null, onCrawl: null, onHand: null,
+    // Whether the visitor has hold of it, or their last pulse is still fading.
+    inHand: () => false,
     awake: false,   // dark until it is first seen, then it powers on
   };
   let scene = null;
@@ -110,7 +113,23 @@ export function initReactor() {
   // never again once it has been retired.
   function run(live) {
     let seen = false;
-    const toggle = () => (seen && !document.hidden && scene === live ? live.start() : live.stop());
+    let moving = false;
+    const toggle = () => {
+      moving = seen && !document.hidden && scene === live && (!isPaused() || state.inHand());
+      if (moving) {
+        live.start();
+      } else {
+        live.stop();
+        // Paused (pause.js), it stands lit; it runs only while it is held,
+        // until the charge or the pulse has gone.
+        if (seen && isPaused() && scene === live) {
+          state.awake = true;
+          live.poweredOn();
+        }
+      }
+    };
+    onMotion(toggle);
+    state.onHand = () => { if (isPaused() && moving !== state.inHand()) toggle(); };
     new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       toggle();
@@ -180,12 +199,13 @@ export function initReactor() {
         clearInterval(nudge);
         return;
       }
-      if (document.hidden || state.charging || press || !onScreen) return;
+      if (isPaused() || document.hidden || state.charging || press || !onScreen) return;
       nudged += 1;
       state.pulse = 0.6;
       wave(0.12, false);
     }, NUDGE_MS);
 
+    state.inHand = () => Boolean(press) || state.charging || state.power > 0.01 || state.pulse > 0.01;
     state.onTick = () => {
       if (!press) {
         // After a drag it keeps turning a moment, then eases home.
@@ -201,6 +221,7 @@ export function initReactor() {
         const pct = Math.round(state.power * 100);
         say(pct >= 100 ? 'Full power. Let go.' : `Charging ${pct}%`);
       }
+      state.onHand?.();
     };
 
     const charge = () => {
@@ -210,6 +231,7 @@ export function initReactor() {
       state.charging = true;
       ring(state.power);
       if (!scene) say('Charging');
+      state.onHand?.();
     };
 
     const fire = () => {

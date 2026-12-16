@@ -3,6 +3,8 @@
 // "/", "–") stays as written, and the final text is what the HTML already
 // holds, so with reduced motion or without this script nothing changes.
 
+import { isPaused } from './pause.js';
+
 const NUMBER = /\d+(?:\.\d+)?/g;
 const DURATION = 900;
 
@@ -37,7 +39,7 @@ export function initCount() {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       observer.unobserve(entry.target);
-      count(entry.target);
+      if (!isPaused()) count(entry.target);
     });
   }, { threshold: 0.6 });
   nodes.forEach((node) => observer.observe(node));

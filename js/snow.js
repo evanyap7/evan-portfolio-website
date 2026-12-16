@@ -598,10 +598,12 @@ function create() {
   resize();
   frame = requestAnimationFrame(tick);
 
-  // How to play, said once to someone who has not made a ball yet.
+  // How to play, said once, on the home page's first screen, to someone who
+  // has not made a ball yet. It goes after a moment, or at the first scroll.
+  const top = document.getElementById('top');
   let told = true;
   try {
-    told = Boolean(localStorage.getItem('snow-hint') || sessionStorage.getItem('snow-hint'));
+    told = !top || top.getBoundingClientRect().bottom < window.innerHeight / 2 || Boolean(localStorage.getItem('snow-hint') || sessionStorage.getItem('snow-hint'));
     if (!told) sessionStorage.setItem('snow-hint', '1');
   } catch {
     // Without storage the hint is skipped: better silent than said on every page.
@@ -612,8 +614,8 @@ function create() {
     hint.setAttribute('role', 'status');
     const words = document.createElement('span');
     words.textContent = coarse
-      ? 'Tap the snow to pack a snowball, then drag it. Stack three to build a snowman.'
-      : 'Sweep the pointer along the snow to roll a snowball. Stack three to build a snowman.';
+      ? 'Tap the snow to make a snowball.'
+      : 'Sweep the snow to roll a snowball.';
     hint.append(words);
     document.body.append(hint);
     // On a phone the hero's pitch and buttons are where the hint would sit:
@@ -622,7 +624,7 @@ function create() {
       const box = words.getBoundingClientRect();
       const gap = 10 - (parseFloat(getComputedStyle(hint).translate.split(' ')[1]) || 0); // it rises as it comes in
       let up = 0;
-      [...document.querySelectorAll('#top .hero__lede, #top .hero__actions')]
+      [...document.querySelectorAll('#top .hero__lede, #top .hero__proof, #top .hero__actions')]
         .map((el) => el.getBoundingClientRect())
         .filter((r) => r.height && r.right > box.left && r.left < box.right)
         .sort((a, b) => b.bottom - a.bottom)
@@ -631,12 +633,19 @@ function create() {
         });
       if (up && box.top - up > 60) hint.style.bottom = `${parseFloat(getComputedStyle(hint).bottom) + up}px`;
     };
+    const from = window.scrollY;
+    let gone = false;
+    on(window, 'scroll', () => {
+      if (gone || Math.abs(window.scrollY - from) < 8) return;
+      gone = true;
+      hint.classList.remove('is-in');
+    }, { passive: true });
     timers.push(setTimeout(() => {
-      if (balls.length) return;
+      if (balls.length || gone) return;
       clear();
       hint.classList.add('is-in');
     }, 2600));
-    timers.push(setTimeout(() => hint.classList.remove('is-in'), 12000));
+    timers.push(setTimeout(() => hint.classList.remove('is-in'), 6800));
   }
 
   return () => {
