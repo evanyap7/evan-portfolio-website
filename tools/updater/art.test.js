@@ -33,7 +33,7 @@ test('keeps benign art including fragment url() paint', () => {
 });
 
 test('round-trips the real ego plate', () => {
-  const src = readFileSync(new URL('../../img/art/ego.svg', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../../img/art/ego-ledger.svg', import.meta.url), 'utf8');
   assert.equal(sanitizeSvg(src), src.trim());
 });
 
