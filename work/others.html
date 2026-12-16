@@ -10,7 +10,7 @@
   <meta property="og:description" content="An interactive outdoor piano sculpture installed at Sports@Buona Vista, taken from CAD model to physical prototype. Nominated for Best Storytelling and Execution.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/others">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="ix">
+<body data-mark="x">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -72,8 +72,9 @@
     </div>
     <header class="project__head">
       <h1 class="project__title vt-others">Dragon Tiles</h1>
-      <p class="project__lede">An interactive outdoor piano sculpture at Sports@Buona Vista. It was nominated for Best Storytelling and Execution.</p>
-      <p class="mono label">Nominated · Lead design engineer · Sept 2025 – Mar 2026</p>
+      <p class="project__lede">An outdoor piano sculpture you can play, at Sports@Buona Vista. It was nominated for Best Storytelling and Execution.</p>
+      <p class="mono label">Nominated · Lead design engineer · Nov 2025 – Feb 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
     </header>
     <figure class="card reel project__figure" data-reveal>
       <figcaption class="reel__bar"><span class="reel__name">Dragon Tiles on show, with the team</span></figcaption>
@@ -104,11 +105,19 @@
       </div>
     </figure>
     <div class="rows project__body">
-      <div><h2 class="mono">Overview</h2><div><p class="project__summary">I led the design engineering, from CAD model to physical prototype.</p></div></div>
+      <div><h2 class="mono">Overview</h2><div><p class="project__summary">I led the design engineering and took it from a CAD model to a physical prototype.</p></div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Grasshopper · Python · Blender · CAD</p></div>
     </div>
-    <a class="next" data-mark="v" href="/work/website-revamp.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Corporate Website Revamp Challenge</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="i" href="/case-studies/trading-agent.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Systematic Trading System</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

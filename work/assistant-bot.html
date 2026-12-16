@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E.G.O | Evan Yap</title>
-  <meta name="description" content="E.G.O (Everything Gets Optimised) is my personal assistant on Telegram. A text, voice note or photo logs expenses, books meetings, runs workouts, splits bills and drafts email. Friends can book my free time, and a three-model chain tries the cheapest model first.">
+  <meta name="description" content="My money and training coach on Telegram. I text it, send a voice note or snap a receipt, and it logs the expense, splits the bill or walks me through my lifts.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="E.G.O | Evan Yap">
-  <meta property="og:description" content="E.G.O (Everything Gets Optimised) is my personal assistant on Telegram. A text, voice note or photo logs expenses, books meetings, runs workouts, splits bills and drafts email. Friends can book my free time, and a three-model chain tries the cheapest model first.">
+  <meta property="og:description" content="My money and training coach on Telegram. I text it, send a voice note or snap a receipt, and it logs the expense, splits the bill or walks me through my lifts.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/assistant-bot">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="ii">
+<body data-mark="vi">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -68,12 +68,17 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head project__head--face">
       <h1 class="project__title vt-assistant-bot">E.G.O</h1>
-      <p class="project__lede">A personal assistant on Telegram that runs expenses, calendars, workouts, bill splitting and email from a text, a voice note or a photo.</p>
+      <p class="project__lede">My money and training coach on Telegram. I text it, send a voice note or snap a receipt, and it logs the expense, splits the bill or walks me through my lifts.</p>
       <p class="mono label">Everything Gets Optimised · Full-stack developer · Aug 2026 – now</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://github.com/evanyap7/telegram-personal-assistant" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/telegram-personal-assistant/blob/main/docs/benchmarks.md" target="_blank" rel="noopener">Benchmarks <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <div class="face">
         <button class="face__button" type="button" data-says="hi im ego!" aria-controls="ego-says">
           <picture>
@@ -85,32 +90,32 @@
         <p class="face__says" id="ego-says" role="status"></p>
       </div>
       <dl class="stats">
-        <div><dt>Intents, each validated by a Zod schema</dt><dd><span data-count>37</span></dd></div>
-        <div><dt>Test messages routed correctly (my own set of 39, Nov 2026)</dt><dd><span data-count>38/39</span></dd></div>
-        <div><dt>Less sync time than sequential parsing (6 receipts, mean of 3 runs)</dt><dd><span data-count>~74%</span></dd></div>
+        <div><dt>Test messages sent to the right tool (my own set, Dec 2026)</dt><dd><span data-count>33/33</span></dd></div>
+        <div><dt>Lines of code I deleted once Muse could do the same job</dt><dd><span data-count>~17,000</span></dd></div>
+        <div><dt>Less time to sync receipts, by reading them in parallel (6 receipts, mean of 3 runs)</dt><dd><span data-count>~74%</span></dd></div>
       </dl>
     </header>
     <figure class="card reel project__figure" data-reel="chain">
     <figcaption class="reel__bar">
-    <span class="reel__name">Model chain, cheapest first</span>
+    <span class="reel__name">Skip the model if you can</span>
     <span class="reel__clock" data-reel-clock aria-hidden="true" hidden></span>
     <button class="reel__toggle" type="button" data-reel-toggle aria-pressed="false" hidden><span class="visually-hidden">Pause animation</span></button>
     </figcaption>
-    <svg class="reel__scene" viewBox="0 0 480 320" role="img" aria-label="Animated diagram. Text, voice and photo messages go to the cheapest of three models first. When that model fails, the next one takes over, and 38 of 39 test messages end up routed correctly.">
+    <svg class="reel__scene" viewBox="0 0 480 320" role="img" aria-label="Animated diagram. Three messages come in. Plain code handles a command and a logged set without any model. It can’t read the third, a sentence, so that goes to Sonnet, with Opus as the backup. All 33 test messages ended up at the right tool.">
     <path class="reel__rail reel__draw" data-a="progress" pathLength="1" d="M26 310H454"/>
     <g data-a="stage">
     <path class="reel__wire" data-a="wires" d="M92 68V128M240 68V98H92M388 68V98H240"/>
     <path class="reel__wire" data-a="hops" d="M152 158H180M300 158H328"/>
-    <g data-a="in1"><rect x="44" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="92" y="56.5">text</text></g>
-    <g data-a="in2"><rect x="192" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="240" y="56.5">voice</text></g>
-    <g data-a="in3"><rect x="340" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="388" y="56.5">photo</text></g>
-    <g data-a="m1"><rect class="reel__box" data-a="m1box" x="32" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="92" y="164">Model 1</text></g>
-    <g data-a="m2"><rect class="reel__box reel__box--ok" data-a="m2box" x="180" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="240" y="164">Model 2</text></g>
-    <g data-a="m3"><rect class="reel__box" x="328" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="388" y="164">Model 3</text></g>
+    <g data-a="in1"><rect x="44" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="92" y="56.5">/budget</text></g>
+    <g data-a="in2"><rect x="192" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="240" y="56.5">100 x 5</text></g>
+    <g data-a="in3"><rect x="340" y="34" width="96" height="34" rx="17" class="reel__pill"/><text class="reel__text" x="388" y="56.5">lunch $14</text></g>
+    <g data-a="m1"><rect class="reel__box" data-a="m1box" x="32" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="92" y="164">Plain code</text></g>
+    <g data-a="m2"><rect class="reel__box reel__box--ok" data-a="m2box" x="180" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="240" y="164">Sonnet</text></g>
+    <g data-a="m3"><rect class="reel__box" x="328" y="128" width="120" height="60" rx="14"/><text class="reel__text" x="388" y="164">Opus</text></g>
     <g data-a="notes">
-    <text class="reel__text reel__text--note" x="92" y="212">cheapest</text>
-    <text class="reel__text reel__text--note" x="240" y="212">next</text>
-    <text class="reel__text reel__text--note" x="388" y="212">last resort</text>
+    <text class="reel__text reel__text--note" x="92" y="212">no model, free</text>
+    <text class="reel__text reel__text--note" x="240" y="212">the rest</text>
+    <text class="reel__text reel__text--note" x="388" y="212">backup</text>
     </g>
     <g data-a="ok1" opacity="0"><circle class="is-signal" cx="146" cy="132" r="11"/><path class="reel__glyph" d="M141.5 132.5l3 3 6-6.5"/></g>
     <g data-a="no1" opacity="0"><circle class="is-fail" cx="146" cy="132" r="11"/><path class="reel__glyph" d="M142 128l8 8M150 128l-8 8"/></g>
@@ -122,43 +127,43 @@
     <g data-a="meter">
     <text class="reel__text reel__text--note reel__text--start" x="32" y="248">Routed correctly</text>
     <path class="reel__track" stroke-width="20" d="M42 270H438"/>
-    <path class="stroke-signal reel__fill reel__draw" data-a="cost" pathLength="1" stroke-width="20" stroke-dashoffset="0.03" d="M42 270H438"/>
+    <path class="stroke-signal reel__fill reel__draw" data-a="cost" pathLength="1" stroke-width="20" stroke-dashoffset="0" d="M42 270H438"/>
     </g>
-    <text class="reel__text reel__text--num reel__text--end reel__text--key" data-a="saving" x="448" y="250">97%</text>
+    <text class="reel__text reel__text--num reel__text--end reel__text--key" data-a="saving" x="448" y="250">33/33</text>
     </g>
     </svg>
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">One Telegram chat for my money, calendar, workouts and to-dos. I type or send a voice note and it does the task.</p>
-        <p>A message like "log lunch $14 and move my 3pm to 4" becomes two tool calls and one reply, and I can undo both.</p>
+        <p class="project__summary">One chat for my money and my training, so I’m not switching between apps to log a lunch or a set.</p>
+        <p>If I send "log lunch $14 and split $60 dinner with Sam", it does both and sends one reply. If it gets something wrong, I tap undo.</p>
+        <p>It used to run my calendar, to-dos and email too. Then Meta’s Muse agent came to my Mac and could do those directly, so I went through every feature and asked if Muse already did it. Half of it did. I deleted about 17,000 lines and kept the money and training parts, because those live in my own spreadsheets where Muse can’t reach them.</p>
         <figure class="project__photo">
           <img src="/img/previews/ego-briefing.webp" width="786" height="897" loading="lazy" decoding="async" alt="A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.">
           <figcaption>A morning briefing from the bot, in Telegram.</figcaption>
         </figure>
       </div></div>
       <div><h2 class="mono">What it does</h2><dl class="facts">
-        <div><dt>Finance</dt><dd>Apple Pay taps and DBS PayLah! and Grab emails log and categorise themselves. It handles 15+ currencies, bill splitting with an IOU ledger, budgets with pacing alerts and CSV export.</dd></div>
-        <div><dt>Workout coach</dt><dd>Reads today's session from a 90-day powerlifting programme, walks me through it set by set and starts a rest timer after each one. I log with "100 x 5", or swap and drop exercises in plain language.</dd></div>
-        <div><dt>Calendar</dt><dd>Routes events to personal or work, finds free slots, reschedules in plain language and turns a schedule screenshot into up to 30 events, retrying through Google's rate limits.</dd></div>
-        <div><dt>Friend scheduling</dt><dd>Friends can message the bot to ask when I'm free and request a slot. I get an Approve or Decline button, and an approved slot goes straight into my calendar. They only ever see free time, never what I'm busy with. The model reads their message but never my calendar, and code computes the slots from start and end times alone.</dd></div>
-        <div><dt>To-dos and briefs</dt><dd>"Remind me to call John" nags every 30 minutes until it is done. There is a morning agenda, an evening recap and a weekly spending report.</dd></div>
-        <div><dt>Email, memory, search</dt><dd>Inbox triage, voice-drafted replies, encrypted notes and web answers with citations.</dd></div>
+        <div><dt>Money</dt><dd>Apple Pay taps and DBS PayLah! and Grab emails log themselves. It handles 15+ currencies, budgets that warn me when I’m overspending, and CSV export.</dd></div>
+        <div><dt>Workout coach</dt><dd>It reads the day’s session from my 90-day powerlifting programme, goes through it set by set and starts a rest timer after each one. I log with "100 x 5", and I can swap or drop exercises just by saying so.</dd></div>
+        <div><dt>Splitting bills</dt><dd>Splits a bill with tip and GST, and keeps track of who still owes me.</dd></div>
+        <div><dt>Briefs</dt><dd>Training and budget in the morning, what I spent in the evening, and a weekly report on Sunday.</dd></div>
+        <div><dt>Approvals for this site</dt><dd>When I start a new GitHub project, my site drafts a page for it and E.G.O asks me before anything goes live.</dd></div>
       </dl></div>
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
-          <li><strong>Commands skip the model.</strong> Slash commands, buttons, cron jobs and plain "weight x reps" logging skip the model entirely.</li>
-          <li><strong>Haiku works out the request.</strong> Anything else goes to the cheapest model to work out what was asked.</li>
-          <li><strong>Sonnet picks the tools.</strong> It picks typed tools for finance, workouts, calendar, to-dos, email and search. Opus is the last resort for hard cases.</li>
-          <li><strong>The tools do the work.</strong> They read and write Google Sheets, Calendar and Gmail, then reply with an undo button.</li>
+          <li><strong>Plain code goes first.</strong> Slash commands, buttons and sets like "100 x 5" never touch a model.</li>
+          <li><strong>Sonnet reads the rest.</strong> It works out what I want and picks the tools, such as the finance agent, the workout agent or the bill splitter.</li>
+          <li><strong>Opus is the backup.</strong> It only steps in when Sonnet fails.</li>
+          <li><strong>The tools do the work.</strong> They write to Google Sheets, then reply with an undo button. Gmail access is read-only.</li>
         </ol>
-        <p>Voice notes are transcribed by Gemini first and then routed like text. Photos, such as a schedule screenshot, go through the same chain. It runs on Vercel as stateless functions, with state held in Google Sheets and six scheduled jobs for briefs, reminders, the rest timer, recurring items and cleanup.</p>
+        <p>Gemini turns voice notes into text first. Haiku reads the payment emails, since that’s a small job for a cheap model. It all runs on Vercel, with Google Sheets as the database.</p>
       </div></div>
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
-        <li><strong>Skip the model where I can.</strong> Anything predictable is plain code, which is faster and costs nothing.</li>
-        <li><strong>Cheapest model first.</strong> A single Haiku call costs about $0.001 against about $0.021 for Sonnet and $0.042 for Opus, and a credits command warns me at 10% and 5% balance.</li>
-        <li><strong>Only I get full access.</strong> Friends I approve get a limited guest mode that works in private chats only and is rate-limited, and anyone not approved fails closed. It also has verified webhooks, Zod-validated tool inputs, confirmation tokens for destructive actions, soft deletes and an undo on every change.</li>
-        <li><strong>All state lives in Google Sheets.</strong> That means cold-start serverless functions are fine and I can inspect or edit my data by hand.</li>
+        <li><strong>No model unless I need one.</strong> If plain code can do it, plain code does it. It’s faster and free.</li>
+        <li><strong>It warns me about cost.</strong> I get a message when my Claude balance drops to 10%, then 5%.</li>
+        <li><strong>It only answers me.</strong> Anyone else is ignored before it reads a single row. Anything destructive needs a second tap, and every change can be undone.</li>
+        <li><strong>Google Sheets is the database.</strong> It’s not the fanciest choice, but I can open it and fix my own data by hand.</li>
       </ul>
         <figure class="project__photo">
           <img src="/img/previews/ego-duplicate.webp" width="786" height="557" loading="lazy" decoding="async" alt="A Telegram message from the bot headed Skipped Duplicate Transaction. It names the merchant, Grab, the amount, SGD 18.40, and when the purchase was already logged, then explains that an order confirmation followed by a delivery email looked like the same purchase, so nothing new was added.">
@@ -167,25 +172,33 @@
       </div></div>
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
-          <div><dt>Routing</dt><dd>38 of 39 messages picked the right tool (97%), re-run on 2 November 2026 against the live models. The miss was "what's the capital of Australia?", which the model answered itself instead of searching.</dd></div>
-          <div><dt>Classifier speed</dt><dd>Median 2.1 seconds over 63 calls, with a 95th percentile of 5.1 seconds.</dd></div>
-          <div><dt>Parallel sync</dt><dd>Parsing 6 receipts in parallel instead of one after another cut the time by about 74% (mean of 3 runs).</dd></div>
+          <div><dt>Routing</dt><dd>33 of 33 messages went to the right tool, run on 8 December 2026 against the live model. Six of those are calendar and email requests it should hand to Muse instead.</dd></div>
+          <div><dt>Speed</dt><dd>About 2.1 seconds on average to pick a tool.</dd></div>
+          <div><dt>Receipt sync</dt><dd>Reading 6 receipts at once instead of one by one cut the time by about 74% (mean of 3 runs).</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The 39 messages are my own set, not an independent benchmark, and the check is which tool is chosen, not whether the tool then does the right thing. The per-call prices compare single calls on each model; how often a message falls through from Haiku to Sonnet or Opus has not been measured, so I do not claim what the whole chain costs.</p>
+          <p>I wrote the 33 messages myself and it’s a small set, so a perfect score only says it works on those. The test checks that it picks the right tool, not that the tool then does the right thing. The receipt timing is from November, before I trimmed the app, and with 6 receipts the runs vary a lot.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>I built it solo as a full-stack developer, and I used AI coding assistants including Claude Code. The instructions they work from live in the repo, and I check their work with tests: there are suites for the orchestrator, workout sessions, bill splitting, calendar batching and memory, plus the routing eval and benchmark scripts.</p>
+        <p>I built it on my own, using AI coding assistants like Claude Code. I check their work with 10 test suites that run before every commit, plus the routing test against the live model.</p>
       </div></div>
-      <div><h2 class="mono">Stack</h2><p class="stack">Next.js · TypeScript · Vercel AI SDK · Claude (Haiku, Sonnet, Opus) · Gemini (voice notes) · Perplexity Sonar · Google Cloud Pub/Sub · Gmail, Sheets and Calendar APIs · Zod</p></div>
+      <div><h2 class="mono">Stack</h2><p class="stack">Next.js · TypeScript · Vercel AI SDK · Claude (Haiku, Sonnet, Opus) · Gemini (voice notes) · Google Cloud Pub/Sub · Gmail and Sheets APIs · Zod</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
           <a class="pill" href="https://github.com/evanyap7/telegram-personal-assistant" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
           <a class="pill" href="https://github.com/evanyap7/telegram-personal-assistant/blob/main/docs/benchmarks.md" target="_blank" rel="noopener">Benchmarks <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </p></div>
     </div>
-    <a class="next" data-mark="i" href="/case-studies/trading-agent.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Systematic Trading System</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="vii" href="/work/website-revamp.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Corporate Website Revamp Challenge</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

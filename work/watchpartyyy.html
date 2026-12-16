@@ -10,7 +10,7 @@
   <meta property="og:description" content="A Chrome extension that keeps play, pause and seek in sync for friends watching Netflix together, with a small chat panel and a Node relay server that remembers each room.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/watchpartyyy">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="ix">
+<body data-mark="x">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -72,8 +72,9 @@
     </div>
     <header class="project__head">
       <h1 class="project__title vt-watchpartyyy">WatchPartyyy</h1>
-      <p class="project__lede">A Chrome extension that keeps play, pause and seek in sync for friends watching Netflix together.</p>
+      <p class="project__lede">A Chrome extension for watching Netflix with friends who aren’t in the room. When one person pauses, it pauses for everyone.</p>
       <p class="mono label">Developer · Chrome extension · Oct 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
       <dl class="stats">
         <div><dt>Controls kept in lockstep: play, pause and seek</dt><dd><span data-count>3</span></dd></div>
         <div><dt>Extension scripts, each with one job</dt><dd><span data-count>3</span></dd></div>
@@ -110,7 +111,7 @@
     </svg>
     </figure>
     <div class="rows project__body">
-      <div><h2 class="mono">Overview</h2><div><p class="project__summary">The extension never touches the video, so everyone uses their own subscription.</p>
+      <div><h2 class="mono">Overview</h2><div><p class="project__summary">It never touches the video itself, so everyone still needs their own Netflix.</p>
         <figure class="project__photo project__photo--small">
           <img src="/img/previews/watchpartyyy-popup.webp" width="936" height="845" loading="lazy" decoding="async" alt="The extension’s popup. It has a field for your name, a field for a room code with a New button that generates one, and a red Join party button.">
           <figcaption>The popup: pick a name and a room, then join.</figcaption>
@@ -119,21 +120,29 @@
       <div><h2 class="mono">What I built</h2><div><ul class="items">
           <li>
             <h3 class="item__name">Sync that Netflix accepts</h3>
-            <p class="item__text">Netflix rejects direct writes to the video’s time, so a script in the page calls Netflix’s own player API instead.</p>
+            <p class="item__text">Netflix won’t let you set the video’s time directly, so a script in the page goes through Netflix’s own player instead.</p>
           </li>
           <li>
             <h3 class="item__name">Relay server</h3>
-            <p class="item__text">A Node WebSocket server keeps each room’s latest state, so a friend who joins late catches up at once. It runs on Fly.io.</p>
+            <p class="item__text">A small Node server on Fly.io remembers where each room is, so a friend who joins late catches up straight away.</p>
           </li>
           <li>
             <h3 class="item__name">Working around Netflix’s limits</h3>
-            <p class="item__text">Netflix blocks WebSockets from the content script, so a background script owns the connection. The player API is undocumented and can change, so I list it as a known limit.</p>
+            <p class="item__text">Netflix also blocks live connections from the page, so a background script holds the connection. Their player isn’t documented and could change any day, so that’s a known limit.</p>
           </li>
         </ul></div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">JavaScript · Chrome extension (Manifest) · Node · WebSocket (ws) · Docker · Fly.io</p></div>
     </div>
-    <a class="next" data-mark="vi" href="/work/v-bay.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Project V-Bẫy</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="x" href="/work/others.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Dragon Tiles</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

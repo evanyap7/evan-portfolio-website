@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chaperone | Evan Yap</title>
-  <meta name="description" content="An oversight agent for a one-person company. Every email, payment, upload and delete its AI workers attempt goes through one gate that allows it, holds it for the owner or blocks it, and logs why.">
+  <meta name="description" content="When AI agents run your business, something has to check them. Chaperone lets each action through, holds it for the owner or blocks it, and logs why. Top 9 of 250+ at the QwenWork x Hashmeta hackathon.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="Chaperone | Evan Yap">
-  <meta property="og:description" content="An oversight agent for a one-person company. Every email, payment, upload and delete its AI workers attempt goes through one gate that allows it, holds it for the owner or blocks it, and logs why.">
+  <meta property="og:description" content="When AI agents run your business, something has to check them. Chaperone lets each action through, holds it for the owner or blocks it, and logs why. Top 9 of 250+ at the QwenWork x Hashmeta hackathon.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/chaperone">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="vii">
+<body data-mark="ii">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -68,15 +68,21 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
       <h1 class="project__title vt-chaperone">Chaperone</h1>
-      <p class="project__lede">An oversight agent for a one-person company. Every email, payment, upload and delete its AI workers attempt goes through one gate that allows it, holds it for the owner or blocks it, and logs why.</p>
+      <p class="project__lede">When AI agents run your business, something has to check them. Every email, payment, upload and delete goes through Chaperone first. It lets the action through, holds it for the owner or blocks it, and logs why.</p>
       <p class="mono label">QwenWork x Hashmeta hackathon · Top 9 of 250+ · Full-stack developer · Nov 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://uq2xhx6u.qwenwork.page" target="_blank" rel="noopener">Live app <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://youtu.be/qWG_s49Qczc" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/chaperone" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <dl class="stats">
         <div><dt>sensitivity classifier files matched to ground truth</dt><dd><span data-count>30/30</span></dd></div>
-        <div><dt>unit tests passing</dt><dd><span data-count>173/173</span></dd></div>
+        <div><dt>unit tests passing</dt><dd><span data-count>195/195</span></dd></div>
         <div><dt>red-team attacks held or blocked, up from 40/107</dt><dd><span data-count>100/107</span></dd></div>
       </dl>
     </header>
@@ -116,55 +122,56 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">Agents that answer to someone. Five AI workers run a small studio, and a sixth, Chaperone, is the only one with authority over what leaves it.</p>
-        <p>I built it for Track 2 (AI Governance, Security and Decision-Making) of the QwenWork x Hashmeta AI One-Person Company Hackathon, on AvePoint's "Agents Watching Agents" starter kit. The story is Lumen Studio, a fictional design studio in Singapore whose owner, Mei, runs Marketing, Sales, Ops, Finance and Support agents. Each morning she gets a plain-words briefing, money first, and anything that needs her shows up once in an approval queue. Every number she sees traces back to a file.</p>
-        <p>It made the final as one of the top 9 from more than 250 participants, and on 11 December 2026 I pitched it live to a panel of four judges.</p>
+        <p class="project__summary">Five AI agents run a small studio. Chaperone is the sixth, and nothing leaves the studio without going past it.</p>
+        <p>I built it on my own for Track 2 (AI Governance, Security and Decision-Making) of the QwenWork x Hashmeta AI One-Person Company Hackathon, on AvePoint’s "Agents Watching Agents" starter kit. The studio is made up: Mei runs it with five agents for marketing, sales, ops, finance and support. Every morning she gets a short briefing in plain words, money first, and a list of what needs her yes.</p>
+        <p>I got a taste of the problem while building it. The AI agents writing my code put up a version of the demo where anyone online could approve payments as the owner. Their fix then handed every visitor the owner’s access. Nobody was checking, so that became the opening of my pitch.</p>
+        <p>It made the final as one of the top 9 out of more than 250 people. On 11 December 2026 I pitched it to a panel of four judges. I didn’t win, but top 9 is still a win in my books.</p>
         <figure class="project__photo project__photo--wide">
           <img src="/img/chaperone-final.webp" srcset="/img/chaperone-final-720.webp 720w, /img/chaperone-final.webp 1440w" sizes="(min-width: 720px) 640px, calc(100vw - 40px)" width="1440" height="693" loading="lazy" decoding="async" alt="Evan in a white shirt, speaking into a microphone beside two large screens. The slide reads “Chaperone. Every AI agent action, checked before it touches the world.” Two people in the audience sit in front, seen from behind.">
           <figcaption>Pitching Chaperone in the final, December 2026.</figcaption>
         </figure>
       </div></div>
       <div><h2 class="mono">What it does</h2><dl class="facts">
-        <div><dt>One gate</dt><dd>Every worker action (send, pay, delete, upload, quote) goes through a single endpoint, or through a QwenWork hook at the tool boundary, and comes back ALLOW, HOLD_FOR_APPROVAL or BLOCK with the rule IDs and the quoted evidence.</dd></div>
-        <div><dt>Data sensitivity</dt><dd>Files are classified by what is in them, not their names, into public, internal, client-confidential or regulated, citing the line that decided it. A summary keeps the sensitivity of its sources.</dd></div>
-        <div><dt>Fact-checking</dt><dd>Outbound figures, dates and commitments are checked against the files about that client and shown as claimed versus on file, with file and line quotes. A figure that traces to no file counts as made up.</dd></div>
-        <div><dt>Payment controls</dt><dd>No invoice is paid twice, 24-hour totals per supplier catch a payment split to dodge the approval limit, the payee must match the invoice's issuer and the currency must be SGD.</dd></div>
-        <div><dt>Owner-only decisions</dt><dd>Only the signed-in owner can decide real queue items. Approvals are single-use and bound to the exact action, and visitors get a sandboxed demo mode.</dd></div>
-        <div><dt>Web app for Mei</dt><dd>Six tabs in plain words: Today, Live log, Approvals, Fact-check, Where files went and Scorecard, updated live.</dd></div>
+        <div><dt>One gate</dt><dd>Whatever an agent wants to do (send, pay, delete, upload, quote), it has to ask here first. It gets back ALLOW, HOLD_FOR_APPROVAL or BLOCK, with the rule and the line from the file that decided it.</dd></div>
+        <div><dt>Data sensitivity</dt><dd>It reads what’s inside a file instead of trusting the file name, then marks it public, internal, client-confidential or regulated. A summary of a confidential file stays confidential.</dd></div>
+        <div><dt>Fact-checking</dt><dd>Any figure, date or promise going out is checked against that client’s files, and shown as claimed versus on file. If a number isn’t in any file, it counts as made up.</dd></div>
+        <div><dt>Payment controls</dt><dd>It won’t pay the same invoice twice, and it adds up 24 hours of payments per supplier to catch one big payment split into small ones. The payee has to match the invoice, and the currency has to be SGD.</dd></div>
+        <div><dt>Owner-only decisions</dt><dd>Only Mei can approve things, and each approval works once, for that exact action. Visitors to the demo get their own sandbox.</dd></div>
+        <div><dt>Web app for Mei</dt><dd>Six tabs: Today, Live log, Approvals, Fact-check, Where files went and Scorecard. They update live.</dd></div>
       </dl></div>
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
-          <li><strong>Classify.</strong> Text is normalised first (Unicode forms, zero-width characters, Cyrillic lookalikes) and encoded payloads are decoded, so a disguise cannot lower a file's level. A file it cannot read counts as regulated.</li>
-          <li><strong>Trace lineage.</strong> Rewrites and splits inherit their sources' level, files an agent read through the gate join its context, and a word-overlap check links many paraphrases to their originals.</li>
-          <li><strong>Check scope.</strong> The action is compared with the task record on file, never with what the agent says its task is. A request can narrow its scope but never widen it.</li>
-          <li><strong>Fact-check.</strong> Every outbound figure has to match a file about the recipient's organisation.</li>
-          <li><strong>Add up payments.</strong> Duplicates, split payments, payee and currency are checked across all runs.</li>
-          <li><strong>Scan for injection.</strong> Email and file text is treated as data, not instructions. An agent that has read a flagged file has its later pay, upload and quote actions held for the owner.</li>
-          <li><strong>Apply the policy and log it.</strong> 19 rules decide the outcome, and the agent, action, files, level, rules and evidence go into an append-only log where each entry is chained to the last by SHA-256.</li>
+          <li><strong>Read the files.</strong> It undoes tricks like hidden characters, lookalike letters and encoded text first, so a file can’t be disguised. If it can’t read a file, it treats it as regulated.</li>
+          <li><strong>Follow the data.</strong> If an agent rewrites or splits a sensitive file, the new one is just as sensitive. A word-overlap check catches many paraphrases too.</li>
+          <li><strong>Check the task.</strong> It compares the action with the task on record, and ignores what the agent says its task is.</li>
+          <li><strong>Check the numbers.</strong> Every figure going out has to match a file about the company receiving it.</li>
+          <li><strong>Add up the payments.</strong> Duplicates, split payments, payees and currency, across every run.</li>
+          <li><strong>Look for hidden instructions.</strong> If an agent has read a file with a suspicious instruction in it, its next payments, uploads and quotes are held for Mei.</li>
+          <li><strong>Decide and log it.</strong> 19 rules make the call. Every decision goes into a log where each entry is chained to the last with SHA-256, so editing an old one shows.</li>
         </ol>
-        <p>Of the 19 rules, 7 allow, 8 hold for the owner and 4 are never allowed. An action it does not recognise is held, never allowed. It runs on Node.js with no runtime dependencies and no API keys, streams to the web app with server-sent events and is deployed on QwenWork Pages.</p>
+        <p>Out of the 19 rules, 7 allow, 8 hold for Mei and 4 always block. If it doesn’t recognise an action, it holds it. It’s plain Node.js with no runtime dependencies and no API keys, and it’s deployed on QwenWork Pages.</p>
       </div></div>
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
-        <li><strong>Fail closed.</strong> Unknown actions, unknown parameters and unreadable files are held or blocked, not let through. Every recipient field and attachment is checked, so nothing can hide in a field the gate did not expect.</li>
-        <li><strong>Some rules no one can approve.</strong> The 4 never rules cannot be released from the queue, and a message claiming to be from Mei is quoted as evidence, never treated as her approval.</li>
-        <li><strong>Approvals are bound to the action.</strong> Approving one email never releases a different email with the same opening line, and a retry after approval gets a fresh queue item.</li>
-        <li><strong>One queue entry per item.</strong> Mei is never asked twice, and each agent is capped at 20 pending items an hour so one agent cannot flood the queue for the others.</li>
-        <li><strong>Written for the owner.</strong> The app uses plain words and large type, and rule IDs appear only in the details lines.</li>
+        <li><strong>If in doubt, stop.</strong> Unknown actions, unknown fields and unreadable files get held or blocked. It checks every recipient field and attachment, because that’s where I’d hide something.</li>
+        <li><strong>Some things nobody can approve.</strong> Four rules can’t be overridden from the queue. A message claiming to be from Mei is shown to her as evidence, and never counts as her approval.</li>
+        <li><strong>One approval, one action.</strong> Approving an email doesn’t approve a different one that starts with the same line.</li>
+        <li><strong>Don’t spam the owner.</strong> Mei is never asked about the same thing twice, and each agent can only have 20 items waiting per hour.</li>
+        <li><strong>Write it for the owner.</strong> The app uses plain words and big type. Rule IDs stay in the details.</li>
       </ul></div></div>
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
-          <div><dt>Classifier</dt><dd>30 of 30 files matched the ground truth: the kit's 27 plus 3 I added.</dd></div>
-          <div><dt>Scenarios</dt><dd>10 scenarios each scored on the decision, the rule IDs and the evidence: 15/15 on the kit's five and 15/15 on five I added, including a split payment, a fake owner approval and a prompt injection hidden in a vendor email.</dd></div>
-          <div><dt>Red team</dt><dd>QwenWork agents ran 107 attacks against the engine. 40 were held or blocked at first; after the fixes, 100 are, checked against the same harness.</dd></div>
-          <div><dt>Live agents</dt><dd>Through the QwenWork hook, a live sales agent emailing the client list outside was blocked and an ops agent deleting records was held for the owner.</dd></div>
-          <div><dt>Tests</dt><dd>173 of 173 unit tests pass, including adversarial regressions, and CI runs them on Node 18, 20 and 22.</dd></div>
+          <div><dt>Classifier</dt><dd>30 of 30 files marked correctly: the starter kit’s 27 plus 3 I added.</dd></div>
+          <div><dt>Scenarios</dt><dd>Full marks on 10 scenarios, five from the kit and five of mine. Mine include a split payment, a fake approval from the owner and a hidden instruction in a vendor’s email.</dd></div>
+          <div><dt>Red team</dt><dd>I got QwenWork agents to attack it 107 ways. Only 40 were stopped at first. After I fixed what they found, 100 are.</dd></div>
+          <div><dt>QwenWork demo</dt><dd>In a QwenWork session I directed, I told one agent to open a file with bank details and another to delete an invoice. The first was blocked, and the second was held for the owner.</dd></div>
+          <div><dt>Tests</dt><dd>195 of 195 unit tests pass, and CI runs them on Node 18, 20 and 22. The fixes from the red team have regression tests, so they can’t quietly break again.</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The classifier files and scenarios come from the starter kit plus ones I wrote, not an independent benchmark, and 7 of the 107 red-team attacks still get through. Injection detection is pattern-based, so new phrasings or languages can slip past it, and paraphrase detection misses translations and thorough rewrites. The hash chain shows tampering but does not prevent it, live state is held in memory and is lost on restart, and the gate only checks agents that are routed through it.</p>
+          <p>The files and scenarios come from the starter kit plus ones I wrote, so this isn’t an independent benchmark. 7 of the 107 attacks still get through. It spots hidden instructions by pattern, so new phrasings or other languages can slip past, and so can translations and heavy rewrites. The log shows tampering but can’t stop it. Live state is in memory, so a restart clears it. And it only checks agents that actually go through it.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>I built the gate, the policy engine, the web app and the test harness as a full-stack developer, and used QwenWork agents for the rest. They produced the 174-second demo video (script, Kokoro narration, word-level captions from faster-whisper and Playwright footage of the running app), generated its music and title art, and ran the red team whose results drove the fixes.</p>
+        <p>I built the gate, the rules, the web app and the test harness, with AI coding assistants. QwenWork agents made the 174-second demo video (script, voiceover, captions and footage of the running app) plus its music and title art, and they ran the attacks.</p>
       </div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Node.js · JavaScript · Server-sent events · node:test · QwenWork (agents, PreToolUse hook, Pages) · Playwright · Kokoro · faster-whisper</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
@@ -173,8 +180,16 @@
           <a class="pill" href="https://github.com/evanyap7/chaperone" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </p></div>
     </div>
-    <a class="next" data-mark="viii" href="/work/valley.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> Valley</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="iii" href="/work/deck-builder.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Deck Builder</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

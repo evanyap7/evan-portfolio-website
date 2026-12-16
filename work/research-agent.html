@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Decarbonisation Research Agent | Evan Yap</title>
-  <meta name="description" content="A research tool for energy engineers and decarbonisation consultants. It answers only from the pages and PDFs it retrieved, as a cited brief or a verdict on an ESG claim.">
+  <meta name="description" content="A research tool I built at Univers for energy engineers. It writes a cited brief or checks an ESG claim, and it can only use pages it actually opened.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="Decarbonisation Research Agent | Evan Yap">
-  <meta property="og:description" content="A research tool for energy engineers and decarbonisation consultants. It answers only from the pages and PDFs it retrieved, as a cited brief or a verdict on an ESG claim.">
+  <meta property="og:description" content="A research tool I built at Univers for energy engineers. It writes a cited brief or checks an ESG claim, and it can only use pages it actually opened.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/research-agent">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="iii">
+<body data-mark="viii">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -68,12 +68,17 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
       <h1 class="project__title vt-research-agent">Decarbonisation Research Agent</h1>
-      <p class="project__lede">A research tool for energy engineers that answers only from pages it fetched, as a cited brief or a verdict on an ESG claim.</p>
+      <p class="project__lede">A research tool I built at Univers for energy engineers. It writes a cited brief or checks an ESG claim, and it can only use pages it actually opened.</p>
       <p class="mono label">Full-stack developer · Aug 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://approved-research-agent.vercel.app" target="_blank" rel="noopener">Live demo <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/ai-research-agent" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <dl class="stats">
         <div><dt>Modes: research brief and claim verification</dt><dd><span data-count>2</span></dd></div>
         <div><dt>Verdicts, each with a 0–100 truth rating</dt><dd><span data-count>3</span></dd></div>
@@ -122,39 +127,39 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">Any finding that cites a source it never fetched is dropped before you see it.</p>
-        <p>I built it during my internship at Univers. It is live, and anyone can try it without logging in.</p>
+        <p class="project__summary">If it cites a page it never opened, my code deletes that finding before you see it.</p>
+        <p>I built it during my internship at Univers, where my supervisor and three teammates use it. The Senior Director approved it for further work. It’s live, and you can try it without logging in.</p>
       </div></div>
       <div><h2 class="mono">What it does</h2><dl class="facts">
-        <div><dt>Facility due diligence</dt><dd>Ask about a client facility and get a cited brief: a summary, findings with a confidence level, and a list of limitations.</dd></div>
-        <div><dt>ESG claim check</dt><dd>Paste a claim and get a verdict (verified, refuted or unverified), a 0 to 100 truth rating, and the evidence for and against.</dd></div>
+        <div><dt>Facility due diligence</dt><dd>Ask about a client’s facility and you get a brief with sources: a summary, findings with how confident it is in each, and what it couldn’t find out.</dd></div>
+        <div><dt>ESG claim check</dt><dd>Paste a claim, such as "net zero by 2030". You get verified, refuted or unverified, a truth rating from 0 to 100, and the evidence for and against.</dd></div>
         <div><dt>Practice areas</dt><dd>Presets for ports and terminals, HVAC and chiller plants, commercial real estate, SBTi targets, and renewables and microgrids.</dd></div>
       </dl></div>
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
-          <li><strong>Validate.</strong> The question and any URLs are checked with Zod, and private or cloud-metadata addresses are blocked.</li>
-          <li><strong>Find sources.</strong> If I paste URLs, it uses those. If not, it searches the web and research databases, adding official-domain queries for known organisations.</li>
-          <li><strong>Fetch.</strong> It ranks the results and fetches up to five in parallel, reading HTML and PDFs, and keeps the first four readable ones as S1 to S4.</li>
-          <li><strong>Answer from them only.</strong> The model gets those sources as untrusted context and writes the brief or verdict.</li>
-          <li><strong>Check the output.</strong> Any finding that cites an unknown source is dropped in code before it reaches the screen.</li>
+          <li><strong>Check the question.</strong> It validates the input and blocks private or cloud-metadata addresses.</li>
+          <li><strong>Find sources.</strong> If you paste links, it uses those. If not, it searches the web and research databases, and the official sites of organisations it knows.</li>
+          <li><strong>Open them.</strong> It opens up to five at once, web pages or PDFs, and keeps the first four it can read.</li>
+          <li><strong>Write the answer.</strong> The model only gets those pages, marked as untrusted.</li>
+          <li><strong>Check the answer.</strong> Code drops any finding that cites a source it didn’t open.</li>
         </ol>
       </div></div>
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
-        <li><strong>Code enforces the evidence rule.</strong> The prompt alone can’t stop a made-up citation, so code drops it before the reader sees it.</li>
-        <li><strong>It ignores instructions inside pages.</strong> Text inside a retrieved page is treated as reference material only.</li>
-        <li><strong>Timeouts and size caps.</strong> A 6 second fetch timeout and size caps keep one slow or huge page from stalling an answer.</li>
-        <li><strong>Limitations are part of the schema.</strong> Every response has to say what the evidence does not cover.</li>
-        <li><strong>Cheap to keep live.</strong> It runs on Groq's open model with a Gemini fallback, so the demo costs little to keep live.</li>
+        <li><strong>I don’t trust the prompt.</strong> You can tell a model not to make up citations and it still might, so code does the checking.</li>
+        <li><strong>Pages can’t give it orders.</strong> Instructions hidden in a web page are treated as text to read, not something to follow.</li>
+        <li><strong>It doesn’t wait forever.</strong> Each page gets 6 seconds and a size limit, so one slow site can’t hold everything up.</li>
+        <li><strong>It has to say what it doesn’t know.</strong> Every answer must list what the evidence doesn’t cover.</li>
+        <li><strong>It’s cheap to run.</strong> It uses an open model on Groq with Gemini as backup, so I can leave the demo up.</li>
       </ul></div></div>
       <div><h2 class="mono">What I do not claim</h2><div class="prose">
-        <p>Verdict accuracy and calibration are not measured yet, so this page makes no accuracy claim. The truth rating is the model's judgement, not a calibrated probability. Nothing guarantees a source is official either, which is why the interface lists every source for the reader to judge.</p>
-        <p>An evaluation harness is in the repo, but it needs 40 to 60 claims that I label myself, and none are labelled yet. Until then I check citations by hand from its spot-check list.</p>
+        <p>I haven’t measured how often its verdicts are right, so I’m not claiming any accuracy. The truth rating is the model’s opinion, not a probability. It also can’t promise a source is official, so it lists every one for you to judge.</p>
+        <p>I’ve built the test harness, but it needs 40 to 60 claims that I label by hand, and I haven’t done that yet. For now I spot-check the citations myself.</p>
       </div></div>
       <div><h2 class="mono">What is next</h2><div class="prose">
-        <p>An allowlist mode, the labelled claim set for the evaluation, page caching with freshness timestamps, Markdown and PDF export, and saved history.</p>
+        <p>Labelling those claims comes first. After that: a mode that only uses approved sites, saved history, page caching, and Markdown and PDF export.</p>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>I built it as the full-stack developer, with AI coding assistants including Claude Code. I check their work with tests: they cover source handling, including property-based tests, and the evaluation scoring.</p>
+        <p>I built it with AI coding assistants including Claude Code. I check their work with tests on how it handles sources and how it scores the evaluation.</p>
       </div></div>
       <div><h2 class="mono">Stack</h2><p class="stack">Next.js · React · TypeScript · Tailwind CSS · Vercel AI SDK · Groq (gpt-oss-120b) with Gemini fallback · Zod · Cheerio · pdf-parse</p></div>
       <div><h2 class="mono">Links</h2><p class="links">
@@ -162,8 +167,16 @@
           <a class="pill" href="https://github.com/evanyap7/ai-research-agent" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
         </p></div>
     </div>
-    <a class="next" data-mark="ix" href="/work/watchpartyyy.html">
-      <span class="next__title"><span><span class="next__pre">Next</span> WatchPartyyy</span> <span aria-hidden="true">→</span></span>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="ix" href="/work/v-bay.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Project V-Bẫy</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
 

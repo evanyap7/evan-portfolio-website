@@ -10,7 +10,7 @@
   <meta property="og:description" content="A what-if engine for football: change one refereeing call and replay the rest of the match hundreds of times. Built with a team for the Microsoft x Premier League Inside the Game hackathon.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/work/parallel-match">
-  <meta property="og:image" content="https://www.evanyap.com/img/og.jpg">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
   <link rel="stylesheet" href="/css/themes.css">
 
   <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
-  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
 </head>
-<body data-mark="iv">
+<body data-mark="v">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <span class="progress" aria-hidden="true" data-progress></span>
@@ -68,12 +68,17 @@
     <div class="project__top">
       <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
       <p class="project__mark" data-page-mark></p>
-      <a class="pill pill--solid project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
       <h1 class="project__title vt-parallel-match">Parallel Match</h1>
-      <p class="project__lede">A what-if engine for football: change one refereeing call and replay the rest of the match hundreds of times.</p>
+      <p class="project__lede">Every football fan has asked "what if that wasn’t a penalty?". Change one refereeing call, and this replays the rest of the match hundreds of times to show you.</p>
       <p class="mono label">Team of 3 · Microsoft x Premier League hackathon · Oct 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="links project__links">
+        <a class="pill pill--solid" href="https://youtu.be/Qt4DRwWWmOo" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a class="pill" href="https://github.com/evanyap7/Parallel-Match" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
       <dl class="stats">
         <div><dt>Win chance after removing one penalty (was 29%)</dt><dd><span data-count>15%</span></dd></div>
         <div><dt>Paired simulations behind each answer</dt><dd><span data-count>500</span></dd></div>
@@ -123,31 +128,31 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">Overview</h2><div class="prose">
-        <p class="project__summary">Tap a borderline call, such as a penalty, and the screen splits into the real match and a what-if one, with the change in win chance. Every club and player is synthetic.</p>
-        <p>It was our entry to the Microsoft x Premier League "Inside the Game" developer hackathon. A fan taps a contestable moment (a foul, offside, card, penalty or substitution) and asks "what if that wasn't a foul?". There is a demo video under two minutes.</p>
+        <p class="project__summary">Tap a call you don’t agree with. The screen splits into the real match and the what-if one, and shows how the win chance changed.</p>
+        <p>We built it for the Microsoft x Premier League "Inside the Game" developer hackathon. You can change a foul, an offside, a card, a penalty or a substitution. All the clubs and players are made up. There’s a demo video under two minutes.</p>
       </div></div>
       <div><h2 class="mono">How "what if" works</h2><div class="prose">
         <ol>
-          <li><strong>Seed.</strong> Every match is generated from a seed, so a replay is exactly repeatable.</li>
+          <li><strong>Start from a seed.</strong> The same seed always gives the same match, so any replay can be repeated exactly.</li>
           <li><strong>Replay</strong> to the chosen moment.</li>
           <li><strong>Change one thing:</strong> flip the call, the card, a goal or a substitution.</li>
-          <li><strong>Roll out hundreds of pairs.</strong> The original and altered match share the same random numbers, so any gap between them comes from the change.</li>
-          <li><strong>Report with uncertainty.</strong> The answer comes with a 95% interval and one alternate timeline to watch.</li>
+          <li><strong>Play out the rest, hundreds of times, in pairs.</strong> The real match and the changed one get the same random numbers, so the gap between them comes from the call and not from luck.</li>
+          <li><strong>Show the range.</strong> You get a 95% interval, and one alternate match to watch.</li>
         </ol>
-        <p>A second, independent opinion comes from precedent in the season itself, and the response says so when the two disagree.</p>
+        <p>It also looks at how similar moments went across the season, and tells you when the two answers disagree.</p>
       </div></div>
       <div><h2 class="mono">What I built</h2><div><ul class="items">
           <li>
             <h3 class="item__name">Simulator and what-if engine</h3>
-            <p class="item__text">Replays a match to one moment, changes the call and plays the rest hundreds of times. Each pair shares its random numbers, which keeps luck out of the comparison.</p>
+            <p class="item__text">Replays a match up to one moment, changes the call and plays the rest hundreds of times. Sharing random numbers within each pair keeps luck out of the comparison.</p>
           </li>
           <li>
             <h3 class="item__name">Agent desk</h3>
-            <p class="item__text">Agents draft the commentary and the Law explanation, and a fact-checker verifies every number. Every number comes from code.</p>
+            <p class="item__text">Agents write the commentary and explain the Law. They never come up with a number: those come from code, and a fact-checker verifies each one.</p>
           </li>
           <li>
             <h3 class="item__name">API and 18-language interface</h3>
-            <p class="item__text">The API behind the viewer, and 18 interface languages, with agents that answer in the fan’s own.</p>
+            <p class="item__text">The API behind the viewer, and 18 interface languages. The agents reply in the fan’s language too.</p>
           </li>
         </ul></div></div>
     </div>
@@ -157,19 +162,19 @@
     </figure>
     <div class="rows project__body">
       <div><h2 class="mono">The Match Desk</h2><div class="prose">
-        <p>A producer plans the recap and three agents write it: a narrator, a law explainer and a historian. A fact-checker then verifies it, an editor repairs what it flags, and a recap writer finishes.</p>
-        <p><strong>All numbers and moment-finding stay in plain code</strong>, and the agents only put them into words. Guardrails reject output that contains a number not in the facts, or wording that judges officials, and a test swaps one number to check that only the fact-checker catches it.</p>
+        <p>A producer agent plans the recap, then a narrator, a law explainer and a historian write it. A fact-checker goes through it, an editor fixes what it flags, and a recap writer finishes.</p>
+        <p><strong>The agents only do the words.</strong> Plain code does all the numbers and picks the moments. Anything with a number that isn’t in the facts gets rejected, and so does anything that judges the referee. One test swaps a single number to make sure the fact-checker catches it.</p>
       </div></div>
       <div><h2 class="mono">Evidence</h2><dl class="facts">
-        <div><dt>Realism</dt><dd>Over 360 simulated matches: 2.78 goals, 27.4 shots, 82% pass accuracy, 24.4 fouls and 3.2 yellow cards per match. All 16 metrics fall inside approximate top-flight ranges. That is a sanity band, not measured truth.</dd></div>
-        <div><dt>Speed</dt><dd>A full match simulates in about 60 ms. Featured moments are precomputed at 500 rollouts and return in about a second. A fresh fork on the single-CPU API we deployed took about 25 seconds, so the demo pointed people to featured moments first.</dd></div>
-        <div><dt>Languages</dt><dd>18 interface languages, with Arabic laid out right to left. A test fails if any language misses a key.</dd></div>
+        <div><dt>Realism</dt><dd>Over 360 simulated matches: 2.78 goals, 27.4 shots, 82% pass accuracy, 24.4 fouls and 3.2 yellow cards per match. All 16 metrics land in rough top-flight ranges. It’s a sanity check, and it doesn’t prove the model is right.</dd></div>
+        <div><dt>Speed</dt><dd>One full match takes about 60 ms. Featured moments are worked out ahead of time and come back in about a second. A brand new what-if took about 25 seconds on our single-CPU server, so the demo pointed people to the featured ones first.</dd></div>
+        <div><dt>Languages</dt><dd>18, with Arabic laid out right to left. A test fails if any language is missing a line.</dd></div>
       </dl></div>
       <div><h2 class="mono">Limits</h2><div class="prose">
-        <p>All data is synthetic, so the alternate timeline is a simulation, not a prediction of real football, and every number carries its uncertainty. The model works at the level of events, not physics. Precedent compares different matches, so it carries confounding, and the paired simulation is the cleaner estimate. The agents describe decisions against the Law of the Game and never say that a referee or player got it wrong.</p>
+        <p>All the data is made up, so this is a simulation and not a prediction about real football. It works with events, not physics. The season comparison looks at different matches, so other things could explain the gap, and the paired simulation is the one I trust more. The agents never say a referee or a player got it wrong.</p>
       </div></div>
       <div><h2 class="mono">The team and my part</h2><div class="prose">
-        <p>A team of three. The lines below are from the repository's blame history: lines still in the code, not lines ever written.</p>
+        <p>There were three of us. The line counts are from git blame, so they’re lines still in the code today.</p>
         <ul>
           <li><strong>Me:</strong> the simulator and fork engine (about 3,600 lines), the Match Desk, translation, and most of the front end as it stands (about 10,400 of 12,500 lines), built on Uwais's viewer.</li>
           <li><strong>Jiawei:</strong> the phrasing agents, the guardrails, the Foundry and Agent Framework provider, the MCP history server and the Azure deployment.</li>
@@ -187,7 +192,15 @@
           <a class="pill pill--solid" href="https://youtu.be/Qt4DRwWWmOo" target="_blank" rel="noopener">Demo video <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
           <a class="pill" href="https://github.com/evanyap7/Parallel-Match" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>        </p></div>
     </div>
-    <a class="next" data-mark="ii" href="/work/assistant-bot.html">
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="vi" href="/work/assistant-bot.html">
       <span class="next__title"><span><span class="next__pre">Next</span> E.G.O</span> <span aria-hidden="true">→</span></span>
     </a>
   </main>
