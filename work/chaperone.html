@@ -167,7 +167,7 @@
           <div><dt>Tests</dt><dd>195 of 195 unit tests pass, and CI runs them on Node 18, 20 and 22. The fixes from the red team have regression tests, so they can’t quietly break again.</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The files and scenarios come from the starter kit plus ones I wrote, so this isn’t an independent benchmark. 7 of the 107 attacks still get through. It spots hidden instructions by pattern, so new phrasings or other languages can slip past, and so can translations and heavy rewrites. The log shows tampering but can’t stop it. Live state is in memory, so a restart clears it. And it only checks agents that actually go through it.</p>
+          <p>The files and scenarios come from the starter kit plus ones I wrote, so this isn’t an independent benchmark. The 7 misses out of 107 came from attack scripts that checked an old copy of my injection pattern, not Chaperone itself. It catches those 7 now, but I haven’t rerun the full set. It spots hidden instructions by pattern, so new phrasings or other languages can slip past, and so can translations and heavy rewrites. The log shows tampering but can’t stop it. Live state is in memory, so a restart clears it. And it only checks agents that actually go through it.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
