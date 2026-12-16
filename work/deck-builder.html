@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" class="docked">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deck Builder | Evan Yap</title>
+  <meta name="description" content="A web app that turns a short brief into a finished PowerPoint deck. I built it for my company during my internship.">
+  <meta name="theme-color" content="#04070a">
+  <meta property="og:title" content="Deck Builder | Evan Yap">
+  <meta property="og:description" content="A web app that turns a short brief into a finished PowerPoint deck. I built it for my company during my internship.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.evanyap.com/work/deck-builder">
+  <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.evanyap.com/work/deck-builder">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='8' y='20' width='16' height='3' rx='1.5' fill='%23fafafa'/%3E%3C/svg%3E">
+
+  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/figures.css">
+  <link rel="stylesheet" href="/css/project.css">
+  <link rel="stylesheet" href="/css/rail.css">
+  <link rel="stylesheet" href="/css/themes.css">
+
+  <script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt')});</script>
+  <script>try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='xmas')t=new Date().getMonth()===11?'xmas':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}try{if(localStorage.getItem('motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}</script>
+</head>
+<body data-mark="iii">
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <span class="progress" aria-hidden="true" data-progress></span>
+
+  <header class="nav rail">
+    <a class="rail__name" href="/" aria-label="Evan Yap, home">Evan Yap</a>
+    <div class="rail__mid">
+      <nav class="nav__links" aria-label="Primary">
+        <a href="/#about">About</a>
+        <a href="/#work" aria-current="true">Projects</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#toolkit">Toolkit</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="rail__marks" role="group" aria-label="Projects, by Mark" data-rail-marks></div>
+    </div>
+    <button class="pill nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-button>Menu</button>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Menu" hidden data-menu>
+    <ul class="menu__links">
+      <li><a href="/#about">About</a></li>
+      <li><a href="/#work">Projects</a></li>
+      <li><a href="/#experience">Experience</a></li>
+      <li><a href="/#toolkit">Toolkit</a></li>
+      <li><a href="/#contact">Contact</a></li>
+    </ul>
+    <p class="menu__more">
+      <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume (PDF) <span aria-hidden="true">↓</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+      <a class="pill" href="/#contact" data-contact-link data-contact-text>Email</a>
+    </p>
+  </nav>
+
+  <main id="main" class="project">
+    <div class="project__top">
+      <a class="back" href="/#work"><span aria-hidden="true">←</span> All projects</a>
+      <p class="project__mark" data-page-mark></p>
+      <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+    </div>
+    <header class="project__head">
+      <h1 class="project__title vt-deck-builder">Deck Builder</h1>
+      <p class="project__lede">A web app that turns a short brief into a finished PowerPoint deck. I built it for my company during my internship.</p>
+      <p class="mono label">Full-stack developer · Dec 2026</p>
+      <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
+      <p class="project__private">It’s company work, so the code is private. I’m happy to walk you through it.</p>
+      <dl class="stats">
+        <div><dt>Automated tests, all passing</dt><dd><span data-count>839</span></dd></div>
+        <div><dt>Checks on every finished deck</dt><dd><span data-count>7</span></dd></div>
+        <div><dt>Lines of Python</dt><dd><span data-count>~7,900</span></dd></div>
+      </dl>
+    </header>
+    <figure class="card reel project__figure">
+      <figcaption class="reel__bar"><span class="reel__name">Brief to PowerPoint</span></figcaption>
+      <svg class="reel__scene" viewBox="0 0 480 320" role="img" aria-label="Diagram of the five steps. A short brief becomes a storyline, the storyline becomes pages, seven checks read the finished file, and a PowerPoint file comes out.">
+      <path class="reel__wire" d="M152 92H178M302 92H328M390 150V174H130V198M232 242H290"/>
+      <rect class="reel__box" x="28" y="34" width="124" height="116" rx="14"/>
+      <text class="reel__text" x="90" y="60">Brief</text>
+      <path class="is-doc reel__fill" stroke-width="5" d="M50 82H112M50 98H130M50 114H120M50 130H92"/>
+      <rect class="reel__box" x="178" y="34" width="124" height="116" rx="14"/>
+      <text class="reel__text" x="240" y="60">Storyline</text>
+      <path class="is-doc reel__fill" stroke-width="5" d="M216 82H280M216 98H268M216 114H280M216 130H256"/>
+      <g class="is-signal"><circle cx="202" cy="82" r="4"/><circle cx="202" cy="98" r="4"/><circle cx="202" cy="114" r="4"/><circle cx="202" cy="130" r="4"/></g>
+      <rect class="reel__box" x="328" y="34" width="124" height="116" rx="14"/>
+      <text class="reel__text" x="390" y="60">Pages</text>
+      <rect class="reel__pill" x="346" y="76" width="40" height="26" rx="4"/><rect class="reel__pill" x="394" y="76" width="40" height="26" rx="4"/>
+      <rect class="reel__pill" x="346" y="110" width="40" height="26" rx="4"/><rect class="reel__pill" x="394" y="110" width="40" height="26" rx="4"/>
+      <rect class="reel__box reel__box--ok" x="28" y="198" width="204" height="88" rx="14"/>
+      <text class="reel__text" x="130" y="226">7 checks</text>
+      <g class="is-signal"><circle cx="52" cy="256" r="10"/><circle cx="78" cy="256" r="10"/><circle cx="104" cy="256" r="10"/><circle cx="130" cy="256" r="10"/><circle cx="156" cy="256" r="10"/><circle cx="182" cy="256" r="10"/><circle cx="208" cy="256" r="10"/></g>
+      <path class="reel__glyph" d="M48 256.5l2.8 2.8 5.4-6M74 256.5l2.8 2.8 5.4-6M100 256.5l2.8 2.8 5.4-6M126 256.5l2.8 2.8 5.4-6M152 256.5l2.8 2.8 5.4-6M178 256.5l2.8 2.8 5.4-6M204 256.5l2.8 2.8 5.4-6"/>
+      <rect class="reel__box reel__box--ok" x="290" y="198" width="162" height="88" rx="14"/>
+      <text class="reel__text reel__text--num reel__text--key" x="371" y="240">.pptx</text>
+      <text class="reel__text reel__text--note" x="371" y="264">ready to download</text>
+      </svg>
+    </figure>
+    <div class="rows project__body">
+      <div><h2 class="mono">Overview</h2><div class="prose">
+        <p class="project__summary">Most of a company deck is the same every time, so nobody should have to rebuild it by hand.</p>
+        <p>You write the brief, fix the storyline it suggests, fill in the few pages that need your own words, and download the deck. It’s a real PowerPoint file, so you can still edit everything in it.</p>
+      </div></div>
+      <div><h2 class="mono">What it does</h2><dl class="facts">
+        <div><dt>Brief to deck</dt><dd>The standard pages are copied from one master deck. The pages that change each time are filled in from short forms and drawn on the same layouts, so nobody has to fix fonts or spacing.</dd></div>
+        <div><dt>Research with AI</dt><dd>If you want it, Claude searches the web for facts and gives a source for each. You accept or reject every one, and it can draft pages from what you accepted.</dd></div>
+        <div><dt>Two people at once</dt><dd>If two people save at the same time, the second one is told and doesn’t lose what they typed.</dd></div>
+      </dl></div>
+      <div><h2 class="mono">How it works</h2><div class="prose">
+        <ol>
+          <li><strong>Brief.</strong> A short form about who the deck is for and what the meeting is about.</li>
+          <li><strong>Storyline.</strong> All the pages in order. Turn them off, move them or rename them, and it tells you what still needs fixing.</li>
+          <li><strong>Pages.</strong> One short form each. If you put in a number without a source, it won’t build.</li>
+          <li><strong>Build.</strong> It puts the deck together with python-pptx.</li>
+          <li><strong>Final check.</strong> Seven checks read the finished file for things like leftover placeholders and wrong fonts. If one fails, the deck is never saved.</li>
+        </ol>
+      </div></div>
+      <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
+        <li><strong>The AI can’t make up sources.</strong> If it gives a link that the search never returned, or a number with no source, code drops it.</li>
+        <li><strong>The AI sees very little.</strong> It only gets the few details it needs for the search, and never a finished deck.</li>
+        <li><strong>Everyone uses their own AI key.</strong> It’s encrypted in their own browser and never stored on the server.</li>
+        <li><strong>If in doubt, don’t build.</strong> If it can’t read a record it needs, it stops instead of guessing.</li>
+        <li><strong>No real data in the code.</strong> The tests run on a fake deck and made-up names.</li>
+      </ul></div></div>
+      <div><h2 class="mono">What I do not claim</h2><div class="prose">
+        <p>I haven’t measured how much time it saves, so I’m not going to guess. I wrote the 839 tests myself and they run on a fake deck, so they can’t promise every real deck comes out right. A few things embedded inside a PowerPoint can’t be read by the checks, so it lists those for someone to look at.</p>
+      </div></div>
+      <div><h2 class="mono">How I built it</h2><div class="prose">
+        <p>I designed and built it on my own, with AI coding assistants including Claude Code. I wrote the design first and built it in phases, with tests for the drawing, the rules, the final checks and every screen.</p>
+      </div></div>
+      <div><h2 class="mono">Stack</h2><p class="stack">Python · FastAPI · Jinja2 · python-pptx · lxml · Claude with web search · Vercel · Vercel Blob · pytest</p></div>
+    </div>
+    <section class="hire" aria-labelledby="hire-title">
+      <h2 class="hire__title" id="hire-title">Hiring an intern?</h2>
+      <p class="hire__text">I’m Evan Yap, and I study Engineering Systems and Design at SUTD. Looking for AI, software and quant internships. Part-time or remote from Feb 2027, full-time from Aug 2027.</p>
+      <p class="links">
+        <a class="pill pill--solid" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
+        <a class="pill" href="/#contact" data-contact-link>Email me</a>
+      </p>
+    </section>
+    <a class="next" data-mark="iv" href="/work/valley.html">
+      <span class="next__title"><span><span class="next__pre">Next</span> Valley</span> <span aria-hidden="true">→</span></span>
+    </a>
+  </main>
+
+  <footer class="footer">
+    <p class="mono">© 2026 Evan Yap</p>
+    <a class="wordmark" href="/" aria-label="Evan Yap, home">evan<span class="wordmark__dot">.</span></a>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

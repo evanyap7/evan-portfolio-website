@@ -1,6 +1,6 @@
-// Draws img/art/ego.svg: what goes into E.G.O on the left, what comes out on
+// Draws img/art/ego-ledger.svg: what goes into E.G.O on the left, what comes out on
 // the right, and a voice note's waveform running behind the name that
-// settles, as it crosses, into the ordered cells of a calendar.
+// settles, as it crosses, into the ordered cells of a ledger.
 //
 //   node tools/art/ego.mjs [out.svg]
 import { writeFileSync } from 'node:fs';
@@ -54,8 +54,8 @@ for (let i = 0; i < n; i += 1) {
     }
   }
 }
-// The calendar the voice settled into: seven rows, a day each, from the
-// settle point to the edge. Most slots are free; some hold events.
+// The ledger the voice settled into: seven rows, from the settle point to the
+// edge. Most cells are empty; some hold an entry.
 const ROWS = 7, rowsTop = CY - (ROWS * (CELL + GAP)) / 2;
 for (let x = SETTLE_B; x < W + PITCH; x += PITCH) {
   for (let r = 0; r < ROWS; r += 1) {
@@ -66,15 +66,6 @@ for (let x = SETTLE_B; x < W + PITCH; x += PITCH) {
       : `<rect x="${x + 0.75}" y="${y + 0.75}" width="${CELL - 1.5}" height="${CELL - 1.5}" rx="4" fill="none" stroke="${C.gold}" stroke-opacity="0.28" stroke-width="1.5"/>`);
   }
 }
-// Thursday: the 3pm moves to 4.
-{
-  const y = rowsTop + 3 * (CELL + GAP);
-  const x0 = SETTLE_B + PITCH * 26, x1 = x0 + PITCH * 4;
-  add(`<rect x="${x0 - 4}" y="${y - 6}" width="${PITCH * 3}" height="${CELL + 12}" rx="8" fill="#2a0a08" stroke="${C.goldHi}" stroke-dasharray="6 6" stroke-width="2" opacity="0.8"/>`);
-  add(`<rect x="${x1}" y="${y - 6}" width="${PITCH * 3}" height="${CELL + 12}" rx="8" fill="${C.goldHi}"/>`);
-  add(`<path d="M ${x0 + 30} ${y - 14} C ${x0 + 50} ${y - 70}, ${x1 + 10} ${y - 70}, ${x1 + 30} ${y - 14}" fill="none" stroke="${C.goldHi}" stroke-width="3" stroke-linecap="round"/>`);
-}
-
 // A bubble, Telegram's shape: rounded, with a tail at one lower corner.
 const bubble = (x, y, w, h, fill, side) => {
   const tail = side === 'out'
@@ -85,7 +76,7 @@ const bubble = (x, y, w, h, fill, side) => {
 
 // In: the message from the case study, sent as text.
 add(bubble(-40, 352, 1060, 104, C.crimsonLo, 'out'));
-add(`<text x="130" y="418" font-family="${SANS}" font-size="44" fill="${C.ink}" opacity="0.92">log lunch $14 and move my 3pm to 4</text>`);
+add(`<text x="130" y="418" font-family="${SANS}" font-size="44" fill="${C.ink}" opacity="0.92">log lunch $14 and split $60 dinner with Sam</text>`);
 add(`<text x="986" y="442" font-family="${SANS}" font-size="20" fill="${C.ink}" opacity="0.5" text-anchor="end">12:41 ✓✓</text>`);
 
 // In: a voice note.
@@ -97,7 +88,7 @@ for (let i = 0; i < 28; i += 1) {
 }
 add(`<text x="600" y="1366" font-family="${SANS}" font-size="26" fill="${C.ink}" opacity="0.6">0:07</text>`);
 
-// In: a photo, a schedule screenshot, tipped as it is sent.
+// In: a photo, a receipt, tipped as it is sent.
 add(`<g transform="translate(110 660) rotate(-7)">
   <rect x="0" y="0" width="236" height="380" rx="26" fill="${C.crimsonLo}"/>
   <rect x="12" y="12" width="212" height="356" rx="16" fill="#f1e2d6"/>
@@ -109,8 +100,8 @@ add(`<g transform="translate(110 660) rotate(-7)">
 
 // Out: the reply, with its undo.
 add(bubble(1530, 330, 920, 128, '#2b1d0c', 'in'));
-add(`<text x="1580" y="392" font-family="${SANS}" font-size="38" fill="${C.goldHi}">Logged $14 lunch · moved 3pm to 4pm</text>`);
-add(`<text x="1580" y="436" font-family="${SANS}" font-size="24" fill="${C.goldHi}" opacity="0.55">2 tool calls · Haiku → Sonnet</text>`);
+add(`<text x="1580" y="392" font-family="${SANS}" font-size="38" fill="${C.goldHi}">Logged $14 lunch · Sam owes you $30</text>`);
+add(`<text x="1580" y="436" font-family="${SANS}" font-size="24" fill="${C.goldHi}" opacity="0.55">2 tool calls · Sonnet</text>`);
 add(`<rect x="2060" y="404" width="160" height="44" rx="22" fill="none" stroke="${C.gold}" stroke-width="2"/><text x="2140" y="434" font-family="${SANS}" font-size="24" fill="${C.goldHi}" text-anchor="middle">↶ Undo</text>`);
 
 // Out: the row it wrote to the sheet.
@@ -124,5 +115,5 @@ row.forEach(([txt, w], i) => {
 add(`<rect x="${cx}" y="1330" width="${W - cx + 40}" height="70" rx="4" fill="#2b1d0c" stroke="${C.gold}" stroke-opacity="0.25" stroke-width="2"/>`);
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">\n${out.join('\n')}\n</svg>\n`;
-writeFileSync(process.argv[2] || new URL('../../img/art/ego.svg', import.meta.url), svg);
+writeFileSync(process.argv[2] || new URL('../../img/art/ego-ledger.svg', import.meta.url), svg);
 console.log(`${(svg.length / 1024).toFixed(1)} KB`);

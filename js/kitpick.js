@@ -30,7 +30,7 @@ const SAME_AS = {
   'Gemini (voice notes)': 'Google Gemini',
   'Groq (gpt-oss-120b) with Gemini fallback': 'Google Gemini',
   'Google Cloud Pub/Sub': 'Google Cloud',
-  'Gmail, Sheets and Calendar APIs': 'Gmail, Calendar and Sheets APIs',
+  'Gmail and Sheets APIs': 'Gmail, Calendar and Sheets APIs',
   'Vanilla JavaScript': 'JavaScript',
   'Three.js (WebGL)': 'Three.js',
   'Vercel serverless functions': 'Vercel',
