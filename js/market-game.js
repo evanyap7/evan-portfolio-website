@@ -79,7 +79,7 @@ export function createGame({ seed }) {
   const root = el('div', { class: 'market' });
 
   const title = el('h2', { class: 'market__title', id: `${id}-title` }, 'Can you beat this market?');
-  const head = el('header', { class: 'market__head' });
+  const head = el('div', { class: 'market__head' });
   head.append(
     title,
     el('p', { class: 'market__intro' }, 'A quick game about luck. No finance knowledge needed.'),
@@ -112,7 +112,7 @@ export function createGame({ seed }) {
   const figureHome = el('div', { class: 'market__stage' });
   figureHome.append(figure);
 
-  const note = el('p', { class: 'market__fresh', hidden: '' }, 'New market, so your attempts start again.');
+  const note = el('p', { class: 'market__fresh', id: `${id}-fresh`, hidden: '' }, 'New market, so your attempts start again.');
 
   const slider = (name, settings, start) => {
     const field = el('div', { class: 'market__field' });
@@ -122,7 +122,7 @@ export function createGame({ seed }) {
     const input = el('input', {
       class: 'market__range', id: `${id}-${name}`, type: 'range',
       min: 0, max: settings.length - 1, step: 1, value: settings.indexOf(start),
-      [`data-market-${name}`]: '',
+      'aria-describedby': `${id}-rule`, [`data-market-${name}`]: '',
     });
     field.append(row, input);
     return { field, input, value, settings };
@@ -131,29 +131,43 @@ export function createGame({ seed }) {
   const hold = slider('hold', HOLDS, START.hold);
   const sliders = el('div', { class: 'market__sliders' });
   sliders.append(lookback.field, hold.field);
-  const rule = el('p', { class: 'market__small' }, 'The rule: if the price rose over the look-back, bet on a rise. If it fell, bet on a fall.');
   const controls = el('div', { class: 'market__controls' });
-  controls.append(note, sliders, rule);
+  controls.append(note, sliders);
 
-  const stat = (label, hook, aside, small) => {
-    const box = el('div', { class: 'market__stat' });
-    const value = el('span', { class: 'market__value', [hook]: '' });
-    const side = aside === undefined ? null : el('span', { class: 'market__aside' }, aside);
+  // The three figures sit in one row under the sliders, so they can be
+  // watched while dragging. What the rule and the two scores mean follows
+  // them, each headed by its figure's name and tied to it for a screen
+  // reader by aria-describedby.
+  const stat = (name, label, aside, meaning) => {
+    const box = el('div', { class: `market__stat market__stat--${name}` });
+    const value = el('span', { class: 'market__value', [`data-market-${name}`]: '' });
+    const side = el('span', { class: 'market__aside' }, aside);
     const figures = el('dd', { class: 'market__figure' });
-    figures.append(value);
-    if (side) figures.append(side);
+    figures.append(value, side);
     box.append(el('dt', { class: 'market__name' }, label), figures);
-    if (small) box.append(el('dd', { class: 'market__small' }, small));
+    if (meaning) figures.setAttribute('aria-describedby', meaning);
     return { box, value, side };
   };
-  const best = stat('Best Sharpe ratio', 'data-market-best', '', 'Return for the risk taken. Higher is better.');
-  const tries = stat('Attempts', 'data-market-tries');
-  const score = stat('Beats-luck score', 'data-market-score', 'needs about 0.95',
-    'How sure we can be that this beats the best that luck alone would usually show after this many attempts. It is not the chance your strategy works.');
-  best.box.classList.add('market__stat--best');
-  score.box.classList.add('market__stat--score');
+  const best = stat('best', 'Best Sharpe ratio', '', `${id}-best-means`);
+  const score = stat('score', 'Beats-luck score', 'needs about 0.95', `${id}-score-means`);
+  const tries = stat('tries', 'Attempts', '');
   const stats = el('dl', { class: 'market__stats' });
-  stats.append(best.box, tries.box, score.box);
+  stats.append(best.box, score.box, tries.box);
+
+  const notes = el('div', { class: 'market__notes' });
+  const meanings = el('dl', { class: 'market__meanings' });
+  [
+    ['best', 'Best Sharpe ratio', 'Return for the risk taken. Higher is better.'],
+    ['score', 'Beats-luck score', 'How sure we can be that this beats the best that luck alone would usually show after this many attempts. It is not the chance your strategy works.'],
+  ].forEach(([name, label, words]) => {
+    const row = el('div');
+    row.append(el('dt', {}, label), el('dd', { id: `${id}-${name}-means` }, words));
+    meanings.append(row);
+  });
+  notes.append(
+    el('p', { id: `${id}-rule` }, 'The rule: if the price rose over the look-back, bet on a rise. If it fell, bet on a fall.'),
+    meanings,
+  );
   const pass = el('p', { class: 'market__pass', 'data-market-pass': '', hidden: '' },
     'That passes the bar, and it can still be luck. On a first try, about 1 random market in 20 does.');
 
@@ -183,12 +197,36 @@ export function createGame({ seed }) {
     'This is one simulated market, with no trading costs and no crashes. It shows how searching finds luck. It does not show that trend following fails.',
   ].forEach((words) => details.append(el('p', {}, words)));
   const address = el('a', { class: 'market__seed', 'data-market-seed': '' });
-  const foot = el('footer', { class: 'market__foot' });
+  const foot = el('div', { class: 'market__foot' });
   foot.append(details, address);
 
   const status = el('p', { class: 'visually-hidden', role: 'status', 'data-market-status': '' });
 
-  root.append(head, figureHome, controls, stats, pass, lock, reveal, foot, status);
+  root.append(head, figureHome, controls, stats, notes, pass, lock, reveal, foot, status);
+
+  // -- Scrolling --
+  // The game scrolls inside whatever holds it (the window it opens in), and
+  // only that: scrolling the page behind could move it while it is held.
+  // With nothing scrollable around the game, nothing moves.
+  const holder = () => {
+    for (let node = root.parentElement; node; node = node.parentElement) {
+      const { overflowY } = getComputedStyle(node);
+      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+    }
+    return null;
+  };
+  // Scrolls `node` to the top of the holder, less its scroll-margin-top,
+  // then, if `keep` is given and is below the holder's foot, up as far as
+  // it takes to show `keep` too.
+  function bringUp(node, keep) {
+    const box = holder();
+    if (!box) return;
+    const top = () => box.getBoundingClientRect().top;
+    box.scrollTop += node.getBoundingClientRect().top - top() - parseFloat(getComputedStyle(node).scrollMarginTop || 0);
+    if (!keep) return;
+    const short = keep.getBoundingClientRect().bottom - (top() + box.clientHeight);
+    if (short > 0) box.scrollTop += short + 8;
+  }
 
   // -- The game --
   let state;
@@ -258,7 +296,7 @@ export function createGame({ seed }) {
     const { current, held, ahead: future } = state;
     const where = `Your strategy, looking back ${days(current.lookback)} and holding for ${days(current.hold)}, ends ${percent(current.curve[SCORED])} over 3 years of simulated prices. Just holding ends ${percent(held[SCORED])}.`;
     chart.setAttribute('aria-label', future
-      ? `${where} Then 100 possible next years for that setting: the middle one ends the year ${percent(future.end)}, and ${future.lost} of them lose money.`
+      ? `${where} Then 100 possible next years for that setting: the middle one makes ${percent(future.end)} over the year, and ${future.lost} of them lose money.`
       : where);
   }
 
@@ -346,6 +384,8 @@ export function createGame({ seed }) {
       draw('path', { class: 'market__halo', d: middlePath }),
       draw('path', { class: 'market__middle', d: middlePath }),
     );
+    // A fan drawn while motion is paused stays still when motion resumes.
+    if (doc.documentElement.classList.contains('motion-paused')) future.classList.add('is-still');
     future.addEventListener('animationend', () => future.classList.add('is-still'), { once: true });
     chart.append(future);
     state.ahead = { node: future, end: run.paths[run.middle][YEAR], lost: run.lost };
@@ -357,8 +397,9 @@ export function createGame({ seed }) {
     lock.hidden = true;
     note.hidden = true;
     reveal.hidden = false;
+    lookback.input.setAttribute('aria-describedby', `${id}-rule`);
     revealTitle.focus({ preventScroll: true });
-    reveal.scrollIntoView({ block: 'start', container: 'nearest' });
+    bringUp(reveal);
   }
 
   function anotherMarket() {
@@ -369,8 +410,9 @@ export function createGame({ seed }) {
     lookback.input.disabled = false;
     hold.input.disabled = false;
     note.hidden = false;
+    lookback.input.setAttribute('aria-describedby', `${id}-fresh ${id}-rule`);
     start(newSeed());
-    figure.scrollIntoView({ block: 'start', container: 'nearest' });
+    bringUp(figure, lookback.input);
     lookback.input.focus({ preventScroll: true });
   }
 
