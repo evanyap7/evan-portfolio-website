@@ -114,8 +114,9 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .slab + .slab, .slab + .chapter, .chapter + .slab { margin-top: calc(-1 * var(--sheet)); }
 .slab--ink, .chapter { background: var(--ink); color: var(--text-2); }
 .chapter { overflow: clip; }
-/* Titanium paper: every colour the page's parts read is restated for it. */
-.slab--paper, .paper {
+/* Titanium paper: every colour the page's parts read is restated for it.
+   The market game's window (css/market.css) is paper too. */
+.slab--paper, .paper, .market-window {
   --bg: var(--paper);
   --band: var(--paper);
   --card: hsl(var(--h) 12% 91%);

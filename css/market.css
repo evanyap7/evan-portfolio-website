@@ -143,3 +143,54 @@
 .market__how-it-works p { max-width: 60ch; margin-bottom: 12px; }
 .market__seed { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--muted); font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color 200ms; }
 @media (hover: hover) { .market__seed:hover { text-decoration-color: currentColor; } }
+
+/* The window it opens in (js/market-open.js) ------------------------- */
+/* A native dialog over the dimmed page, on the paper sheet's colours
+   (editions.css and themes.css list it with .paper). It is given its width,
+   since the game, a container, has none of its own, and it scrolls inside
+   itself, with the page behind held still. Its scrolling stays instant:
+   the game scrolls it and then measures where things landed. The page
+   keeps the width its scrollbar took (js/market-open.js measures it;
+   scrollbar-gutter would reserve one even where scrollbars are hidden). */
+html.market-open { overflow: hidden; padding-right: var(--scrollbar, 0px); }
+.market-window {
+  width: min(760px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 16px 24px 24px;
+  border: 0;
+  border-radius: var(--sheet);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 80px hsl(0 0% 0% / 0.45);
+}
+.market-window::backdrop { background: hsl(210 30% 4% / 0.62); }
+/* Close stays at the top right as the window scrolls, on the sheet's own
+   colour and a rim of it, so what passes under it never shows through or
+   touches its edge. It takes no room of its own: the heading starts beside
+   it and keeps clear of it. */
+.market-window__close { position: sticky; top: 0; z-index: 1; display: flex; margin: 0 0 -44px auto; background: var(--bg); box-shadow: 0 0 0 8px var(--bg); }
+.market-window .market__title { margin-right: 108px; }
+/* A phone's window is the whole screen. */
+@media (max-width: 719px) {
+  .market-window { width: 100%; height: 100%; max-height: none; padding: 12px 16px 24px; border-radius: 0; box-shadow: none; }
+}
+
+/* The ways in ------------------------------------------------------- */
+/* In the hero, a quiet outline at the foot of the pitch, across from the
+   theme switch; only where the wide hero has room for it (on a tall
+   screen the portrait fills the foot), and only once the script has shown
+   it. The pitch rises to make room, to the line the results end on across
+   the hero. */
+#top .hero__play { display: none; }
+@media (min-width: 1024px) and (orientation: landscape) {
+  #top .hero__play:not([hidden]) { display: inline-flex; position: absolute; left: 0; bottom: 0; min-height: 46px; }
+  #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 62px; }
+  /* Christmas: above the drift, as the switches are. */
+  :root[data-theme="xmas"] #top .hero__play { bottom: 30px; }
+  :root[data-theme="xmas"] #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 92px; }
+}
+/* On the Trading System's sheet, after the picture (projects.js). */
+.paper__play { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: clamp(28px, 3vw, 40px); padding-top: 20px; border-top: 1px solid var(--line); }
+.paper__play p { flex: 1 1 24ch; max-width: 40ch; margin: 0; font-size: var(--t-small); line-height: 1.45; color: var(--text-2); }

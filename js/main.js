@@ -15,6 +15,7 @@ import { initIndex } from './index.js';
 import { initKit } from './kit.js';
 import { initKitPick } from './kitpick.js';
 import { initLab } from './lab.js';
+import { initMarket } from './market-open.js';
 import { initMenu } from './menu.js';
 import { initMotion } from './motion.js';
 import { initPageMark } from './pagemark.js';
@@ -85,6 +86,8 @@ initHelmet();
 // one project picks its Mark as the picker starts.
 initSuit();
 initProjects();
+// After the projects: the Trading System's sheet has a button that opens the game.
+initMarket();
 initDeck();
 initGlide();
 initReels();
