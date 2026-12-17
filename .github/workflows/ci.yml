@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       # Same fast gate as the pre-commit hook: JS syntax.
       - run: npm run check
+      # The random market game's maths (about a second).
+      - run: npm run test:market
       # --no-install runs the locked playwright-core from npm ci, so the browser
       # it downloads is the build the suite launches. A bare `npx playwright`
       # fetched the newest Playwright, whose browser the locked one cannot find.
