@@ -41,12 +41,16 @@ test('edge cases', () => {
   assert.equal(sharpe(new Array(12).fill(0.01)), 0);
   assert.equal(probabilisticSharpe(r.slice(0, 9)), 0.5);
   assert.equal(probabilisticSharpe(new Array(12).fill(0.01)), 0.5);
+  // A missing number gives NaN, not a frozen page.
+  assert.ok(Number.isNaN(probabilisticSharpe([...r, NaN])));
+  assert.ok(Number.isNaN(luckScore(r, undefined)));
 });
 
+// One address per market, so a leading zero is not a market number.
 test('a market number is a whole number from 1 to 999999, or ignored', () => {
   assert.equal(parseSeed('?seed=8231'), 8231);
   assert.equal(parseSeed('?t=1&seed=999999'), 999999);
-  ['', '?seed=', '?seed=abc', '?seed=0', '?seed=-5', '?seed=1.5', '?seed=1e3', '?seed=1000000']
+  ['', '?seed=', '?seed=abc', '?seed=0', '?seed=-5', '?seed=1.5', '?seed=1e3', '?seed=1000000', '?seed=007']
     .forEach((search) => assert.equal(parseSeed(search), null, search));
 });
 
@@ -54,6 +58,23 @@ test('the same number gives the same market and futures', () => {
   assert.deepEqual(makeMarket(8231), makeMarket(8231));
   assert.notDeepEqual(makeMarket(8231).returns, makeMarket(8232).returns);
   assert.deepEqual(futures(makeMarket(8231), 60, 21), futures(makeMarket(8231), 60, 21));
+});
+
+// Before the seeds were mixed (see mix in js/market-math.js), market 21836's
+// future 30 repeated that market's days 469 to 720 (of its 1,006). A path
+// holds each day's move times a position of 1 or -1, so sizes are compared,
+// with room for rounding.
+test("market 21836's futures do not replay its own days", () => {
+  const market = makeMarket(21836);
+  const sizes = Array.from(market.returns, Math.abs);
+  for (const path of futures(market, 60, 21).paths) {
+    const moves = [];
+    for (let i = 0; i < 252; i += 1) moves.push(Math.abs((1 + path[i + 1]) / (1 + path[i]) - 1));
+    for (let start = 0; start + 252 <= sizes.length; start += 1) {
+      const same = moves.every((move, i) => Math.abs(move - sizes[start + i]) < 1e-10);
+      assert.ok(!same, `a future repeats the market from day ${start}`);
+    }
+  }
 });
 
 // Sharpe ratios do not change when returns are scaled, so nothing else here

@@ -28,22 +28,38 @@ const FLAT = 1e-12;      // a spread below this is rounding, not movement
 const MAX_SEED = 999999;
 
 // The market number in an address such as "?seed=8231", or null when there is
-// none or it is not a whole number from 1 to 999999.
+// none or it is not a whole number from 1 to 999999. A leading zero is refused
+// so that each market has one address.
 export function parseSeed(search) {
   const text = new URLSearchParams(search).get('seed');
-  if (!text || !/^\d{1,6}$/.test(text)) return null;
-  const seed = Number(text);
-  return seed >= 1 ? seed : null;
+  return text && /^[1-9]\d{0,5}$/.test(text) ? Number(text) : null;
 }
 
 export const newSeed = () => 1 + Math.floor(Math.random() * MAX_SEED);
 
 // ---- Random numbers ----
 
+// mulberry32's state only ever steps by one fixed constant, so every seed
+// starts somewhere on one shared cycle of 2^32 states, and two streams overlap
+// when their starts land within a stream's length of each other. Fed the raw
+// numbers, market 21836's future 30 (seed 21836030) replayed 252 of that
+// market's own days. murmur3's finaliser mixes each number one-to-one before
+// it becomes the state, which moves the starts to scattered places on the
+// cycle. It does not stop overlaps: counted over every market number when this
+// was written, 24 markets still have a future that repeats some of their own
+// days (19222's future 11 repeats days 427 to 678), and 569 have two futures
+// that share days.
+function mix(seed) {
+  let h = seed >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
 // mulberry32: a small, fast generator whose stream is fixed by its seed, so a
 // market number always gives the same market. Uniform on [0, 1).
 function mulberry32(seed) {
-  let a = seed >>> 0;
+  let a = mix(seed);
   return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -152,7 +168,10 @@ function moments(values, average) {
 // Phi(x) = 1/2 + phi(x) (x + x^3/3 + x^5/(3*5) + ...), good to about 1e-15.
 // Beyond 10 standard deviations the answer is 0 or 1 to far better than that,
 // and the series' terms would grow too large to add.
+// NaN is returned at once: the loop below stops when a sum stops changing,
+// and a NaN sum never compares equal, so it would never stop.
 function normalCdf(x) {
+  if (Number.isNaN(x)) return NaN;
   if (x < -10) return 0;
   if (x > 10) return 1;
   const q = x * x;
