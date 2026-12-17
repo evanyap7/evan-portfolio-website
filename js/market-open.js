@@ -51,8 +51,10 @@ async function build() {
   window.addEventListener('hashchange', () => {
     if (dialog.open) dialog.close();
   });
-  // Escape, the button, the backdrop and Back all end here.
+  // Escape, the button, the backdrop and Back all end here. The event comes on
+  // the next frame, so a window opened again before then keeps the page held.
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     document.documentElement.classList.remove('market-open');
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
