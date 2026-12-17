@@ -9,6 +9,7 @@ import {
   parseSeed, makeMarket, positions, strategyReturns, cumulative,
   sharpe, probabilisticSharpe, expectedMaxSharpe, deflatedSharpe, luckScore, futures,
 } from '../js/market-math.js';
+import { formatSharpe, formatScore } from '../js/market-game.js';
 
 const near = (actual, expected, tolerance = 1e-6) => assert.ok(
   Math.abs(actual - expected) <= tolerance,
@@ -233,4 +234,16 @@ test('luck looks better with every try, but no more convincing', (t) => {
 
   // The figures themselves, for comparing with the design's table.
   t.diagnostic(JSON.stringify({ measured, passed, averageSharpe, lost }));
+});
+
+// The game's figures: a score is rounded down, so 0.949 never shows as the
+// bar's 0.95, and a Sharpe ratio that rounds to nothing has no minus sign.
+test('figures never mislead by rounding', () => {
+  assert.equal(formatScore(0.949), '0.94');
+  assert.equal(formatScore(0.95), '0.95');
+  assert.equal(formatScore(0.29), '0.29');
+  assert.equal(formatScore(0.999), '0.99');
+  assert.equal(formatSharpe(-0.004), '0.00');
+  assert.equal(formatSharpe(-0.312), '−0.31');
+  assert.equal(formatSharpe(0.678), '0.68');
 });

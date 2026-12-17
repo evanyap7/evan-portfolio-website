@@ -1,0 +1,128 @@
+/* The market game (js/market-game.js) --------------------------------- */
+/* Drawn on the paper sheet's tokens only, so Dark, Light and Christmas all
+   work as they are. It fits any width from 288px to 760px: the sliders sit
+   side by side from 440px, by a container query, since the game's own width
+   is what matters, not the screen's. */
+.market {
+  container: market / inline-size;
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.market [hidden] { display: none; }
+/* The chart's first place, left empty while the reveal holds the chart. */
+.market__stage:empty { display: none; }
+
+/* The heading names the window it opens in. */
+.market__head { display: grid; gap: 10px; }
+.market__title { font: 900 clamp(30px, 8cqi, 46px)/0.95 var(--display); letter-spacing: -0.04em; color: var(--text); }
+.market__intro { margin-top: 6px; color: var(--text); font-weight: 500; }
+.market__how { max-width: 52ch; }
+.market__small { max-width: 52ch; font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+/* The chart --------------------------------------------------------- */
+.market__picture { display: grid; gap: 6px; margin: 0; }
+.market__plot { position: relative; padding-left: 44px; }
+.market__chart { width: 100%; height: clamp(180px, 42cqi, 300px); overflow: visible; }
+.market__chart :is(path, line) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.market__gridline { stroke: var(--line); stroke-width: 1; }
+.market__zero { stroke: var(--line-2); stroke-width: 1; }
+.market__ahead { fill: var(--line); opacity: 0.5; }
+.market__hold { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 4; stroke-linecap: butt; }
+.market__mine { stroke: var(--accent); stroke-width: 2.25; }
+.market__fan path { stroke: var(--accent); stroke-width: 1; opacity: 0.14; }
+/* The middle future stands out of the fan on a rim of the sheet's own colour. */
+.market__halo { stroke: var(--bg); stroke-width: 6; }
+.market__middle { stroke: var(--accent); stroke-width: 2.25; }
+
+/* The words around the chart are HTML, so they keep their size however
+   narrow the chart is drawn. */
+.market__scale, .market__years { font-size: 12px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.market__scale { position: absolute; inset: 0 auto 0 0; width: 38px; }
+.market__scale span { position: absolute; right: 0; translate: 0 -50%; white-space: nowrap; }
+.market__years { position: relative; height: 14px; margin-left: 44px; }
+.market__years span { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
+
+.market__key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 6px 0 0 44px; font-size: 14px; color: var(--text-2); }
+.market__swatch { display: inline-flex; align-items: center; gap: 8px; }
+.market__swatch::before { content: ""; width: 22px; border-top: 2.5px solid var(--accent); }
+.market__swatch--hold::before { border-top: 1.5px dashed var(--muted); }
+
+/* The fan of 100 next years wipes in from the left, once. */
+.market__future { animation: market-wipe 900ms var(--ease) both; }
+.market__future.is-still, :root.motion-paused .market__future { animation: none; }
+@keyframes market-wipe {
+  from { clip-path: inset(-2% 100% -2% 0); }
+  to { clip-path: inset(-2% 0 -2% 0); }
+}
+
+/* The sliders ------------------------------------------------------- */
+.market__controls { display: grid; gap: 14px; }
+.market__fresh { color: var(--text); font-weight: 500; }
+.market__sliders { display: grid; gap: 14px 28px; }
+@container market (min-width: 440px) {
+  .market__sliders { grid-template-columns: 1fr 1fr; }
+}
+.market__label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--text); font-weight: 500; }
+.market__days { font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 400; }
+
+/* There is no other range input on the site: a thin track, filled to the
+   thumb, in a box 44px tall. Focus rings the thumb as base.css rings any
+   control: 2px of --focus, 3px out. --at (0 to 1) is set by the script. */
+.market__range {
+  --thumb: 22px;
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at, 0));
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.market__range:focus-visible { outline: none; }
+.market__range:disabled { cursor: default; opacity: 0.45; }
+.market__range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill), var(--line-2) var(--fill)); }
+.market__range::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill), var(--line-2) var(--fill)); }
+.market__range::-webkit-slider-thumb { width: var(--thumb); height: var(--thumb); margin-top: calc(1.5px - var(--thumb) / 2); border: 0; border-radius: 50%; background: var(--text); -webkit-appearance: none; appearance: none; transition: scale 0.15s var(--ease-out); }
+.market__range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--text); }
+.market__range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus); }
+.market__range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus); }
+.market__range:active:not(:disabled)::-webkit-slider-thumb { scale: 1.12; }
+
+/* The figures ------------------------------------------------------- */
+.market__stats { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 24px; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
+.market__stat { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.market__stat--score { grid-column: 1 / -1; }
+.market__stat dd { margin: 0; }
+.market__name { color: var(--muted); font-size: 14px; }
+.market__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.market__value { font: 600 clamp(28px, 7cqi, 36px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+/* Room for a minus sign, so the note beside the best does not shift. */
+.market__stat--best .market__value { min-width: 2.6em; }
+.market__aside { font-size: 14px; color: var(--muted); }
+.market__aside.is-quiet { visibility: hidden; }
+.market__stat .market__small { margin-top: 4px; }
+.market__pass { max-width: 52ch; padding-left: 14px; border-left: 2px solid var(--accent); color: var(--text); }
+.market__lock { justify-self: start; }
+
+/* The reveal -------------------------------------------------------- */
+.market__reveal { display: grid; gap: 18px; scroll-margin-top: 16px; }
+.market__verdict { font: 600 clamp(22px, 5.4cqi, 30px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
+.market__reveal p { max-width: 56ch; }
+.market__next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
+
+/* The foot ---------------------------------------------------------- */
+.market__foot { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.market__how-it-works summary { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font-weight: 500; cursor: pointer; list-style: none; }
+.market__how-it-works summary::-webkit-details-marker { display: none; }
+.market__how-it-works summary::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.2s var(--ease-out); }
+.market__how-it-works[open] summary::before { rotate: 45deg; }
+.market__how-it-works p { max-width: 56ch; margin-bottom: 12px; font-size: 15px; }
+.market__seed { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color 200ms; }
+@media (hover: hover) { .market__seed:hover { text-decoration-color: currentColor; } }
