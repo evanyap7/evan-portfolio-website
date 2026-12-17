@@ -84,7 +84,7 @@ futures(market, lookback, hold)
 **Rules that the signatures do not settle:**
 - Random numbers: mulberry32, then Box-Muller. Simple daily returns are `0.01 * z`. Prices start at 100 and compound.
 - `positions`: the position for day `from + i` is decided on `prices[from + i]` against `prices[from + i - lookback]` when `i % hold === 0`, and otherwise carried. A tie is long. Day `t` earns `position * returns[t]`, the move from `prices[t]` to `prices[t + 1]`. Scored days start at `from = 250`.
-- Future `k` (0 to 99) uses its own stream seeded `seed * 1000 + k`, continues from the market's last price, and decides afresh on its first day.
+- One stream per market: mulberry32 seeded with the market number gives every move in order, the market's 1006 days, then future 0's 252, future 1's 252, up to future 99's. Future `k` (0 to 99) continues from the market's last price and decides afresh on its first day. Its moves do not depend on the setting or on earlier calls.
 - `lost` counts paths whose last cumulative value is below 0. `middle` is the index of the path ranked 51st by last value, lowest first.
 - The statistics port `sharpe`, `probabilistic_sharpe`, `expected_max_sharpe` and `deflated_sharpe` in `/Users/evanyap7/trading-agent/src/trading_agent/quant/stats.py` (read only). `tries` may be a fraction. The normal CDF and its inverse must be good to about 1e-9.
 - One deliberate difference: a standard deviation below 1e-12 counts as zero, so a constant series has a Sharpe of 0.

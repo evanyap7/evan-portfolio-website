@@ -39,27 +39,10 @@ export const newSeed = () => 1 + Math.floor(Math.random() * MAX_SEED);
 
 // ---- Random numbers ----
 
-// mulberry32's state only ever steps by one fixed constant, so every seed
-// starts somewhere on one shared cycle of 2^32 states, and two streams overlap
-// when their starts land within a stream's length of each other. Fed the raw
-// numbers, market 21836's future 30 (seed 21836030) replayed 252 of that
-// market's own days. murmur3's finaliser mixes each number one-to-one before
-// it becomes the state, which moves the starts to scattered places on the
-// cycle. It does not stop overlaps: counted over every market number when this
-// was written, 24 markets still have a future that repeats some of their own
-// days (19222's future 11 repeats days 427 to 678), and 569 have two futures
-// that share days.
-function mix(seed) {
-  let h = seed >>> 0;
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return (h ^ (h >>> 16)) >>> 0;
-}
-
 // mulberry32: a small, fast generator whose stream is fixed by its seed, so a
 // market number always gives the same market. Uniform on [0, 1).
 function mulberry32(seed) {
-  let a = mix(seed);
+  let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -68,8 +51,13 @@ function mulberry32(seed) {
   };
 }
 
-// Daily returns drawn from a bell curve (Box-Muller, one draw per two uniform
-// numbers). 1 - u keeps the logarithm away from zero.
+// The first `count` daily moves of a market number's one stream, drawn from a
+// bell curve (Box-Muller, one move per two uniform numbers; 1 - u keeps the
+// logarithm away from zero). Every move comes from this one stream in order:
+// the market's 1,006 days, then future 0's 252, future 1's, up to future 99's.
+// So a market and its futures never share a draw, which separately seeded
+// streams could: mulberry32 steps every seed along one shared cycle of 2^32
+// states.
 function dailyReturns(seed, count) {
   const uniform = mulberry32(seed);
   const out = new Float64Array(count);
@@ -281,24 +269,27 @@ export const luckScore = (returns, attempts) => deflatedSharpe(returns, effectiv
 // ---- The reveal ----
 
 // Runs a locked setting on 100 possible next years. Future k continues the
-// market from its last price on its own stream of returns (seed * 1000 + k, so
-// a market number replays the same futures), and the rule decides afresh on
-// its first day. Each path is the compounded return, from 0.
+// market from its last price with the next 252 moves of the market number's
+// stream after future k - 1's, and the rule decides afresh on its first day.
+// The moves are drawn again from the number on every call, so they never
+// depend on the setting or on earlier calls. Each path is the compounded
+// return, from 0.
 //   averageSharpe: the mean of the 100 annualised Sharpe ratios
 //   lost: how many paths end below 0
 //   middle: the index of the path ranked 51st by its end, lowest first
 export function futures(market, lookback, hold) {
   const today = market.prices.length - 1;
+  const ahead = dailyReturns(market.seed, WARMUP + SCORED + FUTURES * YEAR).subarray(WARMUP + SCORED);
   const paths = [];
   let sharpeSum = 0;
   for (let k = 0; k < FUTURES; k += 1) {
-    const ahead = dailyReturns(market.seed * 1000 + k, YEAR);
+    const year = ahead.subarray(k * YEAR, (k + 1) * YEAR);
     const prices = new Float64Array(today + 1 + YEAR);
     prices.set(market.prices);
-    prices.set(compound(market.prices[today], ahead).subarray(1), today + 1);
+    prices.set(compound(market.prices[today], year).subarray(1), today + 1);
     const held = positions(prices, lookback, hold, today, YEAR);
     const earned = new Float64Array(YEAR);
-    for (let i = 0; i < YEAR; i += 1) earned[i] = held[i] * ahead[i];
+    for (let i = 0; i < YEAR; i += 1) earned[i] = held[i] * year[i];
     paths.push(cumulative(earned));
     sharpeSum += sharpe(earned);
   }

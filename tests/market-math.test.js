@@ -60,21 +60,46 @@ test('the same number gives the same market and futures', () => {
   assert.deepEqual(futures(makeMarket(8231), 60, 21), futures(makeMarket(8231), 60, 21));
 });
 
-// Before the seeds were mixed (see mix in js/market-math.js), market 21836's
-// future 30 repeated that market's days 469 to 720 (of its 1,006). A path
-// holds each day's move times a position of 1 or -1, so sizes are compared,
-// with room for rounding.
-test("market 21836's futures do not replay its own days", () => {
-  const market = makeMarket(21836);
-  const sizes = Array.from(market.returns, Math.abs);
-  for (const path of futures(market, 60, 21).paths) {
-    const moves = [];
-    for (let i = 0; i < 252; i += 1) moves.push(Math.abs((1 + path[i + 1]) / (1 + path[i]) - 1));
-    for (let start = 0; start + 252 <= sizes.length; start += 1) {
-      const same = moves.every((move, i) => Math.abs(move - sizes[start + i]) < 1e-10);
-      assert.ok(!same, `a future repeats the market from day ${start}`);
-    }
+// Each day's move in a future, as a size: a path holds the move times a
+// position of 1 or -1, so only the size is the market's own.
+const sizes = (path) => Array.from({ length: path.length - 1 }, (_, i) => Math.abs((1 + path[i + 1]) / (1 + path[i]) - 1));
+const same = (a, b) => a.every((value, i) => Math.abs(value - b[i]) < 1e-10);
+
+// Seeded apart, future 30 of market 21836 once repeated that market's days 469
+// to 720 (of its 1,006), as did 19222's future 11 and 40747's future 25 under
+// another seeding. Drawn in order from the market's one stream, none can.
+test('no future repeats its market or another future', () => {
+  for (const seed of [21836, 19222, 40747]) {
+    const market = makeMarket(seed);
+    const days = Array.from(market.returns, Math.abs);
+    const years = futures(market, 60, 21).paths.map(sizes);
+    years.forEach((year, k) => {
+      for (let start = 0; start + 252 <= days.length; start += 1) {
+        assert.ok(!same(year, days.slice(start, start + 252)), `market ${seed}: future ${k} repeats days from ${start}`);
+      }
+      for (let other = 0; other < k; other += 1) {
+        assert.ok(!same(year, years[other]), `market ${seed}: futures ${other} and ${k} are equal`);
+      }
+    });
   }
+});
+
+test('the futures are the same whichever setting is locked in', () => {
+  const market = makeMarket(8231);
+  const slow = futures(market, 250, 63).paths.map(sizes);
+  const fast = futures(market, 5, 1).paths.map(sizes);
+  slow.forEach((year, k) => assert.ok(same(year, fast[k]), `future ${k} moved with the setting`));
+});
+
+test('the futures do not change with the calls before them', () => {
+  const market = makeMarket(8231);
+  const first = futures(market, 60, 21);
+  futures(market, 5, 1);
+  const again = futures(market, 60, 21);
+  // Compared value by value: a failing deepEqual on 25,300 numbers takes a
+  // minute to print its difference.
+  assert.deepEqual([again.averageSharpe, again.lost, again.middle], [first.averageSharpe, first.lost, first.middle]);
+  again.paths.forEach((path, k) => assert.ok(path.every((value, i) => value === first.paths[k][i]), `path ${k} changed`));
 });
 
 // Sharpe ratios do not change when returns are scaled, so nothing else here
