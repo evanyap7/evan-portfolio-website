@@ -1477,11 +1477,11 @@ export async function marketGame(win) {
     out.push(result('market: the hero’s button opens the window too, and a press on its backdrop closes it, with focus back on that button and the page where it was',
       Boolean(opened) && shut && doc.activeElement === hero && Math.abs(win.scrollY) <= 1,
       `opened ${Boolean(opened)}, closed ${shut}, focus on ${doc.activeElement?.textContent.trim().slice(0, 20)}, page at ${Math.round(win.scrollY)}`));
-    // A visitor's press on the sheet's button below would move focus there;
-    // the check's press does not, so the hero lets it go. Left on the hero,
-    // the next window would hand focus back to it as it closes, and the
-    // pinned hero brings itself into view when it gets focus (js/deck.js).
-    hero.blur();
+    // Focus is left on the hero's button. The sheet's button below is
+    // pressed without moving focus, as a Mac's Safari and Firefox press a
+    // button, so its window must still hand focus back to it, not to the
+    // hero, which would bring itself into view (js/deck.js) and scroll the
+    // page away: see "Close lets the page go" below.
   }
   if (!button) return out;
 
@@ -1661,9 +1661,11 @@ export async function marketGame(win) {
 
     // Closed and opened again: the page as it was, the attempts kept.
     const count = tries();
+    // Read after time enough for a smooth scroll to show itself.
     dialog.querySelector('[data-market-close]').click();
     await until(() => !root.classList.contains('market-open'), 1000);
-    const closed = { open: dialog.open, held: root.classList.contains('market-open'), focus: doc.activeElement === button, moved: Math.round(win.scrollY - at) };
+    await wait(800);
+    const closed = { open: dialog.open, held: root.classList.contains('market-open'), focus: doc.activeElement === button, moved: Math.round(win.scrollY - at), afterHero: Boolean(hero && room) };
     out.push(result('market: Close lets the page go and gives focus back to the button, where the page was', !closed.open && !closed.held && closed.focus && Math.abs(closed.moved) <= 1, JSON.stringify(closed)));
     button.click();
     await until(() => dialog.open, 2000);

@@ -76,6 +76,14 @@ const show = (dialog) => {
   const root = document.documentElement;
   root.style.setProperty('--scrollbar', `${window.innerWidth - root.clientWidth}px`);
   root.classList.add('market-open');
+  // A closing dialog may hand focus back to whatever had it as it opened,
+  // before the close handler can (Chrome does). Where a press does not focus
+  // its button (Safari and Firefox on a Mac, or a script's click), that
+  // could be the hero's button from an earlier visit, and a focused hero
+  // brings itself into view (js/deck.js), scrolling the page away. So the
+  // button that was pressed has focus as the window opens. (A replay link
+  // has none.)
+  if (opener?.isConnected) opener.focus({ preventScroll: true });
   dialog.showModal();
 };
 
