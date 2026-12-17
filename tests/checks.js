@@ -1376,6 +1376,291 @@ export async function moreIndex(win) {
   ];
 }
 
+// A file of the market game the page has fetched, if any.
+const marketFetched = (win) => win.performance.getEntriesByType('resource')
+  .map((entry) => entry.name).filter((name) => /\/js\/market-(game|math)\.js/.test(name));
+
+// The market game (js/market-game.js) in its window (js/market-open.js).
+// Nothing of it is there until a "Play the game" button is pressed: one on
+// the Trading System's sheet at every size, and one in the hero only where
+// the wide hero has room (at least 1024 wide, landscape and 650 tall, in a
+// browser with :has()). Opened from the sheet, the game is played through:
+// attempts, the best Sharpe, the sliders' words, 44px controls, the window's
+// fit, its lines in all three looks (at two sizes), closing and opening
+// again, the held page under a wheel, Lock in, Pause motion and another
+// market. The window is closed again at the end, for the checks after this.
+export async function marketGame(win) {
+  const doc = win.document;
+  const root = doc.documentElement;
+  const out = [];
+  out.push(result('market: nothing of the game is on the page or fetched before a press', !doc.querySelector('.market, .market-window') && marketFetched(win).length === 0, marketFetched(win).join(' ') || 'none'));
+
+  // The sheets: on the track each staged Mark has its own; off it the one
+  // sheet shows the Mark chosen, so Chaperone is chosen there and then the
+  // Trading System again. The index's rows inside a sheet are not the sheet.
+  const track = root.classList.contains('marks-track');
+  const own = (sheet, selector) => [...(sheet?.querySelectorAll(selector) ?? [])].filter((node) => !node.closest('.more__row'));
+  const sheetOf = (name) => [...doc.querySelectorAll('#work .paper')]
+    .find((sheet) => !track || sheet.querySelector('.paper__mark')?.textContent.includes(name));
+  const choose = async (i, name) => {
+    doc.querySelector(`#work .marks button[data-mark="${i}"]`)?.click();
+    return until(() => doc.getElementById('p-name')?.textContent.trim() === name, 2000);
+  };
+  let chaperone;
+  if (track) {
+    chaperone = sheetOf('Chaperone') ? own(sheetOf('Chaperone'), '[data-market-open]').length : -1;
+  } else {
+    chaperone = await choose(1, 'Chaperone') ? own(sheetOf('Chaperone'), '[data-market-open]').length : -1;
+    await choose(FIRST_MARK, 'Systematic Trading System');
+  }
+  const trading = (track || doc.getElementById('p-name')?.textContent.trim() === 'Systematic Trading System') ? sheetOf('Systematic Trading System') : null;
+  const pictures = own(trading, '.paper__shot img');
+  const plays = own(trading, '.paper__play [data-market-open]');
+  const button = plays[0];
+  const after = (a, b) => Boolean(a && b && a.compareDocumentPosition(b) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+  out.push(result('market: the Trading System’s sheet has its picture, then one play button; Chaperone’s has none',
+    pictures.length === 1 && plays.length === 1 && after(pictures[0], button) && chaperone === 0,
+    `track ${track}, ${pictures.length} pictures, ${plays.length} buttons, Chaperone ${chaperone}`));
+
+  // The hero's button, where it shows, is clear of everything around it. The
+  // pitch is measured by its words: its box runs down to make room for the button.
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  const hero = doc.querySelector('#top .hero__play');
+  const room = win.innerWidth >= WIDE && win.innerWidth > win.innerHeight && win.innerHeight >= 650 && win.CSS.supports('selector(:has(*))');
+  const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+  const words = (node) => {
+    const range = doc.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  };
+  if (!hero) {
+    out.push(result('market: the hero’s play button is there', false, 'missing'));
+  } else if (!room) {
+    out.push(result('market: the hero’s play button is hidden where the hero has no room for it', !shown(hero) && win.getComputedStyle(hero).display === 'none', win.getComputedStyle(hero).display));
+  } else {
+    const b = hero.getBoundingClientRect();
+    const around = [
+      ['portrait', doc.querySelector('#top .hero__portrait')],
+      ['pitch', doc.querySelector('#top .hero__lede')],
+      ...[...doc.querySelectorAll('#top .hero__actions .pill, #top .hero__proof a, #top .theme, #top .theme-cycle, #top [data-motion-toggle]')].filter(shown).map((el) => [el.textContent.trim().slice(0, 16) || el.className, el]),
+    ];
+    const hits = around.filter(([, el]) => !el || !clear(b, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what);
+    out.push(result('market: the hero’s play button shows, at least 44px tall and clear of the portrait, the pitch, the actions, the awards and the switches',
+      shown(hero) && b.height >= 44 && hits.length === 0,
+      `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}×${Math.round(b.height)}; over: ${hits.join(', ') || 'none'}`));
+  }
+  if (!button) return out;
+
+  // Pressed, as a visitor would, from where it is on the page.
+  button.scrollIntoView({ behavior: 'instant', block: 'center' });
+  await wait(300);
+  const at = win.scrollY;
+  const pageWidth = doc.body.getBoundingClientRect().width;
+  button.click();
+  const dialog = await until(() => doc.querySelector('dialog.market-window[open]'), 8000);
+  out.push(result('market: the sheet’s button opens one window, with focus in it and the page held where it was',
+    Boolean(dialog) && doc.querySelectorAll('.market-window').length === 1 && Boolean(dialog?.contains(doc.activeElement)) && root.classList.contains('market-open')
+      && Math.abs(doc.body.getBoundingClientRect().width - pageWidth) <= 0.5,
+    `${doc.querySelectorAll('.market-window').length} windows, focus on ${doc.activeElement?.textContent.trim().slice(0, 20)}, body ${pageWidth} to ${doc.body.getBoundingClientRect().width}`));
+  if (!dialog) return out;
+
+  const toggle = doc.querySelector('[data-menu] [data-motion-toggle]') ?? doc.querySelector('[data-motion-toggle]');
+  try {
+    const $ = (hook) => dialog.querySelector(`[data-market-${hook}]`);
+    const lookback = $('lookback');
+    const hold = $('hold');
+    const tries = () => $('tries')?.textContent.trim();
+    // A slider moved by hand ends in a change; both are sent.
+    const move = (input) => {
+      input.dispatchEvent(new win.Event('input', { bubbles: true }));
+      input.dispatchEvent(new win.Event('change', { bubbles: true }));
+    };
+    const set = (input, value) => {
+      input.value = String(value);
+      move(input);
+    };
+    const first = tries();
+    const home = Number(lookback.value);
+    set(lookback, home + 1);
+    const moved = tries();
+    set(lookback, home);
+    const back = tries();
+    out.push(result('market: attempts start at 1, a new setting counts once and going back to one is free', first === '1' && moved === '2' && back === '2', `${first}, ${moved}, ${back}`));
+
+    // Six settings not tried before, each set on both sliders at once.
+    const sharpe = () => Number($('best').textContent.trim().replace('−', '-'));
+    const bests = [sharpe()];
+    for (const [l, h] of [[0, 0], [2, 1], [8, 5], [6, 2], [1, 4], [7, 0]]) {
+      lookback.value = String(l);
+      hold.value = String(h);
+      move(hold);
+      bests.push(sharpe());
+    }
+    out.push(result('market: the best Sharpe never goes down while six more settings are tried',
+      bests.every((x, i) => Number.isFinite(x) && (i === 0 || x >= bests[i - 1])) && tries() === '8', `${bests.join(' ')}, ${tries()} attempts`));
+    const spoken = [lookback, hold].map((input) => input.getAttribute('aria-valuetext') ?? '');
+    out.push(result('market: both sliders say their place in days', spoken.every((text) => /\bdays?$/.test(text)), spoken.join(' | ')));
+    out.push(result('market: the figures read Best Sharpe ratio, Beats-luck score, Attempts, and the notes follow them',
+      after($('best'), $('score')) && after($('score'), $('tries')) && after($('tries'), dialog.querySelector('.market__notes'))));
+
+    // Every control shown in the window, now and in the reveal below.
+    const controls = () => [...dialog.querySelectorAll('input, button, summary, a')].filter(shown);
+    const small = () => controls().filter((node) => {
+      const box = node.getBoundingClientRect();
+      return box.height < 44 || (node.tagName === 'BUTTON' && box.width < 44);
+    }).map((node) => {
+      const box = node.getBoundingClientRect();
+      return `${node.textContent.trim().slice(0, 20) || node.className} ${Math.round(box.width)}×${Math.round(box.height)}`;
+    });
+    const tiny = small();
+
+    // Below 720 wide the window is the screen; wider, the page shows around it.
+    const box = dialog.getBoundingClientRect();
+    const fits = win.innerWidth < 720
+      ? box.left <= 0.5 && box.width >= win.innerWidth - 0.5 && box.height >= win.innerHeight - 0.5 && box.width <= win.innerWidth + 0.5
+      : box.left >= 15.5 && box.right <= win.innerWidth - 15.5;
+    const details = dialog.querySelector('details');
+    if (details) details.open = true;
+    dialog.scrollTop = dialog.scrollHeight;
+    await wait(100);
+    const last = controls().at(-1);
+    const end = last?.getBoundingClientRect();
+    const frame = dialog.getBoundingClientRect();
+    const reached = Boolean(details?.open && end) && end.top >= frame.top - 0.5 && end.bottom <= Math.min(frame.bottom, win.innerHeight) + 0.5;
+    out.push(result('market: the window fits the screen, with no sideways scroll, and its last control can be scrolled to with How this works open',
+      fits && dialog.scrollWidth <= dialog.clientWidth && reached,
+      `window ${Math.round(box.left)}–${Math.round(box.right)} × ${Math.round(box.height)} in ${win.innerWidth}×${win.innerHeight}, scroll ${dialog.scrollWidth} in ${dialog.clientWidth}, last "${last?.textContent.trim()}" ${Math.round(end?.top ?? 0)}–${Math.round(end?.bottom ?? 0)} in ${Math.round(frame.top)}–${Math.round(frame.bottom)}`));
+    if (details) details.open = false;
+    dialog.scrollTop = 0;
+
+    // The strategy's line against the window, and just holding drawn dashed,
+    // in each look at two sizes (Dark elsewhere), ending in Dark.
+    const luminance = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number)
+      .map((c) => c / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const lines = () => {
+      const stroke = win.getComputedStyle(dialog.querySelector('.market__mine')).stroke;
+      const ground = win.getComputedStyle(dialog).backgroundColor;
+      const [hi, lo] = [luminance(stroke), luminance(ground)].sort((x, y) => y - x);
+      const dash = win.getComputedStyle(dialog.querySelector('.market__hold')).strokeDasharray;
+      return { look: root.dataset.theme, value: (hi + 0.05) / (lo + 0.05), dash };
+    };
+    const full = [[1440, 800], [393, 852]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
+    const look = async (name) => {
+      doc.querySelector(`[data-menu] [data-theme-set="${name}"]`)?.click();
+      await until(() => root.dataset.theme === name && !root.classList.contains('theme-swap'), 5000);
+    };
+    const seen = [lines()];
+    try {
+      if (full) {
+        for (const name of ['light', 'xmas', 'dark']) {
+          await look(name);
+          seen.push(lines());
+        }
+      }
+    } finally {
+      if (full) await look('dark');
+      win.localStorage.setItem('theme', 'dark');
+    }
+    out.push(result('market: the strategy’s line at least 3:1 on the window, and just holding dashed, in every look checked',
+      seen.every((s) => s.value >= 3 && /\d/.test(s.dash)) && (!full || ['dark', 'light', 'xmas'].every((name) => seen.some((s) => s.look === name))) && root.dataset.theme === 'dark',
+      seen.map((s) => `${s.look} ${s.value.toFixed(2)}:1 dash ${s.dash}`).join(' | ')));
+
+    // Closed and opened again: the page as it was, the attempts kept.
+    const count = tries();
+    dialog.querySelector('[data-market-close]').click();
+    await until(() => !root.classList.contains('market-open'), 1000);
+    const closed = { open: dialog.open, held: root.classList.contains('market-open'), focus: doc.activeElement === button, moved: Math.round(win.scrollY - at) };
+    out.push(result('market: Close lets the page go and gives focus back to the button, where the page was', !closed.open && !closed.held && closed.focus && Math.abs(closed.moved) <= 1, JSON.stringify(closed)));
+    button.click();
+    await until(() => dialog.open, 2000);
+    out.push(result('market: opened again, the attempts are kept, in the same window', dialog.open && tries() === count && doc.querySelectorAll('.market-window').length === 1, `${tries()} of ${count}`));
+
+    // A wheel over the window, at its top and turned up, so the window cannot
+    // take it: js/glide.js must leave it alone with the page held.
+    dialog.scrollTop = 0;
+    const y = win.scrollY;
+    const wheel = new win.WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true });
+    dialog.querySelector('.market').dispatchEvent(wheel);
+    await wait(300);
+    const held = win.getComputedStyle(root).overflowY === 'hidden';
+    out.push(result('market: with the page held, a wheel over the window is not cancelled and the page does not move', held && !wheel.defaultPrevented && Math.abs(win.scrollY - y) <= 1,
+      `held ${held}, cancelled ${wheel.defaultPrevented}, page ${y} to ${win.scrollY}, glide on ${win.matchMedia('(hover: hover) and (pointer: fine)').matches}`));
+
+    // Lock in.
+    const number = $('seed')?.textContent.trim();
+    $('lock').click();
+    const reveal = $('reveal');
+    const heading = doc.getElementById(reveal?.getAttribute('aria-labelledby'));
+    const fan = dialog.querySelectorAll('.market__fan path').length;
+    const wiping = (dialog.querySelector('.market__future')?.getAnimations() ?? []).some((a) => a.playState === 'running');
+    const study = [...(reveal?.querySelectorAll('a') ?? [])].filter((a) => a.href.endsWith('case-studies/trading-agent.html'));
+    out.push(result('market: Lock in shows 100 futures and the middle one, stops the sliders, and focuses the reveal, which says there was nothing to find and links the case study',
+      fan === 100 && dialog.querySelectorAll('.market__middle').length === 1 && lookback.disabled && hold.disabled && Boolean(heading) && doc.activeElement === heading
+        && /nothing to find/.test(reveal.textContent) && study.length === 1,
+      `${fan} futures, disabled ${lookback.disabled} ${hold.disabled}, focus on ${doc.activeElement?.textContent.trim().slice(0, 30)}, ${study.length} case study links`));
+    tiny.push(...small());
+    out.push(result('market: every control in the window at least 44px tall, and every button 44px wide', tiny.length === 0, tiny.join(' | ') || `${controls().length} controls`));
+
+    // Another market starts again: attempts at 1, sliders back, no fan.
+    $('again').click();
+    const again = { tries: tries(), fan: dialog.querySelectorAll('.market__fan path').length, number: $('seed')?.textContent.trim(), free: !lookback.disabled && !hold.disabled };
+    set(lookback, Number(lookback.value) + 1);
+    again.after = tries();
+    out.push(result('market: Try another market starts again on a new one, with the sliders working and the fan gone',
+      again.tries === '1' && again.after === '2' && again.free && again.fan === 0 && Boolean(again.number) && again.number !== number,
+      `${JSON.stringify(again)}, was ${number}`));
+
+    // Locked in with Pause motion on, the fan is drawn still.
+    toggle?.click();
+    await until(() => root.classList.contains('motion-paused'), 1000);
+    $('lock').click();
+    const future = dialog.querySelector('.market__future');
+    const running = (future?.getAnimations() ?? []).filter((a) => a.playState === 'running').length;
+    out.push(result('market: with Pause motion on, the fan has no running animation', root.classList.contains('motion-paused') && Boolean(future) && running === 0,
+      `paused ${root.classList.contains('motion-paused')}, ${running} running (${wiping ? 'one' : 'none'} running without Pause)`));
+  } finally {
+    if (root.classList.contains('motion-paused')) toggle?.click();
+    win.localStorage.removeItem('motion');
+    if (dialog.open) dialog.querySelector('[data-market-close]')?.click();
+    await until(() => !root.classList.contains('market-open'), 1000);
+    win.scrollTo({ top: 0, behavior: 'instant' });
+    await wait(100);
+  }
+  return out;
+}
+
+// A replay link (/?seed=8231) opens the window on that market, with the
+// opening figures worked out here from the same maths and formats.
+export async function marketSeed(win) {
+  const doc = win.document;
+  const { makeMarket, strategyReturns, sharpe, luckScore, START } = await import('../js/market-math.js');
+  const { formatSharpe, formatScore } = await import('../js/market-game.js');
+  const returns = strategyReturns(makeMarket(8231), START.lookback, START.hold);
+  const want = { best: formatSharpe(sharpe(returns)), score: formatScore(luckScore(returns, 1)), tries: '1' };
+  const dialog = await until(() => doc.querySelector('dialog.market-window[open]'), 8000);
+  const read = (hook) => dialog?.querySelector(`[data-market-${hook}]`)?.textContent.trim();
+  const shows = { best: read('best'), score: read('score'), tries: read('tries') };
+  return [
+    result('replay: /?seed=8231 opens the window on market 8231', Boolean(dialog) && doc.documentElement.classList.contains('market-open') && read('seed') === 'Market 8231', read('seed') ?? 'no window'),
+    result('replay: it shows market 8231’s opening figures', shows.best === want.best && shows.score === want.score && shows.tries === want.tries, `shows ${JSON.stringify(shows)}, worked out ${JSON.stringify(want)}`),
+  ];
+}
+
+// Any other seed (/?seed=abc) opens nothing, fetches nothing of the game and
+// stays on the page.
+export async function marketNoSeed(win) {
+  const doc = win.document;
+  await wait(1000);
+  return [
+    result('replay: /?seed=abc opens no window and fetches nothing of the game',
+      !doc.querySelector('.market-window') && !doc.documentElement.classList.contains('market-open') && marketFetched(win).length === 0 && win.location.pathname === '/',
+      `${win.location.pathname}, fetched ${marketFetched(win).join(' ') || 'none'}`),
+  ];
+}
+
 // Contact's ending (js/finale.js): the hero's portrait at the foot of the last
 // sheet, suited up whole once it is on screen. It is a picture only, kept
 // whole on the sheet and clear of the words and links above or beside it.

@@ -196,9 +196,10 @@ html.market-open { overflow: hidden; padding-right: var(--scrollbar, 0px); }
   }
   /* A laptop's short screen: the raised pitch would crowd the foot of the
      name, so it sits closer to the button and its two parts closer
-     together. Where the name is set by the screen's height (a wide, short
-     screen), its type is also a step smaller as the screen gets shorter,
-     and its measure grows by as much, so it takes fewer lines, not more. */
+     together. From 12/7 wide (found by measuring: from there a short
+     screen leaves the pitch too little room under the name), its type is
+     also a step smaller as the screen gets shorter, and its measure grows
+     by as much, so it takes fewer lines, not more. */
   @media (min-width: 1024px) and (orientation: landscape) and (min-height: 650px) and (max-height: 799px) {
     #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 58px; }
     #top .box:has(> .hero__play:not([hidden])) .hero__ask { margin-top: 0.5em; }

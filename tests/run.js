@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -53,6 +53,9 @@ const EXTRA = [
   // The picker's names across the widths where they show, including either
   // side of 1280, where the buttons are narrowest for their names.
   ...[720, 852, 1024, 1152, 1279, 1280, 1440, 1920].map((width) => ({ width, height: 800, src: '/', names: ['pickerLabels'] })),
+  // The market game's replay link, and an address that is not one.
+  { width: 1440, height: 800, src: '/?seed=8231', names: ['marketSeed'] },
+  { width: 1440, height: 800, src: '/?seed=abc', names: ['marketNoSeed'] },
 ];
 
 // A frame that has not loaded, and had its fonts settle, by then is a failure.
@@ -67,7 +70,8 @@ function load(width, height, src) {
   const frame = document.createElement('iframe');
   frame.width = String(width);
   frame.height = String(height);
-  frame.src = `${path}?t=${Date.now()}${hash ? `#${hash}` : ''}`;
+  // A path with a query of its own (/?seed=8231) keeps it.
+  frame.src = `${path}${path.includes('?') ? '&' : '?'}t=${Date.now()}${hash ? `#${hash}` : ''}`;
   holder.append(frame);
   return new Promise((resolve) => {
     const timer = setTimeout(() => {

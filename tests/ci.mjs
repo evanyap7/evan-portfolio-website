@@ -94,6 +94,35 @@ try {
     if (!pass && code === 0) code = 1;
     await context.close();
   }
+
+  // The market game failing to load: a press on the Trading System's play
+  // button goes to the case study, where the bar chart is. A replay link,
+  // which nobody pressed, leaves the page where it is.
+  const market = [
+    { name: 'market game blocked, play button pressed', src: '/', press: '#work .paper__play [data-market-open]', lands: '/case-studies/trading-agent.html' },
+    { name: 'market game blocked, replay link opened', src: '/?seed=8231', lands: '/' },
+  ];
+  for (const fallback of market) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    await tab.route('**/js/market-game.js', (route) => route.abort());
+    await tab.goto(`http://localhost:${PORT}${fallback.src}`);
+    await tab.waitForTimeout(1500);
+    let pressed = false;
+    if (fallback.press) {
+      await tab.locator(fallback.press).first().click({ timeout: 10000 }).then(() => { pressed = true; }, () => {});
+      await tab.waitForURL(`**${fallback.lands}`, { timeout: 10000 }).catch(() => {});
+    } else {
+      await tab.waitForTimeout(3000);
+    }
+    const path = new URL(tab.url()).pathname;
+    const open = await tab.evaluate(() => Boolean(document.querySelector('.market-window[open]'))).catch(() => false);
+    const pass = path === fallback.lands && !open && (pressed || !fallback.press);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, ${fallback.name}: at ${path}${fallback.press ? `, pressed ${pressed}` : ''}, window open ${open}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
   await browser.close();
 } finally {
   server.kill();
