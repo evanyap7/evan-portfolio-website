@@ -1,4 +1,4 @@
-# Beat the market: design (approved by Evan, 2026-12-17, then made optional at his request)
+# Beat the market: design (approved by Evan, 2026-12-17, then made optional at Evan's request)
 
 ## Intent
 Visitors to evanyap.com can play with the decorations (the suit, the guitar, the snow) but not with the work.

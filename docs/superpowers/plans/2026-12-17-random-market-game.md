@@ -8,7 +8,7 @@
 
 **Tech Stack:** Plain ES modules, CSS and inline SVG. Tests use `node --test` and the existing browser suite. No new packages.
 
-**Spec:** `docs/superpowers/specs/2026-12-17-random-market-game-design.md` (approved by Evan, 2026-12-17, then made optional at his request). Read it with this plan.
+**Spec:** `docs/superpowers/specs/2026-12-17-random-market-game-design.md` (approved by Evan, 2026-12-17, then made optional at Evan's request). Read it with this plan.
 
 **Who does what:** A Fable 5.2 orchestrator runs the plan. Each task goes to a fresh Opus 5.5 subagent, and a different Opus 5.5 subagent reviews it before the next task starts. Tasks run in order: each uses the one before.
 
