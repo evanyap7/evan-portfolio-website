@@ -1,0 +1,225 @@
+/* The market game (js/market-game.js) --------------------------------- */
+/* Drawn on the paper sheet's tokens only, so Dark, Light and Christmas all
+   work as they are. It fits any width from 288px to 760px: the sliders sit
+   side by side from 440px, by a container query, since the game's own width
+   is what matters, not the screen's. */
+.market {
+  container: market / inline-size;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+
+.market [hidden] { display: none; }
+/* The chart's first place, left empty while the reveal holds the chart. */
+.market__stage:empty { display: none; }
+
+/* The heading names the window it opens in. */
+.market__head { display: grid; gap: 6px; }
+.market__title { margin-bottom: 4px; font: 900 clamp(28px, 6.4cqi, 42px)/0.95 var(--display); letter-spacing: -0.04em; color: var(--text); }
+.market__intro { color: var(--text); font-weight: 500; }
+.market__how { max-width: 60ch; }
+
+/* The chart --------------------------------------------------------- */
+.market__picture { display: grid; gap: 6px; margin: 0; }
+.market__plot { position: relative; padding-left: 44px; }
+/* Short enough that the chart, the sliders and the figures fit on a laptop's screen together. */
+.market__chart { width: 100%; height: clamp(168px, 28cqi, 212px); overflow: visible; }
+/* In the window on a wide screen, the chart also gives up height on a short
+   screen, so the whole Lock in button is in view as the window opens, and
+   again after another market, when the line saying so sits over the
+   sliders: the rest of the window, down to the foot of the button, takes
+   about 585px then. Below 700px tall the gaps close up too. */
+@media (min-width: 720px) {
+  .market-window .market__chart { height: clamp(120px, min(28cqi, 100vh - 585px), 212px); height: clamp(120px, min(28cqi, 100svh - 585px), 212px); }
+}
+@media (min-width: 720px) and (max-height: 699px) {
+  .market-window .market { gap: 14px; }
+}
+.market__chart :is(path, line) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.market__gridline { stroke: var(--line); stroke-width: 1; }
+.market__zero { stroke: var(--line-2); stroke-width: 1; }
+.market__ahead { fill: var(--line); opacity: 0.5; }
+.market__hold { stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 4 4; stroke-linecap: butt; }
+.market__mine { stroke: var(--accent); stroke-width: 2.25; }
+.market__fan path { stroke: var(--accent); stroke-width: 1; opacity: 0.14; }
+/* The middle future stands out of the fan on a rim of the sheet's own colour. */
+.market__halo { stroke: var(--bg); stroke-width: 6; }
+.market__middle { stroke: var(--accent); stroke-width: 2.25; }
+
+/* The words around the chart are HTML, so they keep their size however
+   narrow the chart is drawn. */
+.market__scale, .market__years { font-size: 12px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.market__scale { position: absolute; inset: 0 auto 0 0; width: 38px; }
+.market__scale span { position: absolute; right: 0; translate: 0 -50%; white-space: nowrap; }
+.market__years { position: relative; height: 14px; margin-left: 44px; }
+.market__years span { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
+
+.market__key { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 4px 0 0 44px; color: var(--text-2); }
+.market__swatch { display: inline-flex; align-items: center; gap: 8px; }
+.market__swatch::before { content: ""; width: 22px; border-top: 2.5px solid var(--accent); }
+.market__swatch--hold::before { border-top: 1.5px dashed var(--muted); }
+
+/* The fan of 100 next years wipes in from the left, once. */
+.market__future { animation: market-wipe 900ms var(--ease) both; }
+.market__future.is-still, :root.motion-paused .market__future { animation: none; }
+:root.motion-paused .market__range::-webkit-slider-thumb, :root.motion-paused .market__how-it-works summary::before { transition: none; }
+@keyframes market-wipe {
+  from { clip-path: inset(-2% 100% -2% 0); }
+  to { clip-path: inset(-2% 0 -2% 0); }
+}
+
+/* The sliders ------------------------------------------------------- */
+.market__controls { display: grid; gap: 10px; }
+.market__fresh { color: var(--text); font-weight: 500; }
+.market__sliders { display: grid; gap: 8px 28px; }
+@container market (min-width: 440px) {
+  .market__sliders { grid-template-columns: 1fr 1fr; }
+}
+.market__label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--text); font-weight: 500; }
+.market__days { font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 400; }
+
+/* There is no other range input on the site: a thin track, filled to the
+   thumb, in a box 44px tall. Focus rings the thumb as base.css rings any
+   control: 2px of --focus, 3px out. --at (0 to 1) is set by the script. */
+.market__range {
+  --thumb: 22px;
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at, 0));
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.market__range:focus-visible { outline: none; }
+.market__range:disabled { cursor: default; opacity: 0.45; }
+.market__range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill), var(--line-2) var(--fill)); }
+.market__range::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--text) var(--fill), var(--line-2) var(--fill)); }
+.market__range::-webkit-slider-thumb { width: var(--thumb); height: var(--thumb); margin-top: calc(1.5px - var(--thumb) / 2); border: 0; border-radius: 50%; background: var(--text); -webkit-appearance: none; appearance: none; transition: scale 0.15s var(--ease-out); }
+.market__range::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--text); }
+.market__range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus); }
+.market__range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus); }
+.market__range:active:not(:disabled)::-webkit-slider-thumb { scale: 1.12; }
+
+/* The figures ------------------------------------------------------- */
+/* One row: the two scores, then the attempts, lighter. Each figure is a
+   column of the row's grid (subgrid), so names, numbers and the notes
+   beside them line up, and a note's line is kept even while it is empty,
+   so nothing moves as the figures change. */
+.market__stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-rows: auto auto auto; gap: 0 20px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.market__stat { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }
+.market__stat dd { margin: 0; }
+.market__name { align-self: end; color: var(--muted); }
+.market__figure { display: contents; }
+.market__value { align-self: last baseline; font: 600 clamp(26px, 6.4cqi, 34px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.market__stat--tries .market__value { font-size: clamp(20px, 4.6cqi, 24px); font-weight: 500; }
+.market__aside { color: var(--muted); white-space: nowrap; }
+.market__aside.is-quiet { visibility: hidden; }
+/* Below 440px the notes beside the figures may take two lines: both are
+   kept, so the row's height never changes with the words in them. */
+@container market (max-width: 439px) {
+  .market__aside { min-height: 3em; white-space: normal; }
+}
+
+/* What the rule and the two scores mean, after the figures. */
+.market__notes { display: grid; gap: 10px; max-width: 64ch; color: var(--muted); line-height: 1.45; }
+.market__meanings { display: grid; gap: 10px; margin: 0; }
+.market__meanings dt { color: var(--text); font-weight: 500; }
+.market__meanings dd { margin: 0; }
+@container market (min-width: 440px) {
+  .market__meanings { grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; }
+  .market__meanings div { display: contents; }
+}
+.market__pass { max-width: 52ch; padding-left: 14px; border-left: 2px solid var(--accent); color: var(--text); }
+.market__lock { justify-self: start; }
+
+/* The reveal -------------------------------------------------------- */
+.market__reveal { display: grid; gap: 18px; }
+.market__verdict { font: 600 clamp(22px, 5.4cqi, 30px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
+.market__reveal p { max-width: 56ch; }
+.market__next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
+
+/* The foot ---------------------------------------------------------- */
+.market__foot { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.market__how-it-works summary { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font-weight: 500; cursor: pointer; list-style: none; }
+.market__how-it-works summary::-webkit-details-marker { display: none; }
+.market__how-it-works summary::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.2s var(--ease-out); }
+.market__how-it-works[open] summary::before { rotate: 45deg; }
+.market__how-it-works p { max-width: 60ch; margin-bottom: 12px; }
+.market__seed { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--muted); font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color 200ms; }
+@media (hover: hover) { .market__seed:hover { text-decoration-color: currentColor; } }
+
+/* The window it opens in (js/market-open.js) ------------------------- */
+/* A native dialog over the dimmed page, on the paper sheet's colours
+   (editions.css and themes.css list it with .paper). It is given its width,
+   since the game, a container, has none of its own, and it scrolls inside
+   itself, with the page behind held still. Its scrolling stays instant:
+   the game scrolls it and then measures where things landed. The page
+   keeps the width its scrollbar took (js/market-open.js measures it;
+   scrollbar-gutter would reserve one even where scrollbars are hidden). */
+html.market-open { overflow: hidden; padding-right: var(--scrollbar, 0px); }
+.market-window {
+  width: min(760px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 16px 24px 24px;
+  border: 0;
+  border-radius: var(--sheet);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 80px hsl(0 0% 0% / 0.45);
+}
+.market-window::backdrop { background: hsl(210 30% 4% / 0.62); }
+/* Close stays at the top right as the window scrolls, on the sheet's own
+   colour and a rim of it, so what passes under it never shows through or
+   touches its edge. It takes no room of its own: the heading starts beside
+   it and keeps clear of it. */
+.market-window__close { position: sticky; top: 0; z-index: 1; display: flex; margin: 0 0 -44px auto; background: var(--bg); box-shadow: 0 0 0 8px var(--bg); }
+.market-window .market__title { margin-right: 108px; }
+/* A phone's window is the whole screen. */
+@media (max-width: 719px) {
+  .market-window { width: 100%; height: 100%; max-height: none; padding: 12px 16px 24px; border-radius: 0; box-shadow: none; }
+}
+
+/* The ways in ------------------------------------------------------- */
+/* In the hero, a quiet outline at the foot of the pitch, across from the
+   theme switch; only where the wide hero has room for it (on a tall
+   screen the portrait fills the foot, and below 650px tall the raised
+   pitch would meet the name), and only once the script has shown it. The
+   pitch rises to make room, to the line the results end on across the
+   hero; a browser that cannot see the button from the pitch (:has) goes
+   without it, and keeps the sheet's. */
+#top .hero__play { display: none; }
+@supports selector(:has(*)) {
+  @media (min-width: 1024px) and (orientation: landscape) and (min-height: 650px) {
+    #top .hero__play:not([hidden]) { display: inline-flex; position: absolute; left: 0; bottom: 0; min-height: 46px; }
+    #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 62px; }
+    /* Christmas: above the drift, as the switches are. */
+    :root[data-theme="xmas"] #top .hero__play { bottom: 30px; }
+    :root[data-theme="xmas"] #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 92px; }
+  }
+  /* A laptop's short screen: the raised pitch would crowd the foot of the
+     name, so it sits closer to the button and its two parts closer
+     together. From a 12:7 aspect ratio (found by measuring: from there a
+     short screen leaves the pitch too little room under the name), its type
+     is also a step smaller as the screen gets shorter, and its measure
+     grows by as much, so it takes fewer lines, not more. */
+  @media (min-width: 1024px) and (orientation: landscape) and (min-height: 650px) and (max-height: 799px) {
+    #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 58px; }
+    #top .box:has(> .hero__play:not([hidden])) .hero__ask { margin-top: 0.5em; }
+    :root[data-theme="xmas"] #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 88px; }
+  }
+  @media (min-width: 1024px) and (min-aspect-ratio: 12 / 7) and (min-height: 650px) and (max-height: 799px) {
+    #top .box:has(> .hero__play:not([hidden])) .hero__lede { max-width: 21ch; font-size: clamp(20px, min(2.1vw, 3.4svh), 32px); }
+  }
+}
+/* On the Trading System's sheet, after the picture (projects.js). */
+.paper__play { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: clamp(28px, 3vw, 40px); padding-top: 20px; border-top: 1px solid var(--line); }
+.paper__play p { flex: 1 1 24ch; max-width: 40ch; margin: 0; font-size: var(--t-small); line-height: 1.45; color: var(--text-2); }

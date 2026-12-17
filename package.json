@@ -5,6 +5,7 @@
   "scripts": {
     "check": "for f in js/*.js tests/*.js tests/*.mjs tools/updater/*.js; do node --check \"$f\" || exit 1; done",
     "test:updater": "node --test tools/updater/*.test.js",
+    "test:market": "node --test tests/market-math.test.js",
     "check:browser": "node tests/ci.mjs",
     "prepare": "husky"
   },

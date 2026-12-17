@@ -112,6 +112,17 @@ export function initProjects() {
       figure.append(img, el('figcaption', p.shot.caption));
       links.after(figure);
     }
+    // The way into the market game (`play`), after the picture. Its button
+    // is found by js/market-open.js's one listener, so a copy works too.
+    links.parentElement.querySelector(':scope > .paper__play')?.remove();
+    if (p.play) {
+      const play = el('div', null, 'paper__play');
+      const button = el('button', 'Play the game', 'pill');
+      button.type = 'button';
+      button.dataset.marketOpen = '';
+      play.append(el('p', p.play), button);
+      (links.parentElement.querySelector(':scope > .paper__shot') ?? links).after(play);
+    }
     sheet.querySelector('.points').replaceChildren(...p.rows.map(([head, body]) => {
       const li = el('li');
       li.append(el('h4', head), el('p', body));

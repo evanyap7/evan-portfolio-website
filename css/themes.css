@@ -122,7 +122,7 @@
   --pane-edge: hsl(var(--h) 40% 30% / 0.25);
   --scrim: hsl(var(--h) 14% 91% / 0.8);
 }
-:root[data-theme="light"] :is(.slab--paper, .paper) {
+:root[data-theme="light"] :is(.slab--paper, .paper, .market-window) {
   --card: hsl(var(--h) 18% 94.5%);
   --card-top: hsl(var(--h) 18% 91.5%);
 }
@@ -198,7 +198,7 @@
   --berry-deep: hsl(354 76% 33%);
   scrollbar-color: hsl(var(--h) 26% 34%) var(--grey-950);
 }
-:root[data-theme="xmas"] :is(.slab--paper, .paper) {
+:root[data-theme="xmas"] :is(.slab--paper, .paper, .market-window) {
   --card: hsl(40 38% 95%);
   --card-top: hsl(40 46% 98%);
   --accent: hsl(354 74% 36%);

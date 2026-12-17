@@ -557,11 +557,13 @@ function create() {
       travel = 0;
       return;
     }
+    // A window open over the page (the market game's) is not the drift.
+    const covered = Boolean(event.target.closest?.('dialog'));
     if (rolling) {
-      if (event.clientY < H - 110 - rolling.r * 2) letGo();
+      if (covered || event.clientY < H - 110 - rolling.r * 2) letGo();
       return;
     }
-    if (event.clientY < H - ground(event.clientX) - 20) {
+    if (covered || event.clientY < H - ground(event.clientX) - 20) {
       travel = 0;
       return;
     }
@@ -583,9 +585,10 @@ function create() {
   on(document.documentElement, 'mouseleave', letGo);
 
   // A tap or click on the drift packs a ball there, where nothing else
-  // would have answered the click.
+  // would have answered the click. A window over the page, and its
+  // backdrop, are not the drift.
   on(window, 'click', (event) => {
-    if (event.target.closest?.('a, button, input, textarea, select, label, summary, .snowfield')) return;
+    if (event.target.closest?.('a, button, input, textarea, select, label, summary, dialog, .snowfield')) return;
     const top = H - ground(event.clientX);
     if (event.clientY < top - 12) return;
     const ball = make(event.clientX, top - 6, MIN_R);

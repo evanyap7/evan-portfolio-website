@@ -6,13 +6,16 @@
 // drawn from the project's own material: its file in img/art and where to
 // centre the crop on a narrow screen. `shot` is a picture of the project itself,
 // where there is one: its file in img/previews, a caption, what it shows and,
-// unless it is 1440 by 900, its `size` (a tall one is set narrower). A Mark with a `stage` has a stage of its
+// unless it is 1440 by 900, its `size` (a tall one is set narrower). `play` is the line
+// beside a "Play the game" button under the picture, which opens the market game
+// (js/market-open.js); only the Trading System has one. A Mark with a `stage` has a stage of its
 // own in the chapter, in that order (the Trading System opens it); the rest are listed in
 // the index below the last stage, which is where a new Mark goes.
 export const MARKS = [
   { mark: 'I', stage: 1, name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
     art: { file: 'trading.svg', focus: '37% 50%' },
     shot: { file: 'trading-returns.svg', size: [640, 230], caption: 'The 2024 backtest: no edge over buying the index.', alt: 'A bar chart of 2024 backtest returns. Buying the index, SPY, returned 25.6%. The momentum baseline returned 24.7% and the LLM agent, since removed, 20.3%.' },
+    play: 'Can you beat the market? A quick game about luck. No finance knowledge needed.',
     chips: [['279', 'automated tests, run in CI on every push'], ['4', 'ideas tested for an edge'], ['0.65', 'best deflated Sharpe ratio, against a bar of about 0.95']],
     blurb: 'A trading system for my small Webull account. I tested four ideas for beating the market, including a Claude agent. None of them beat just holding the S&P 500, so I hit the kill switch.',
     line: ['I tried four ways to beat the market. ', 'None', ' of them did.'], sub: 'No AI can size or place an order. Plain code does that, inside risk limits only I can change.',

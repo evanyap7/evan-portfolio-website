@@ -18,6 +18,10 @@ jobs:
       - run: npm ci
       # Same fast gate as the pre-commit hook: JS syntax.
       - run: npm run check
+      # The random market game's maths (about a second). A synchronous endless
+      # loop is out of reach of node's own test timeout, so this stops it.
+      - run: npm run test:market
+        timeout-minutes: 5
       # --no-install runs the locked playwright-core from npm ci, so the browser
       # it downloads is the build the suite launches. A bare `npx playwright`
       # fetched the newest Playwright, whose browser the locked one cannot find.
