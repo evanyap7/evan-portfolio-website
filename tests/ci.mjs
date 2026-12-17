@@ -97,7 +97,8 @@ try {
 
   // The market game failing to load: a press on the Trading System's play
   // button goes to the case study, where the bar chart is. A replay link,
-  // which nobody pressed, leaves the page where it is.
+  // which nobody pressed, leaves the page where it is. Each must have asked
+  // for the game and been refused, or it proves nothing.
   const market = [
     { name: 'market game blocked, play button pressed', src: '/', press: '#work .paper__play [data-market-open]', lands: '/case-studies/trading-agent.html' },
     { name: 'market game blocked, replay link opened', src: '/?seed=8231', lands: '/' },
@@ -106,7 +107,11 @@ try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
     const tab = await context.newPage();
-    await tab.route('**/js/market-game.js', (route) => route.abort());
+    let blocked = false;
+    await tab.route('**/js/market-game.js', (route) => {
+      blocked = true;
+      return route.abort();
+    });
     await tab.goto(`http://localhost:${PORT}${fallback.src}`);
     await tab.waitForTimeout(1500);
     let pressed = false;
@@ -118,8 +123,33 @@ try {
     }
     const path = new URL(tab.url()).pathname;
     const open = await tab.evaluate(() => Boolean(document.querySelector('.market-window[open]'))).catch(() => false);
-    const pass = path === fallback.lands && !open && (pressed || !fallback.press);
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, ${fallback.name}: at ${path}${fallback.press ? `, pressed ${pressed}` : ''}, window open ${open}`);
+    const pass = blocked && path === fallback.lands && !open && (pressed || !fallback.press);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, ${fallback.name}: game asked for ${blocked}, at ${path}${fallback.press ? `, pressed ${pressed}` : ''}, window open ${open}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // A real Escape key, which the checks in the page cannot send, closes the
+  // game's window, and focus goes back to the button that opened it.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    await tab.goto(`http://localhost:${PORT}/`);
+    await tab.waitForTimeout(1500);
+    const button = tab.locator('#work .paper__play [data-market-open]').first();
+    const opened = await button.click({ timeout: 10000 })
+      .then(() => tab.waitForSelector('dialog.market-window[open]', { timeout: 10000 }))
+      .then(() => true, () => false);
+    await tab.keyboard.press('Escape');
+    await tab.waitForTimeout(500);
+    const state = await tab.evaluate(() => ({
+      open: Boolean(document.querySelector('.market-window[open]')),
+      held: document.documentElement.classList.contains('market-open'),
+      focus: document.activeElement?.matches('#work .paper__play [data-market-open]') ?? false,
+    }));
+    const pass = opened && !state.open && !state.held && state.focus;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} market game, Escape key: opened ${opened}, window open ${state.open}, page held ${state.held}, focus back on the button ${state.focus}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
