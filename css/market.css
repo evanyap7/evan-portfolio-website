@@ -28,6 +28,17 @@
 .market__plot { position: relative; padding-left: 44px; }
 /* Short enough that the chart, the sliders and the figures fit on a laptop's screen together. */
 .market__chart { width: 100%; height: clamp(168px, 28cqi, 212px); overflow: visible; }
+/* In the window on a wide screen, the chart also gives up height on a short
+   screen, so the whole Lock in button is in view as the window opens, and
+   again after another market, when the line saying so sits over the
+   sliders: the rest of the window, down to the foot of the button, takes
+   about 585px then. Below 700px tall the gaps close up too. */
+@media (min-width: 720px) {
+  .market-window .market__chart { height: clamp(120px, min(28cqi, 100vh - 585px), 212px); height: clamp(120px, min(28cqi, 100svh - 585px), 212px); }
+}
+@media (min-width: 720px) and (max-height: 699px) {
+  .market-window .market { gap: 14px; }
+}
 .market__chart :is(path, line) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .market__gridline { stroke: var(--line); stroke-width: 1; }
 .market__zero { stroke: var(--line-2); stroke-width: 1; }
@@ -129,7 +140,7 @@
 .market__lock { justify-self: start; }
 
 /* The reveal -------------------------------------------------------- */
-.market__reveal { display: grid; gap: 18px; scroll-margin-top: 16px; }
+.market__reveal { display: grid; gap: 18px; }
 .market__verdict { font: 600 clamp(22px, 5.4cqi, 30px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
 .market__reveal p { max-width: 56ch; }
 .market__next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
@@ -196,10 +207,10 @@ html.market-open { overflow: hidden; padding-right: var(--scrollbar, 0px); }
   }
   /* A laptop's short screen: the raised pitch would crowd the foot of the
      name, so it sits closer to the button and its two parts closer
-     together. From 12/7 wide (found by measuring: from there a short
-     screen leaves the pitch too little room under the name), its type is
-     also a step smaller as the screen gets shorter, and its measure grows
-     by as much, so it takes fewer lines, not more. */
+     together. From a 12:7 aspect ratio (found by measuring: from there a
+     short screen leaves the pitch too little room under the name), its type
+     is also a step smaller as the screen gets shorter, and its measure
+     grows by as much, so it takes fewer lines, not more. */
   @media (min-width: 1024px) and (orientation: landscape) and (min-height: 650px) and (max-height: 799px) {
     #top .box:has(> .hero__play:not([hidden])) .hero__lede { padding-bottom: 58px; }
     #top .box:has(> .hero__play:not([hidden])) .hero__ask { margin-top: 0.5em; }

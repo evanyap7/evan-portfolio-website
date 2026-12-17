@@ -1,9 +1,10 @@
 // "Beat the market" (js/market-game.js) opens in a window over the page from
 // any "Play the game" button ([data-market-open]): one in the hero on a wide
 // screen, and one on the Trading System's sheet (projects.js). The game is
-// optional, so nothing of it is fetched until a button is pressed or a
-// replay link (/?seed=8231) is opened. The window is built once and kept:
-// closing it and opening it again keeps the market and its attempts.
+// optional, so the game itself (its maths and interface) is fetched only
+// when a button is pressed or a replay link (/?seed=8231) is opened. The
+// window is built once and kept: closing it and opening it again keeps the
+// market and its attempts.
 
 // Where the bar chart and the same lesson are, if the game cannot load.
 const CASE_STUDY = 'case-studies/trading-agent.html';
@@ -45,7 +46,12 @@ async function build() {
     if (downOutside && outside(dialog, event)) dialog.close();
     downOutside = false;
   });
-  // Escape, the button and the backdrop all end here.
+  // Back, or any other change of the address's #, moves the page behind the
+  // window, so the window closes with it.
+  window.addEventListener('hashchange', () => {
+    if (dialog.open) dialog.close();
+  });
+  // Escape, the button, the backdrop and Back all end here.
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('market-open');
     if (opener?.isConnected) opener.focus({ preventScroll: true });

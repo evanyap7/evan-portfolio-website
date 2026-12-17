@@ -39,6 +39,7 @@ const hundredthsDown = (x) => Math.floor(x * 100 + 1e-9) / 100;
 export const formatScore = (x) => hundredthsDown(x).toFixed(2);
 
 const days = (n) => (n === 1 ? '1 day' : `${n} days`);
+const attempts = (n) => (n === 1 ? '1 attempt' : `${n} attempts`);
 
 // A whole-percent change, as the chart's words say it.
 const percent = (x) => {
@@ -79,12 +80,10 @@ export function createGame({ seed }) {
   const root = el('div', { class: 'market' });
 
   const title = el('h2', { class: 'market__title', id: `${id}-title` }, 'Can you beat this market?');
+  const intro = el('p', { class: 'market__intro' }, 'A quick game about luck. No finance knowledge needed.');
+  const how = el('p', { class: 'market__how' }, 'Move the sliders to find a trading rule that makes money on these simulated prices. Then lock it in.');
   const head = el('div', { class: 'market__head' });
-  head.append(
-    title,
-    el('p', { class: 'market__intro' }, 'A quick game about luck. No finance knowledge needed.'),
-    el('p', { class: 'market__how' }, 'Move the sliders to find a trading rule that makes money on these simulated prices. Then lock it in.'),
-  );
+  head.append(title, intro, how);
 
   // The chart: a gutter of percentages, the plot, the years under it, a key.
   const chart = draw('svg', {
@@ -135,9 +134,11 @@ export function createGame({ seed }) {
   controls.append(note, sliders);
 
   // The three figures sit in one row under the sliders, so they can be
-  // watched while dragging. What the rule and the two scores mean follows
-  // them, each headed by its figure's name and tied to it for a screen
-  // reader by aria-describedby.
+  // watched while dragging, and the button follows them, so it is in view
+  // as the window opens on a laptop's screen. The pass line comes after the
+  // button, so appearing never moves it. What the rule and the two scores
+  // mean comes last, each headed by its figure's name and tied to it for a
+  // screen reader by aria-describedby.
   const stat = (name, label, aside, meaning) => {
     const box = el('div', { class: `market__stat market__stat--${name}` });
     const value = el('span', { class: 'market__value', [`data-market-${name}`]: '' });
@@ -165,7 +166,7 @@ export function createGame({ seed }) {
     meanings.append(row);
   });
   notes.append(
-    el('p', { id: `${id}-rule` }, 'The rule: if the price rose over the look-back, bet on a rise. If it fell, bet on a fall.'),
+    el('p', { id: `${id}-rule` }, 'The rule: if the price rose over the look-back, bet on a rise. If it fell, bet on a fall. Keep that bet for the hold, then decide again.'),
     meanings,
   );
   const pass = el('p', { class: 'market__pass', 'data-market-pass': '', hidden: '' },
@@ -194,7 +195,7 @@ export function createGame({ seed }) {
     'The beats-luck score is the deflated Sharpe ratio, from Bailey and López de Prado. It asks whether your best result is better than the best you would expect from luck after that many tries.',
     'Settings next to each other are nearly the same bet, so I count 10 attempts as about 4 separate tries. I set that by simulating thousands of random markets.',
     'My 0.65 is a related test, not the same one. It was trend following on 25 ETFs, scored on data the settings had not seen. I counted 36 full tries, and took the spread from that run’s 6 variants.',
-    'This is one simulated market, with no trading costs and no crashes. It shows how searching finds luck. It does not show that trend following fails.',
+    'This is one simulated market, with no trading costs and no crashes. Each day’s move was drawn on its own, with no link to the days before and no drift. It shows how searching finds luck. It does not show that trend following fails.',
   ].forEach((words) => details.append(el('p', {}, words)));
   const address = el('a', { class: 'market__seed', 'data-market-seed': '' });
   const foot = el('div', { class: 'market__foot' });
@@ -202,30 +203,24 @@ export function createGame({ seed }) {
 
   const status = el('p', { class: 'visually-hidden', role: 'status', 'data-market-status': '' });
 
-  root.append(head, figureHome, controls, stats, notes, pass, lock, reveal, foot, status);
+  root.append(head, figureHome, controls, stats, lock, pass, notes, reveal, foot, status);
+
+  // What the reveal replaces: the search, and the words about it. (The pass
+  // line is hidden with them, and shown again by the figures.)
+  const search = [intro, how, controls, stats, lock, notes];
 
   // -- Scrolling --
-  // The game scrolls inside whatever holds it (the window it opens in), and
-  // only that: scrolling the page behind could move it while it is held.
-  // With nothing scrollable around the game, nothing moves.
-  const holder = () => {
+  // The game takes whatever holds it (the window it opens in) back to its
+  // top, and only that: scrolling the page behind could move it while it
+  // is held. With nothing scrollable around the game, nothing moves.
+  function toTop() {
     for (let node = root.parentElement; node; node = node.parentElement) {
       const { overflowY } = getComputedStyle(node);
-      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+      if (overflowY === 'auto' || overflowY === 'scroll') {
+        node.scrollTop = 0;
+        return;
+      }
     }
-    return null;
-  };
-  // Scrolls `node` to the top of the holder, less its scroll-margin-top,
-  // then, if `keep` is given and is below the holder's foot, up as far as
-  // it takes to show `keep` too.
-  function bringUp(node, keep) {
-    const box = holder();
-    if (!box) return;
-    const top = () => box.getBoundingClientRect().top;
-    box.scrollTop += node.getBoundingClientRect().top - top() - parseFloat(getComputedStyle(node).scrollMarginTop || 0);
-    if (!keep) return;
-    const short = keep.getBoundingClientRect().bottom - (top() + box.clientHeight);
-    if (short > 0) box.scrollTop += short + 8;
   }
 
   // -- The game --
@@ -249,7 +244,7 @@ export function createGame({ seed }) {
     for (const v of held) { if (v < low) low = v; if (v > high) high = v; }
     state = { market, results, held, low, high, seen: new Set(), best: null, current: null, ahead: null };
     address.href = `/?seed=${number}`;
-    address.textContent = `Market ${number}`;
+    address.textContent = `Link to market ${number}`;
   }
 
   // x and y in the chart's units, over `total` days and the range low..high.
@@ -335,7 +330,7 @@ export function createGame({ seed }) {
     const { current, best: top } = state;
     const luck = luckScore(top.returns, state.seen.size);
     status.textContent = `Look back ${days(current.lookback)}, hold for ${days(current.hold)}: Sharpe ratio ${formatSharpe(current.sharpe)}. `
-      + `Best ${formatSharpe(top.sharpe)} after ${state.seen.size} ${state.seen.size === 1 ? 'attempt' : 'attempts'}. Beats-luck score ${formatScore(luck)}.`;
+      + `Best ${formatSharpe(top.sharpe)} after ${attempts(state.seen.size)}. Beats-luck score ${formatScore(luck)}.`;
   }
 
   // A new market drawn from scratch, on the opening setting.
@@ -351,8 +346,10 @@ export function createGame({ seed }) {
   }
 
   // The best setting runs on 100 possible next years, each continuing from
-  // where its line ended. The chart moves under the reveal's heading, so the
-  // words and the fan are seen together.
+  // where its line ended. The reveal replaces the search: the intro, the
+  // sliders, the figures and the notes go, the chart moves under the
+  // reveal's heading, so the words and the fan are seen together, and the
+  // window goes back to its top.
   function lockIn() {
     const top = state.best;
     lookback.input.value = LOOKBACKS.indexOf(top.lookback);
@@ -391,28 +388,31 @@ export function createGame({ seed }) {
     state.ahead = { node: future, end: run.paths[run.middle][YEAR], lost: run.lost };
     describe();
 
-    outcome.textContent = `Your best setting had a Sharpe ratio of ${formatSharpe(top.sharpe)}. `
+    const tried = state.seen.size;
+    outcome.textContent = `Your best setting had a Sharpe ratio of ${formatSharpe(top.sharpe)} and a beats-luck score of ${formatScore(luckScore(top.returns, tried))} after ${attempts(tried)}. `
       + `Over ${FUTURES} possible next years it averaged ${formatSharpe(run.averageSharpe)}, and lost money in ${run.lost} of them.`;
     revealStage.append(figure);
-    lock.hidden = true;
+    for (const node of search) node.hidden = true;
+    pass.hidden = true;
     note.hidden = true;
     reveal.hidden = false;
     lookback.input.setAttribute('aria-describedby', `${id}-rule`);
     revealTitle.focus({ preventScroll: true });
-    bringUp(reveal);
+    toTop();
   }
 
   function anotherMarket() {
     state.ahead?.node.remove();
     figureHome.append(figure);
     reveal.hidden = true;
-    lock.hidden = false;
+    for (const node of search) node.hidden = false;
     lookback.input.disabled = false;
     hold.input.disabled = false;
     note.hidden = false;
+    status.textContent = '';
     lookback.input.setAttribute('aria-describedby', `${id}-fresh ${id}-rule`);
     start(newSeed());
-    bringUp(figure, lookback.input);
+    toTop();
     lookback.input.focus({ preventScroll: true });
   }
 

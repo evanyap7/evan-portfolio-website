@@ -45,15 +45,19 @@ The bar chart stays where it is. Closing the window goes back to the same place 
  [ Lock in my best ]
 ```
 
-After the button:
+After the button, the reveal replaces the search: the intro, the sliders, the figures and the notes under them
+go, and the window goes back to its top.
 
 ```
+ Can you beat this market?
+
  These prices were random. There was nothing to find.
 
  [ chart: the 3 years, then 100 possible next years fanning out ]
 
- Your best setting had a Sharpe ratio of 0.68. Over 100 possible
- next years it averaged 0.01, and lost money in 51 of them.
+ Your best setting had a Sharpe ratio of 0.68 and a beats-luck
+ score of 0.55 after 10 attempts. Over 100 possible next years it
+ averaged 0.01, and lost money in 51 of them.
 
  I checked my own signals for luck too. After 36 tries, my best
  scored 0.65. It needed about 0.95.
@@ -61,6 +65,7 @@ After the button:
  [ Read the case study -> ]   Try another market
 
  > How this works
+ Link to market 8231
 ```
 
 The numbers above are examples. The game works out every visitor figure live; only 36, 0.65 and 0.95 are fixed.
@@ -84,14 +89,21 @@ The numbers above are examples. The game works out every visitor figure live; on
    are nearly the same bet, so 10 attempts count as about 4 separate tries, and all 54 as about 11. It was fitted by
    simulation so that a typical lucky result scores about 0.5 however many settings are tried. It is a port of `deflated_sharpe` in the trading repo's `quant/stats.py`.
 7. **Locking in.** The button is always available and uses the best setting found, not the one on screen. The
-   sliders then stop changing anything until a new market starts.
+   sliders then stop changing anything until a new market starts. It comes straight after the figures, before the
+   notes on what they mean, so the whole button is in view as the window opens on a laptop's screen (1024x768,
+   1280x720, 1366x768, 1440x800, 1536x864, and 1280x650 too). The pass line comes after the button, so appearing
+   never moves it.
 8. **The reveal.** Continue the same market 100 times for 252 days each and run the locked setting on every one,
    starting with a fresh decision. Show all 100 faintly and the middle path strongly. Report the average Sharpe
-   ratio and how many lost money (a final return below zero).
+   ratio and how many lost money (a final return below zero). The reveal replaces the search: what stays, in order,
+   is the title, the verdict, the chart with its futures, the words (which give the best Sharpe ratio, its
+   beats-luck score and the attempts, since the figures go), the two buttons, How this works and the market's
+   link.
 9. **Another market.** Offered only after the reveal, so nobody can shop for a lucky market mid-game. It draws a
-   new market and starts attempts again at 1, with a line saying so.
-10. **Which market.** A new random one on each page load. Its number is shown as a link (`/?seed=8231`)
-    that replays the same market and the same 100 futures. An invalid number is ignored.
+   new market and starts attempts again at 1, with a line saying so. The search comes back, with the window at its
+   top and focus on the first slider.
+10. **Which market.** A new random one on each page load. Its number is shown as a link, "Link to market 8231"
+    (`/?seed=8231`), that replays the same market and the same 100 futures. An invalid number is ignored.
 
 ## Why these settings
 Measured over 3,000 simulated markets, trying settings in random order:
@@ -118,6 +130,8 @@ because returns compound).
 ## Copy
 Plain words and no em dashes. The lines in the two sketches are the proposed copy, plus:
 
+- **The rule:** "The rule: if the price rose over the look-back, bet on a rise. If it fell, bet on a fall. Keep
+  that bet for the hold, then decide again."
 - **Under the score:** "How sure we can be that this beats the best that luck alone would usually show after this
   many attempts. It is not the chance your strategy works."
 - **If the score reaches 0.95:** "That passes the bar, and it can still be luck. On a first try, about 1 random
@@ -128,15 +142,16 @@ Plain words and no em dashes. The lines in the two sketches are the proposed cop
     a figure set by simulation;
   - Evan's 0.65 is a related test, not the same one. It was trend following on 25 ETFs, scored on data the settings
     had not seen and counted as 36 full trials, with the spread taken from the 6 trend variants in that run;
-  - this is one simulated market with no costs or crashes. It shows how searching finds luck. It does not show
-    that trend following fails.
+  - this is one simulated market with no costs or crashes. Each day's move was drawn on its own, with no link to
+    the days before and no drift. It shows how searching finds luck. It does not show that trend following fails.
 
 ## Constraints
 - Plain ES modules and CSS, no new library and no three.js. Works at 320px wide, with no sideways scroll.
-- **Loading:** nothing of the game is fetched until a button is pressed. If it cannot load, the button goes to the
-  case study, where the bar chart is.
-- **The window:** a native `<dialog>`. It closes with its button, Escape or a press outside it, and focus returns to
-  the button that opened it. The page behind does not scroll. Closing and opening again keeps the attempts.
+- **Loading:** the game itself (its maths and interface) is fetched only when a button is pressed or a replay link
+  is opened; only the small script for the buttons and the stylesheet load with the page. If it cannot load, the
+  button goes to the case study, where the bar chart is.
+- **The window:** a native `<dialog>`. It closes with its button, Escape, a press outside it or Back (any change
+  of the address's #, which moves the page behind it), and focus returns to the button that opened it. The page behind does not scroll. Closing and opening again keeps the attempts.
 - **Height:** the window scrolls inside itself when it does not fit, so nothing is ever cut off.
 - **A replay link** (`/?seed=8231`) opens the game on that market. No other address opens it.
 - **Colours:** the paper sheet's own tokens, so Dark, Light and Christmas all work without a theme event. SVG, not
@@ -162,7 +177,7 @@ Plain words and no em dashes. The lines in the two sketches are the proposed cop
 - `npm run check`, then `npm run check:browser`, plus the CI browser run described in `CLAUDE.md`.
 
 ## Approaches considered
-- **A. Evan's real results:** flip through the settings he tested. All real, but closer to a report than a game.
+- **A. Evan's real results:** flip through the settings Evan tested. All real, but closer to a report than a game.
 - **B. A random market (picked by Evan, 2026-12-17):** the strongest surprise, and it needs no data or server.
 - **C. Both:** the most complete, and much more work. A can still be added to the case study later.
 
