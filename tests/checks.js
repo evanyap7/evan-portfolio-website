@@ -40,6 +40,14 @@ const drawn = (win, ms = 60000) => Promise.race([
   new Promise((done) => { win.requestAnimationFrame(() => setTimeout(() => done(true))); }),
   wait(ms).then(() => false),
 ]);
+// The game's window has shut and the page is let go. Chrome sends a dialog's
+// `close` on the next frame, and the hero brings itself into view a frame
+// after it has focus (js/deck.js), so this waits for frames too.
+const letGo = async (win, dialog) => {
+  const shut = await until(() => !dialog.open && !win.document.documentElement.classList.contains('market-open'), 60000);
+  await drawn(win);
+  return shut;
+};
 // A colour as [r, g, b, alpha], read back through a probe, so a token in any
 // form the browser resolves to rgb (hsl, a name) gives its numbers.
 const colourOf = (win, value) => {
@@ -1472,7 +1480,7 @@ export async function marketGame(win) {
       const spot = { clientX: r.left / 2, clientY: r.top + 24, bubbles: true, cancelable: true };
       opened.dispatchEvent(new win.PointerEvent('pointerdown', spot));
       opened.dispatchEvent(new win.MouseEvent('click', spot));
-      shut = await until(() => !opened.open && !root.classList.contains('market-open'), 1000);
+      shut = await letGo(win, opened);
     }
     out.push(result('market: the hero’s button opens the window too, and a press on its backdrop closes it, with focus back on that button and the page where it was',
       Boolean(opened) && shut && doc.activeElement === hero && Math.abs(win.scrollY) <= 1,
@@ -1663,13 +1671,21 @@ export async function marketGame(win) {
     const count = tries();
     // Read after time enough for a smooth scroll to show itself.
     dialog.querySelector('[data-market-close]').click();
-    await until(() => !root.classList.contains('market-open'), 1000);
+    await letGo(win, dialog);
     await wait(800);
     const closed = { open: dialog.open, held: root.classList.contains('market-open'), focus: doc.activeElement === button, moved: Math.round(win.scrollY - at), afterHero: Boolean(hero && room) };
     out.push(result('market: Close lets the page go and gives focus back to the button, where the page was', !closed.open && !closed.held && closed.focus && Math.abs(closed.moved) <= 1, JSON.stringify(closed)));
     button.click();
     await until(() => dialog.open, 2000);
     out.push(result('market: opened again, the attempts are kept, in the same window', dialog.open && tries() === count && doc.querySelectorAll('.market-window').length === 1, `${tries()} of ${count}`));
+    // Closed and opened again before a frame is drawn: the first close's event
+    // comes with the window already open, and must not let the page go.
+    dialog.querySelector('[data-market-close]').click();
+    button.click();
+    await until(() => dialog.open, 2000);
+    await drawn(win);
+    out.push(result('market: closed and opened again at once, the page is still held behind the window', dialog.open && root.classList.contains('market-open') && dialog.contains(doc.activeElement) && Math.abs(win.scrollY - at) <= 1,
+      `open ${dialog.open}, held ${root.classList.contains('market-open')}, focus on ${doc.activeElement?.textContent.trim().slice(0, 20)}, page ${Math.round(at)} to ${Math.round(win.scrollY)}`));
 
     // A wheel over the window, at its top and turned up, so the window cannot
     // take it: js/glide.js must leave it alone with the page held.
@@ -1748,7 +1764,7 @@ export async function marketGame(win) {
     const from = win.scrollY;
     const entries = win.history.length;
     win.location.replace(`${address.split('#')[0]}#market-hashchange`);
-    const shutByHash = await until(() => !dialog.open && !root.classList.contains('market-open'), 2000);
+    const shutByHash = await letGo(win, dialog);
     win.history.replaceState(win.history.state, '', address);
     out.push(result('market: a hashchange (Back with the window open) closes the window, with focus back on the button and the page where it was',
       shutByHash && doc.activeElement === button && Math.abs(win.scrollY - from) <= 1 && win.location.href === address && win.history.length === entries,
@@ -1757,7 +1773,7 @@ export async function marketGame(win) {
     if (root.classList.contains('motion-paused')) toggle?.click();
     win.localStorage.removeItem('motion');
     if (dialog.open) dialog.querySelector('[data-market-close]')?.click();
-    await until(() => !root.classList.contains('market-open'), 1000);
+    await letGo(win, dialog);
     win.scrollTo({ top: 0, behavior: 'instant' });
     await wait(100);
   }

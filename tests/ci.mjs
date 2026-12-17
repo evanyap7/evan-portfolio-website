@@ -142,7 +142,8 @@ try {
       .then(() => tab.waitForSelector('dialog.market-window[open]', { timeout: 10000 }))
       .then(() => true, () => false);
     await tab.keyboard.press('Escape');
-    await tab.waitForTimeout(500);
+    // The page is let go on the frame after the window shuts.
+    await tab.waitForFunction(() => !document.documentElement.classList.contains('market-open'), null, { timeout: 10000 }).catch(() => {});
     const state = await tab.evaluate(() => ({
       open: Boolean(document.querySelector('.market-window[open]')),
       held: document.documentElement.classList.contains('market-open'),
