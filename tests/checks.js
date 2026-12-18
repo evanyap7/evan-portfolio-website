@@ -1577,13 +1577,15 @@ export async function marketGame(win) {
     if (details) details.open = true;
     dialog.scrollTop = dialog.scrollHeight;
     await wait(100);
-    const last = controls().at(-1);
+    // The window ends with How this works: opened, its last words are the
+    // last thing in the window.
+    const last = details?.lastElementChild;
     const end = last?.getBoundingClientRect();
     const frame = dialog.getBoundingClientRect();
     const reached = Boolean(details?.open && end) && end.top >= frame.top - 0.5 && end.bottom <= Math.min(frame.bottom, win.innerHeight) + 0.5;
-    out.push(result('market: the window fits the screen, with no sideways scroll, and its last control can be scrolled to with How this works open',
+    out.push(result('market: the window fits the screen, with no sideways scroll, and its end can be scrolled to with How this works open',
       fits && dialog.scrollWidth <= dialog.clientWidth && reached,
-      `window ${Math.round(box.left)}–${Math.round(box.right)} × ${Math.round(box.height)} in ${win.innerWidth}×${win.innerHeight}, scroll ${dialog.scrollWidth} in ${dialog.clientWidth}, last "${last?.textContent.trim()}" ${Math.round(end?.top ?? 0)}–${Math.round(end?.bottom ?? 0)} in ${Math.round(frame.top)}–${Math.round(frame.bottom)}`));
+      `window ${Math.round(box.left)}–${Math.round(box.right)} × ${Math.round(box.height)} in ${win.innerWidth}×${win.innerHeight}, scroll ${dialog.scrollWidth} in ${dialog.clientWidth}, last "${last?.textContent.trim().slice(0, 24)}" ${Math.round(end?.top ?? 0)}–${Math.round(end?.bottom ?? 0)} in ${Math.round(frame.top)}–${Math.round(frame.bottom)}`));
     if (details) details.open = false;
     dialog.scrollTop = 0;
 
