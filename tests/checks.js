@@ -2145,13 +2145,17 @@ export async function briefWay(win) {
       ...switches.map((el) => [named(el), el]),
     ];
     const hits = p ? around.filter(([, el]) => !el || !clear(p, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what) : [];
+    // The portrait is the one that comes closest (16px at 1280 by 720), so
+    // the pill keeps at least 8px from its box, not merely off it.
+    const face = doc.querySelector('#top .hero__portrait')?.getBoundingClientRect();
+    const spare = p && face ? Math.max(face.left - p.right, p.left - face.right, face.top - p.bottom, p.top - face.bottom) : -Infinity;
     // Nine around it (the portrait, the pitch, two actions, three awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
-    out.push(result('summary: the pill reads 60-second summary, on Play the game’s line, at least 44px tall and clear of everything around it',
+    out.push(result('summary: the pill reads 60-second summary, on Play the game’s line, at least 44px tall, clear of everything around it and 8px from the portrait',
       Boolean(p && b) && pillOn && shown(play) && pill.textContent.trim() === '60-second summary'
         && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && p.left >= b.right + 8 && p.height >= 44
-        && around.length >= 9 && hits.length === 0,
-      p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
+        && around.length >= 9 && hits.length === 0 && spare >= 8,
+      p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${spare.toFixed(1)}px from the portrait; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
 
     // Play the game stays hidden until the page's script shows it; the pill
     // keeps its place all the while, so a click aimed at it lands on it.

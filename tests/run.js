@@ -38,6 +38,11 @@ const EXTRA = [
   ...PAGES.flatMap((src) => SIZES.map(([width, height]) => ({ width, height, src, names: PAGE_CHECKS }))),
   ...SIZES.map(([width, height]) => ({ width, height, src: '/brief.html', names: BRIEF_CHECKS })),
   { width: 1280, height: 720, src: '/brief.html', names: ['brief'] },
+  // The home page where its summary pill is tightest (about 16px from the
+  // portrait), and the same width a little taller, where Summary at the top
+  // takes its place.
+  { width: 1280, height: 720, src: '/', names: ALL },
+  { width: 1280, height: 800, src: '/', names: ALL },
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },
