@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroCover','openerStage', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -27,13 +27,22 @@ const PAGES = [
   '/work/watchpartyyy.html',
   '/work/others.html',
 ];
-const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'pageMorph', 'themes', 'pauseMotion'];
+const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'briefLink', 'pageMorph', 'themes', 'pauseMotion'];
+// The summary page: the generic checks that need no rail or menu, and its own.
+const BRIEF_CHECKS = ['headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'brief'];
 
 // One-off runs: a size, a URL and the checks to run there. The `gate*`
 // runs keep their old names but now check the opposite: the site is open on
 // load, with nothing to press first.
 const EXTRA = [
   ...PAGES.flatMap((src) => SIZES.map(([width, height]) => ({ width, height, src, names: PAGE_CHECKS }))),
+  ...SIZES.map(([width, height]) => ({ width, height, src: '/brief.html', names: BRIEF_CHECKS })),
+  { width: 1280, height: 720, src: '/brief.html', names: ['brief'] },
+  // The home page where its summary pill is tightest (about 16px from the
+  // portrait), and the same width a little taller, where Summary at the top
+  // takes its place.
+  { width: 1280, height: 720, src: '/', names: ALL },
+  { width: 1280, height: 800, src: '/', names: ALL },
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },
