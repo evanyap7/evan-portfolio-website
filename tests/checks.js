@@ -1577,13 +1577,15 @@ export async function marketGame(win) {
     if (details) details.open = true;
     dialog.scrollTop = dialog.scrollHeight;
     await wait(100);
-    const last = controls().at(-1);
+    // The window ends with How this works: opened, its last words are the
+    // last thing in the window.
+    const last = details?.lastElementChild;
     const end = last?.getBoundingClientRect();
     const frame = dialog.getBoundingClientRect();
     const reached = Boolean(details?.open && end) && end.top >= frame.top - 0.5 && end.bottom <= Math.min(frame.bottom, win.innerHeight) + 0.5;
-    out.push(result('market: the window fits the screen, with no sideways scroll, and its last control can be scrolled to with How this works open',
+    out.push(result('market: the window fits the screen, with no sideways scroll, and its end can be scrolled to with How this works open',
       fits && dialog.scrollWidth <= dialog.clientWidth && reached,
-      `window ${Math.round(box.left)}–${Math.round(box.right)} × ${Math.round(box.height)} in ${win.innerWidth}×${win.innerHeight}, scroll ${dialog.scrollWidth} in ${dialog.clientWidth}, last "${last?.textContent.trim()}" ${Math.round(end?.top ?? 0)}–${Math.round(end?.bottom ?? 0)} in ${Math.round(frame.top)}–${Math.round(frame.bottom)}`));
+      `window ${Math.round(box.left)}–${Math.round(box.right)} × ${Math.round(box.height)} in ${win.innerWidth}×${win.innerHeight}, scroll ${dialog.scrollWidth} in ${dialog.clientWidth}, last "${last?.textContent.trim().slice(0, 24)}" ${Math.round(end?.top ?? 0)}–${Math.round(end?.bottom ?? 0)} in ${Math.round(frame.top)}–${Math.round(frame.bottom)}`));
     if (details) details.open = false;
     dialog.scrollTop = 0;
 
@@ -1699,7 +1701,9 @@ export async function marketGame(win) {
       `held ${held}, cancelled ${wheel.defaultPrevented}, page ${y} to ${win.scrollY}, glide on ${win.matchMedia('(hover: hover) and (pointer: fine)').matches}`));
 
     // Lock in.
-    const number = $('seed')?.textContent.trim();
+    // The market has no number on show, so its just-holding line stands for it.
+    const holding = () => dialog.querySelector('.market__hold')?.getAttribute('d');
+    const number = holding();
     $('lock').click();
     const reveal = $('reveal');
     const heading = doc.getElementById(reveal?.getAttribute('aria-labelledby'));
@@ -1733,7 +1737,7 @@ export async function marketGame(win) {
 
     // Another market starts again: attempts at 1, sliders back, no fan.
     $('again').click();
-    const again = { tries: tries(), fan: dialog.querySelectorAll('.market__fan path').length, number: $('seed')?.textContent.trim(), free: !lookback.disabled && !hold.disabled };
+    const again = { tries: tries(), fan: dialog.querySelectorAll('.market__fan path').length, same: holding() === number, free: !lookback.disabled && !hold.disabled };
     const searching = {
       hidden: searched.slice(0, 5).concat('[data-market-lock]').filter((selector) => !shown(dialog.querySelector(selector))),
       scrolled: Math.round(dialog.scrollTop), focus: doc.activeElement === lookback, status: $('status')?.textContent ?? 'missing',
@@ -1741,8 +1745,8 @@ export async function marketGame(win) {
     set(lookback, Number(lookback.value) + 1);
     again.after = tries();
     out.push(result('market: Try another market starts again on a new one, with the sliders working and the fan gone',
-      again.tries === '1' && again.after === '2' && again.free && again.fan === 0 && Boolean(again.number) && again.number !== number,
-      `${JSON.stringify(again)}, was ${number}`));
+      again.tries === '1' && again.after === '2' && again.free && again.fan === 0 && Boolean(number) && !again.same,
+      JSON.stringify(again)));
     out.push(result('market: Try another market brings the search back, with the window at its top, focus on Look back and the status line empty',
       searching.hidden.length === 0 && searching.scrolled === 0 && searching.focus && searching.status === '', JSON.stringify(searching)));
 
@@ -1780,8 +1784,9 @@ export async function marketGame(win) {
   return out;
 }
 
-// A replay link (/?seed=8231) opens the window on that market, with the
-// opening figures worked out here from the same maths and formats.
+// An address with a market's number (/?seed=8231) opens the window on that
+// market, with the opening figures worked out here from the same maths and
+// formats. The window shows no link to its market.
 export async function marketSeed(win) {
   const doc = win.document;
   const { makeMarket, strategyReturns, sharpe, luckScore, START } = await import('../js/market-math.js');
@@ -1792,7 +1797,7 @@ export async function marketSeed(win) {
   const read = (hook) => dialog?.querySelector(`[data-market-${hook}]`)?.textContent.trim();
   const shows = { best: read('best'), score: read('score'), tries: read('tries') };
   return [
-    result('replay: /?seed=8231 opens the window on market 8231', Boolean(dialog) && doc.documentElement.classList.contains('market-open') && read('seed') === 'Link to market 8231', read('seed') ?? 'no window'),
+    result('replay: /?seed=8231 opens the window, which shows no link to its market', Boolean(dialog) && doc.documentElement.classList.contains('market-open') && !dialog.querySelector('a[href*="seed="], [data-market-seed]') && !/Link to market/.test(dialog.textContent), dialog ? `${dialog.querySelectorAll('a[href*="seed="]').length} links` : 'no window'),
     result('replay: it shows market 8231’s opening figures', shows.best === want.best && shows.score === want.score && shows.tries === want.tries, `shows ${JSON.stringify(shows)}, worked out ${JSON.stringify(want)}`),
   ];
 }

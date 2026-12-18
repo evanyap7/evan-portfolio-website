@@ -152,8 +152,6 @@
 .market__how-it-works summary::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.2s var(--ease-out); }
 .market__how-it-works[open] summary::before { rotate: 45deg; }
 .market__how-it-works p { max-width: 60ch; margin-bottom: 12px; }
-.market__seed { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--muted); font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.2em; transition: text-decoration-color 200ms; }
-@media (hover: hover) { .market__seed:hover { text-decoration-color: currentColor; } }
 
 /* The window it opens in (js/market-open.js) ------------------------- */
 /* A native dialog over the dimmed page, on the paper sheet's colours
