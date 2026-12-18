@@ -192,14 +192,20 @@ html.market-open { overflow: hidden; padding-right: var(--scrollbar, 0px); }
    beside it the way to the 60-second summary. Only where the wide hero has
    room for the row (on a tall screen the portrait fills the foot, and below
    650px tall the raised pitch would meet the name). The pitch rises to make
-   room, to the line the results end on across the hero; a browser that
-   cannot see the button from the pitch (:has) goes without the row, and
-   keeps the sheet's button and the Summary link at the top. */
+   room, to the line the results end on across the hero. No rule here uses
+   :has any more; the gate on it stays so the CSS shows the row exactly
+   where the marketGame and briefWay checks' `room` expects it (a browser
+   without :has keeps the sheet's button and the Summary link at the top).
+   Play stays hidden until the script shows it; with the head script run
+   (html.js), its place is kept from the first frame, unseen and out of
+   reach, so the pill beside it does not move when it appears. Without
+   JavaScript it takes no room and the pill sits in its place. */
 #top .hero__more, #top .hero__play, #top .hero__brief { display: none; }
 @supports selector(:has(*)) {
   @media (min-width: 1024px) and (orientation: landscape) and (min-height: 650px) {
     #top .hero__more { display: flex; gap: 12px; position: absolute; left: 0; bottom: 0; }
-    #top .hero__play:not([hidden]) { display: inline-flex; min-height: 46px; }
+    #top .hero__play:not([hidden]), .js #top .hero__play[hidden] { display: inline-flex; min-height: 46px; }
+    .js #top .hero__play[hidden] { visibility: hidden; }
     #top .box .hero__lede { padding-bottom: 62px; }
     /* Christmas: above the drift, as the switches are. */
     :root[data-theme="xmas"] #top .hero__more { bottom: 30px; }
