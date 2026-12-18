@@ -2209,10 +2209,11 @@ export async function briefWay(win) {
 }
 
 // Every slide-out menu, the home page's and each project page's, ends with
-// Summary, the way to the summary page.
+// Summary, the way to the summary page. The link is read where it leads, so a
+// relative brief.html on a /work/ page (/work/brief.html, no page) fails.
 export function briefLink(win) {
   const items = [...win.document.querySelectorAll('.menu__links li')];
-  const to = [...win.document.querySelectorAll('.menu__links a')].filter((a) => (a.getAttribute('href') ?? '').endsWith('brief.html'));
+  const to = [...win.document.querySelectorAll('.menu__links a')].filter((a) => new URL(a.href).pathname === '/brief.html');
   const last = items.at(-1)?.querySelector('a');
   return [result('menu: its last link is Summary, to the summary page',
     to.length === 1 && to[0] === last && last.textContent.trim() === 'Summary',
@@ -2305,7 +2306,8 @@ export async function brief(win) {
       if (!weak || weak.value < 4.5) low.push(`${name}: ${weak ? `“${folded(weak.el.textContent).trim().slice(0, 32)}” ${weak.value.toFixed(2)}:1` : 'no text'}`);
       if (name === 'xmas') {
         const body = doc.body;
-        const lights = [win.getComputedStyle(body, '::before').content, win.getComputedStyle(body, '::after').content];
+        // The string's lights on the body and its wire on the page's own layer.
+        const lights = [win.getComputedStyle(body, '::before').content, win.getComputedStyle(body, '::after').content, win.getComputedStyle(root, '::before').content];
         const loaded = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((entry) => entry.endsWith('/js/main.js') || /three/.test(entry));
         const canvas = doc.querySelector('canvas');
         const moving = doc.getAnimations().length;
@@ -2359,7 +2361,8 @@ export async function brief(win) {
   const dead = answers.filter((answer) => !answer.ok).map((answer) => answer.path);
   out.push(result('brief: every link on it leads somewhere', own.length > 0 && dead.length === 0, dead.length ? `no answer: ${dead.join(' ')}` : own.join(' ')));
 
-  if (win.innerWidth < WIDE) {
+  // Wherever css/brief.css's one-screen layout does not apply (a tall tablet included).
+  if (!win.matchMedia('(min-width: 1024px) and (orientation: landscape)').matches) {
     const rects = boxes.map((box) => box.getBoundingClientRect());
     const stacked = rects.length === 3 && rects.every((rect, i) => i === 0 || rect.top >= rects[i - 1].bottom - 0.5);
     const buttons = [email, resume].map((el) => el?.getBoundingClientRect().bottom ?? Infinity);
