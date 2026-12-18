@@ -104,6 +104,7 @@
       <li><a href="#experience">Experience</a></li>
       <li><a href="#toolkit">Toolkit</a></li>
       <li><a href="#contact">Contact</a></li>
+      <li><a href="brief.html">Summary</a></li>
     </ul>
     <p class="menu__more">
       <a class="pill pill--solid" href="resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume (PDF) <span
@@ -120,6 +121,7 @@
           <a href="#about">About</a>
           <a href="#work">Projects</a>
           <a href="#contact">Contact</a>
+          <a class="box__brief" href="brief.html">Summary</a>
         </nav>
         <p class="hero__actions">
           <a class="pill" href="#contact" data-contact-link>Email me</a>
@@ -142,8 +144,13 @@
         <p class="hero__lede">I build AI agents. One tracks my money and training; one told me to stop trading. <span class="hero__ask">Looking for AI, software and quant internships. <span class="hero__when">Part-time or remote from Feb&nbsp;2027, full-time from Aug&nbsp;2027.</span></span></p>
         <!-- The market game, for whoever wants it: shown on a wide screen
              only, and by js/market-open.js, which fetches the game when it
-             is pressed. -->
-        <button class="pill hero__play" type="button" data-market-open hidden>Play the game<span class="visually-hidden">: can you beat the market?</span></button>
+             is pressed. Beside it, where the screen is wide enough to keep
+             it off the portrait, the way to the 60-second summary; elsewhere
+             that is Summary in the links above. -->
+        <p class="hero__more">
+          <button class="pill hero__play" type="button" data-market-open hidden>Play the game<span class="visually-hidden">: can you beat the market?</span></button>
+          <a class="pill hero__brief" href="brief.html">60-second summary</a>
+        </p>
         <!-- What the work has won, each line a way to its project. A phone
              shows the result alone; the event stays for a screen reader. -->
         <ul class="hero__proof" aria-label="Awards">
