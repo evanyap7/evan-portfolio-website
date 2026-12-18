@@ -2152,6 +2152,27 @@ export async function briefWay(win) {
         && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && p.left >= b.right + 8 && p.height >= 44
         && around.length >= 9 && hits.length === 0,
       p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
+
+    // Play the game stays hidden until the page's script shows it; the pill
+    // keeps its place all the while, so a click aimed at it lands on it.
+    if (pill && play && pillOn) {
+      const was = play.hidden;
+      let early;
+      let late;
+      try {
+        play.hidden = true;
+        await drawn(win);
+        early = pill.getBoundingClientRect().left;
+        play.hidden = false;
+        await drawn(win);
+        late = pill.getBoundingClientRect().left;
+      } finally {
+        play.hidden = was;
+        await drawn(win);
+      }
+      out.push(result('summary: the pill does not move when Play the game appears', Math.abs(early - late) <= 1,
+        `left ${early.toFixed(1)} before, ${late.toFixed(1)} after`));
+    }
   } else {
     const links = [...doc.querySelectorAll('#top .box__nav a')];
     const boxes = links.map((a) => a.getBoundingClientRect());
