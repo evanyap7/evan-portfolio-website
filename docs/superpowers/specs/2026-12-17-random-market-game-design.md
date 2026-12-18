@@ -65,7 +65,6 @@ go, and the window goes back to its top.
  [ Read the case study -> ]   Try another market
 
  > How this works
- Link to market 8231
 ```
 
 The numbers above are examples. The game works out every visitor figure live; only 36, 0.65 and 0.95 are fixed.
@@ -102,8 +101,9 @@ The numbers above are examples. The game works out every visitor figure live; on
 9. **Another market.** Offered only after the reveal, so nobody can shop for a lucky market mid-game. It draws a
    new market and starts attempts again at 1, with a line saying so. The search comes back, with the window at its
    top and focus on the first slider.
-10. **Which market.** A new random one on each page load. Its number is shown as a link, "Link to market 8231"
-    (`/?seed=8231`), that replays the same market and the same 100 futures. An invalid number is ignored.
+10. **Which market.** A new random one on each page load. An address with a market's number (`/?seed=8231`) opens
+    that market and the same 100 futures. An invalid number is ignored. The game showed the number as a link,
+    "Link to market 8231", until Evan had it removed on 2026-12-18.
 
 ## Why these settings
 Measured over 3,000 simulated markets, trying settings in random order:

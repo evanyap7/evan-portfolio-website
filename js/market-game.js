@@ -188,7 +188,7 @@ export function createGame({ seed }) {
   next.append(study, again);
   reveal.append(revealTitle, revealStage, outcome, mine, next);
 
-  // -- The foot: how it works, and this market's own address --
+  // -- The foot: how it works --
   const details = el('details', { class: 'market__how-it-works' });
   details.append(el('summary', {}, 'How this works'));
   [
@@ -197,9 +197,8 @@ export function createGame({ seed }) {
     'My 0.65 is a related test, not the same one. It was trend following on 25 ETFs, scored on data the settings had not seen. I counted 36 full tries, and took the spread from that run’s 6 variants.',
     'This is one simulated market, with no trading costs and no crashes. Each day’s move was drawn on its own, with no link to the days before and no drift. It shows how searching finds luck. It does not show that trend following fails.',
   ].forEach((words) => details.append(el('p', {}, words)));
-  const address = el('a', { class: 'market__seed', 'data-market-seed': '' });
   const foot = el('div', { class: 'market__foot' });
-  foot.append(details, address);
+  foot.append(details);
 
   const status = el('p', { class: 'visually-hidden', role: 'status', 'data-market-status': '' });
 
@@ -243,8 +242,6 @@ export function createGame({ seed }) {
     const held = cumulative(holdReturns(market));
     for (const v of held) { if (v < low) low = v; if (v > high) high = v; }
     state = { market, results, held, low, high, seen: new Set(), best: null, current: null, ahead: null };
-    address.href = `/?seed=${number}`;
-    address.textContent = `Link to market ${number}`;
   }
 
   // x and y in the chart's units, over `total` days and the range low..high.
