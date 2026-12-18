@@ -2100,3 +2100,154 @@ export async function themes(win) {
   }
   return out;
 }
+
+// The 60-second summary page (brief.html). Its names, dates and figures are
+// copies of the home page's, so the home page is read too, and a fact that is
+// on one and not the other fails. Each must be on both, white space folded.
+const BRIEF_FACTS = [
+  'Engineering student, SUTD', 'AI consultant intern, Univers',
+  'AI Business Consultant Intern', 'Aug 2026', 'three teammates', 'Senior Director', 'C-level executive',
+  'EvanYapFitness', '30 paying clients', 'Sept 2024', 'Jan 2026',
+  'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
+  'STEP Scholarship', '1 of 6',
+  'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100',
+  'Corporate Website Revamp Challenge', '2nd place', 'Vietnam’s Grand Challenge Hackathon',
+  'Looking for AI, software and quant internships.', 'Part-time or remote from Feb 2027, full-time from Aug 2027.',
+];
+// The one event name the page may shorten (see the spec).
+const BRIEF_QWEN = ['QwenWork x Hashmeta AI One-Person Company Hackathon', 'QwenWork x Hashmeta AI Hackathon'];
+// Every run of white space, &nbsp; included, as one space.
+const folded = (text) => text.replace(/\s+/g, ' ');
+
+// The page's facts are the home page's; it fits one laptop screen and reads
+// at 4.5:1 in every look, with colours only in Christmas; the resume, the
+// email and the full site are one press away, with or without its script;
+// search engines leave it out; and on a narrow screen it stacks in order.
+export async function brief(win) {
+  const doc = win.document;
+  const root = doc.documentElement;
+  const read = async (path) => (await win.fetch(path)).text();
+  const parse = (text) => new win.DOMParser().parseFromString(text, 'text/html');
+  const home = parse(await read('/index.html'));
+  const homeText = folded(home.body.textContent);
+  const pageText = folded(doc.body.textContent);
+  const main = doc.querySelector('main');
+  const boxes = [...doc.querySelectorAll('main section')];
+  const links = [...doc.querySelectorAll('a[href]')];
+  const email = doc.querySelector('a[data-contact-link]');
+  const resume = links.find((a) => a.getAttribute('href').endsWith('resume/Evan-Yap-Resume.pdf'));
+  const site = links.find((a) => folded(a.textContent).includes('See the full site'));
+  // What is read is the summary page itself, not an error page in its place.
+  const ours = doc.body.classList.contains('brief');
+  const out = [];
+
+  const offPage = BRIEF_FACTS.filter((fact) => !pageText.includes(fact));
+  const offHome = BRIEF_FACTS.filter((fact) => !homeText.includes(fact));
+  const qwen = BRIEF_QWEN.some((name) => pageText.includes(name)) && homeText.includes(BRIEF_QWEN[0]);
+  out.push(result('brief: every fact is on the page and on the home page', offPage.length === 0 && offHome.length === 0 && qwen,
+    `not on the page: ${offPage.join(' | ') || 'none'}; not on the home page: ${offHome.join(' | ') || 'none'}; QwenWork ${qwen}`));
+
+  // A figure that ends a sentence is read without its full stop.
+  const figures = [...new Set([...folded(main?.textContent ?? '').matchAll(/\d[\d,.]*\+?/g)].map(([found]) => found.replace(/[.,]+$/, '')))];
+  const stray = figures.filter((figure) => !homeText.includes(figure));
+  out.push(result('brief: every figure on it is on the home page too', figures.length > 0 && stray.length === 0, stray.length ? `not on the home page: ${stray.join(' ')}` : figures.join(' ')));
+
+  const tel = doc.querySelector('a[href^="tel:" i]');
+  const number = pageText.match(/\+65|\b[689]\d{3}[ -]?\d{4}\b/);
+  out.push(result('brief: no phone number', ours && !tel && !number, tel?.getAttribute('href') ?? number?.[0] ?? ''));
+
+  // The looks, in turn. A change of look runs the pills' colour transitions,
+  // so each look is read once they have finished.
+  const fits = [[1440, 800], [1280, 720]].some(([w, h]) => win.innerWidth === w && win.innerHeight === h);
+  const settle = async () => {
+    await drawn(win);
+    return until(() => doc.getAnimations().length === 0, 10000);
+  };
+  const over = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
+  // The colour under an element: every background from the page down to it, laid one over the next.
+  const groundOf = (el) => {
+    const layers = [];
+    for (let node = el; node; node = node.parentElement) layers.push(colourOf(win, win.getComputedStyle(node).backgroundColor));
+    return layers.reverse().reduce((under, layer) => over(layer, under), [255, 255, 255]);
+  };
+  const texts = [...doc.body.querySelectorAll('*')].filter((el) => shown(el) && [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()));
+  const weakest = () => texts.map((el) => {
+    const bg = groundOf(el);
+    return { el, value: contrastRatio(over(colourOf(win, win.getComputedStyle(el).color), bg), bg) };
+  }).sort((a, b) => a.value - b.value)[0];
+  const tall = [];
+  const low = [];
+  let plain = result('brief: colours only, in Christmas too', false, 'not read');
+  try {
+    for (const name of ['dark', 'light', 'xmas']) {
+      root.dataset.theme = name;
+      const still = await settle();
+      if (root.scrollHeight > win.innerHeight) tall.push(`${name} ${root.scrollHeight} of ${win.innerHeight}`);
+      const weak = weakest();
+      if (!weak || weak.value < 4.5) low.push(`${name}: ${weak ? `“${folded(weak.el.textContent).trim().slice(0, 32)}” ${weak.value.toFixed(2)}:1` : 'no text'}`);
+      if (name === 'xmas') {
+        const body = doc.body;
+        const lights = [win.getComputedStyle(body, '::before').content, win.getComputedStyle(body, '::after').content];
+        const loaded = win.performance.getEntriesByType('resource').map((entry) => entry.name).filter((entry) => entry.endsWith('/js/main.js') || /three/.test(entry));
+        const canvas = doc.querySelector('canvas');
+        const moving = doc.getAnimations().length;
+        plain = result('brief: colours only, in Christmas too', ours && still && !canvas && lights.every((content) => content === 'none') && moving === 0 && loaded.length === 0,
+          `canvas ${Boolean(canvas)}, lights ${lights.join(' ')}, ${moving} animations, scripts ${loaded.join(' ') || 'none'}`);
+      }
+    }
+  } finally {
+    root.dataset.theme = 'dark';
+    await settle();
+  }
+  if (fits) out.push(result('brief: it fits one screen, in every look', ours && tall.length === 0, tall.join(' | ') || `${root.scrollHeight} of ${win.innerHeight}`));
+  out.push(result('brief: every text at least 4.5:1 on its ground, in every look', ours && texts.length > 0 && low.length === 0, low.join(' | ') || `${texts.length} texts`));
+
+  const h1 = [...doc.querySelectorAll('h1')];
+  const h2 = [...doc.querySelectorAll('h2')].map((h) => folded(h.textContent).trim());
+  const firstH2 = doc.querySelector('h2');
+  // Nothing, a small label included, sits above a box's heading.
+  const headed = boxes.length === 3 && boxes.every((box) => box.firstElementChild?.tagName === 'H2');
+  const h3Above = [...doc.querySelectorAll('h3')].filter((h) => !firstH2 || (h.compareDocumentPosition(firstH2) & win.Node.DOCUMENT_POSITION_FOLLOWING)).length;
+  out.push(result('brief: one h1, Evan Yap, and three boxes headed Experience, Education and Awards',
+    h1.length === 1 && folded(h1[0].textContent).trim() === 'Evan Yap' && h2.join(',') === 'Experience,Education,Awards' && headed && h3Above === 0,
+    `h1 ${h1.map((h) => h.textContent.trim()).join(',')}; h2 ${h2.join(',')}; boxes headed ${headed}; h3 above an h2 ${h3Above}`));
+
+  const mailed = await until(() => email?.getAttribute('href')?.startsWith('mailto:'), 5000);
+  const nameLink = h1[0]?.querySelector('a');
+  out.push(result('brief: the resume, the email and the full site are one press away',
+    resume?.target === '_blank' && mailed && nameLink?.getAttribute('href') === '/' && site?.getAttribute('href') === '/',
+    `resume ${resume?.getAttribute('href')} ${resume?.target}, email ${email?.getAttribute('href')}, name ${nameLink?.getAttribute('href')}, full site ${site?.getAttribute('href')}`));
+
+  const bare = parse(await read('/brief.html')).querySelector('a[data-contact-link]');
+  out.push(result('brief: without its script, Email me goes to the home page’s Contact', bare?.getAttribute('href') === '/#contact', bare?.getAttribute('href') ?? 'no link'));
+
+  const robots = doc.querySelector('meta[name="robots"]')?.content ?? '';
+  const sitemap = await read('/sitemap.xml');
+  out.push(result('brief: search engines are told not to list it, and the sitemap leaves it out', /noindex/.test(robots) && !/brief/.test(sitemap), `robots “${robots}”, sitemap names it ${/brief/.test(sitemap)}`));
+
+  out.push(plain);
+
+  const meta = (selector) => doc.querySelector(selector)?.getAttribute('content') ?? doc.querySelector(selector)?.getAttribute('href');
+  const card = {
+    title: doc.title, og: meta('meta[property="og:title"]'), url: meta('meta[property="og:url"]'), canonical: meta('link[rel="canonical"]'), image: meta('meta[property="og:image"]'),
+  };
+  const homeImage = home.querySelector('meta[property="og:image"]')?.getAttribute('content');
+  out.push(result('brief: the share card says Evan Yap in 60 seconds',
+    card.title === 'Evan Yap in 60 seconds' && card.og === card.title && card.url === 'https://www.evanyap.com/brief' && card.canonical === card.url && Boolean(homeImage) && card.image === homeImage,
+    Object.values(card).join(' | ')));
+
+  const own = [...new Set(links.map((a) => new URL(a.href, win.location.href)).filter((url) => url.origin === win.location.origin).map((url) => url.pathname + url.search))];
+  const answers = await Promise.all(own.map(async (path) => ({ path, ok: (await win.fetch(path).catch(() => null))?.ok })));
+  const dead = answers.filter((answer) => !answer.ok).map((answer) => answer.path);
+  out.push(result('brief: every link on it leads somewhere', own.length > 0 && dead.length === 0, dead.length ? `no answer: ${dead.join(' ')}` : own.join(' ')));
+
+  if (win.innerWidth < WIDE) {
+    const rects = boxes.map((box) => box.getBoundingClientRect());
+    const stacked = rects.length === 3 && rects.every((rect, i) => i === 0 || rect.top >= rects[i - 1].bottom - 0.5);
+    const buttons = [email, resume].map((el) => el?.getBoundingClientRect().bottom ?? Infinity);
+    const above = rects.length > 0 && Math.max(...buttons) <= rects[0].top;
+    out.push(result('brief: on a narrow screen the boxes stack in order under the buttons', stacked && above,
+      `boxes ${rects.map((rect) => `${Math.round(rect.top)}-${Math.round(rect.bottom)}`).join(', ')}; buttons end ${buttons.map(Math.round).join(', ')}`));
+  }
+  return out;
+}

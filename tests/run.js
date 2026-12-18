@@ -28,12 +28,16 @@ const PAGES = [
   '/work/others.html',
 ];
 const PAGE_CHECKS = ['titles', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'projectPage', 'figureText', 'menu', 'pageMorph', 'themes', 'pauseMotion'];
+// The summary page: the generic checks that need no rail or menu, and its own.
+const BRIEF_CHECKS = ['headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'emDash', 'brief'];
 
 // One-off runs: a size, a URL and the checks to run there. The `gate*`
 // runs keep their old names but now check the opposite: the site is open on
 // load, with nothing to press first.
 const EXTRA = [
   ...PAGES.flatMap((src) => SIZES.map(([width, height]) => ({ width, height, src, names: PAGE_CHECKS }))),
+  ...SIZES.map(([width, height]) => ({ width, height, src: '/brief.html', names: BRIEF_CHECKS })),
+  { width: 1280, height: 720, src: '/brief.html', names: ['brief'] },
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },
