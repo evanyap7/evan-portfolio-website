@@ -2101,6 +2101,103 @@ export async function themes(win) {
   return out;
 }
 
+// The gap from the foot of the name to the top of the pitch's words before the
+// ways to the summary were added, measured in Dark (see briefWay).
+const PITCH_ROOM = { '1280x650': 94.41, '1440x800': 134.05, '1024x700': 156.19 };
+
+// The ways to the summary page from the hero, read from the top of the page.
+// Where "Play the game" shows and the screen is wide for its height, a pill
+// sits beside it; everywhere else "Summary" ends the hero's top links. One
+// of the two shows, never both, and the pitch keeps its room under the name.
+export async function briefWay(win) {
+  const doc = win.document;
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await drawn(win);
+  const pill = doc.querySelector('#top .hero__brief');
+  const link = doc.querySelector('#top .box__brief');
+  const room = win.innerWidth >= WIDE && win.innerWidth > win.innerHeight && win.innerHeight >= 650 && win.CSS.supports('selector(:has(*))');
+  // The pill needs more than Play's room: it must clear the portrait, which
+  // grows with the screen's height, so it shows only where the screen is wide
+  // for its height (measured at 1024 to 1920 wide; css/market.css says the same).
+  const pillRoom = room && win.matchMedia('(min-width: 1280px) and (min-aspect-ratio: 16 / 9), (min-width: 1440px) and (min-aspect-ratio: 8 / 5)').matches;
+  const pillOn = Boolean(pill) && shown(pill);
+  const linkOn = Boolean(link) && shown(link);
+  const out = [result('summary: exactly one way to it shows in the hero',
+    Boolean(pill && link) && pillOn !== linkOn && pillOn === pillRoom,
+    `pill ${pill ? pillOn : 'missing'}, link ${link ? linkOn : 'missing'}, room for the pill ${pillRoom}`)];
+
+  const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+  const words = (node) => {
+    const range = doc.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  };
+  const switches = [...doc.querySelectorAll('#top .theme, #top .theme-cycle, #top [data-motion-toggle]')].filter(shown);
+  const named = (el) => el.textContent.trim().slice(0, 16) || el.className;
+  if (pillRoom) {
+    const play = doc.querySelector('#top .hero__play');
+    const p = pill?.getBoundingClientRect();
+    const b = play?.getBoundingClientRect();
+    const around = [
+      ['portrait', doc.querySelector('#top .hero__portrait')],
+      ['pitch', doc.querySelector('#top .hero__lede')],
+      ...[...doc.querySelectorAll('#top .hero__actions .pill, #top .hero__proof a')].filter(shown).map((el) => [named(el), el]),
+      ...switches.map((el) => [named(el), el]),
+    ];
+    const hits = p ? around.filter(([, el]) => !el || !clear(p, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what) : [];
+    // Nine around it (the portrait, the pitch, two actions, three awards and
+    // two switches), so a renamed one cannot drop out of the count unseen.
+    out.push(result('summary: the pill reads 60-second summary, on Play the game’s line, at least 44px tall and clear of everything around it',
+      Boolean(p && b) && pillOn && shown(play) && pill.textContent.trim() === '60-second summary'
+        && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && p.left >= b.right + 8 && p.height >= 44
+        && around.length >= 9 && hits.length === 0,
+      p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
+  } else {
+    const links = [...doc.querySelectorAll('#top .box__nav a')];
+    const boxes = links.map((a) => a.getBoundingClientRect());
+    const last = boxes.at(-1);
+    const tops = boxes.map((box) => box.top);
+    // The role by its words, which may run past its box where its column is narrow.
+    const others = [doc.querySelector('#top .box__role'), ...switches].filter(Boolean);
+    const hits = links.flatMap((a, i) => others.filter((el) => !clear(boxes[i], el.matches('.box__role') ? words(el) : el.getBoundingClientRect())).map((el) => `${a.textContent.trim()} over ${named(el).slice(0, 12)}`));
+    out.push(result('summary: the hero’s links end with Summary, on one line inside the screen, clear of the role and the switches',
+      links.length === 4 && links.every(shown) && links.at(-1).textContent.trim() === 'Summary'
+        && Math.max(...tops) - Math.min(...tops) <= 1 && last.right <= win.innerWidth && boxes.every((box) => box.height >= 44)
+        && others.length >= 2 && hits.length === 0,
+      `${links.map((a) => a.textContent.trim()).join(', ')}; tops ${tops.map(Math.round).join(' ')}; last ends ${Math.round(last?.right ?? 0)} of ${win.innerWidth}; heights ${boxes.map((box) => Math.round(box.height)).join(' ')}; over: ${hits.join(', ') || 'none'}`));
+    // On a wide screen without the pill, Email me and the resume share the links' row.
+    if (win.innerWidth >= WIDE) {
+      const actions = [...doc.querySelectorAll('#top .hero__actions .pill')].filter(shown);
+      const near = links.flatMap((a, i) => actions.filter((el) => !clear(boxes[i], el.getBoundingClientRect())).map((el) => `${a.textContent.trim()} over ${named(el)}`));
+      out.push(result('summary: on a wide screen the hero’s links are clear of Email me and the resume',
+        actions.length === 2 && near.length === 0,
+        `links end ${Math.round(last?.right ?? 0)}, actions start ${Math.round(Math.min(...actions.map((el) => el.getBoundingClientRect().left)))}; over: ${near.join(', ') || 'none'}`));
+    }
+  }
+
+  const before = PITCH_ROOM[`${win.innerWidth}x${win.innerHeight}`];
+  if (before !== undefined) {
+    const gap = words(doc.querySelector('#top .hero__lede')).top - doc.querySelector('#top .hero__title').getBoundingClientRect().bottom;
+    out.push(result('summary: the pitch keeps its room under the name', gap >= before - 1, `${gap.toFixed(2)}px, ${before}px before`));
+  }
+
+  out.push(result('summary: both ways lead to the summary page',
+    pill?.getAttribute('href') === 'brief.html' && link?.getAttribute('href') === 'brief.html',
+    `pill ${pill?.getAttribute('href')}, link ${link?.getAttribute('href')}`));
+  return out;
+}
+
+// Every slide-out menu, the home page's and each project page's, ends with
+// Summary, the way to the summary page.
+export function briefLink(win) {
+  const items = [...win.document.querySelectorAll('.menu__links li')];
+  const to = [...win.document.querySelectorAll('.menu__links a')].filter((a) => (a.getAttribute('href') ?? '').endsWith('brief.html'));
+  const last = items.at(-1)?.querySelector('a');
+  return [result('menu: its last link is Summary, to the summary page',
+    to.length === 1 && to[0] === last && last.textContent.trim() === 'Summary',
+    `${to.length} to the summary; last ${last?.textContent.trim()} ${last?.getAttribute('href')}`)];
+}
+
 // The 60-second summary page (brief.html). Its names, dates and figures are
 // copies of the home page's, so the home page is read too, and a fact that is
 // on one and not the other fails. Each must be on both, white space folded.
