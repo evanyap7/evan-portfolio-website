@@ -2191,12 +2191,17 @@ export async function briefWay(win) {
         && others.length >= 2 && hits.length === 0,
       `${links.map((a) => a.textContent.trim()).join(', ')}; tops ${tops.map(Math.round).join(' ')}; last ends ${Math.round(last?.right ?? 0)} of ${win.innerWidth}; heights ${boxes.map((box) => Math.round(box.height)).join(' ')}; over: ${hits.join(', ') || 'none'}`));
     // On a wide screen without the pill, Email me and the resume share the links' row.
+    // Systems draw the same words at different widths (GitHub's runner drew this row
+    // 10px wider than a Mac), so a bare "no overlap" passes on one and fails on the
+    // next: the row must keep a real gap.
     if (win.innerWidth >= WIDE) {
       const actions = [...doc.querySelectorAll('#top .hero__actions .pill')].filter(shown);
       const near = links.flatMap((a, i) => actions.filter((el) => !clear(boxes[i], el.getBoundingClientRect())).map((el) => `${a.textContent.trim()} over ${named(el)}`));
-      out.push(result('summary: on a wide screen the hero’s links are clear of Email me and the resume',
-        actions.length === 2 && near.length === 0,
-        `links end ${Math.round(last?.right ?? 0)}, actions start ${Math.round(Math.min(...actions.map((el) => el.getBoundingClientRect().left)))}; over: ${near.join(', ') || 'none'}`));
+      const start = Math.min(...actions.map((el) => el.getBoundingClientRect().left));
+      const spare = start - (last?.right ?? 0);
+      out.push(result('summary: on a wide screen the hero’s links keep at least 16px from Email me and the resume',
+        actions.length === 2 && near.length === 0 && spare >= 16,
+        `links end ${Math.round(last?.right ?? 0)}, actions start ${Math.round(start)}, ${spare.toFixed(1)}px between; over: ${near.join(', ') || 'none'}`));
     }
   }
 
