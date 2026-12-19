@@ -24,8 +24,9 @@ const SLUGS = {
   'research-agent': 7,
   'v-bay': 8,
   airborne: 9,
-  watchpartyyy: 10,
-  others: 10,
+  kenacheck: 10,
+  watchpartyyy: 11,
+  others: 11,
 };
 // A role that opens with a result ("2nd place", "Top 5", "People’s Choice")
 // is split into the result and the rest, so an index row can set it apart.

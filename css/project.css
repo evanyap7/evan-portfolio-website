@@ -22,7 +22,8 @@
 [data-mark="vii"] { --suit: #5b2ba3; }
 [data-mark="viii"] { --suit: #0e7a4c; }
 [data-mark="x"] { --suit: #5c6f20; }
-[data-mark="xi"] { --suit: #1b3a78; }
+[data-mark="xi"] { --suit: #312c96; }
+[data-mark="xii"] { --suit: #1b3a78; }
 /* Black and gold: the black is the ground already, so the gold leads. */
 [data-mark="ix"] {
   --suit: #1d1e22;
