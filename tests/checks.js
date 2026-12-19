@@ -1024,6 +1024,38 @@ export async function openerStage(win) {
   ];
 }
 
+// Every tile in the picker, "+N More projects" too, takes a click anywhere on
+// it. The suit's stage sits beside the row, and in a short window its box
+// (hidden suit pictures included) once lay over the right-hand tiles and took
+// their clicks. A tile's own click() skips this, so the screen is hit-tested.
+export async function pickerHits(win) {
+  const doc = win.document;
+  const work = doc.getElementById('work');
+  if (!work) return [result('picker: every tile takes its own clicks', false, 'no #work')];
+  work.scrollIntoView({ behavior: 'instant' });
+  await wait(300);
+  const tiles = [...doc.querySelectorAll('#work .marks button, #work .marks a')].filter(shown);
+  const missed = tiles.flatMap((tile) => {
+    const box = tile.getBoundingClientRect();
+    // Inside a rounded corner (a phone's pill-shaped tile too): a point d in
+    // from both edges is within a corner of radius r once d >= 0.293r.
+    const radius = Math.min(parseFloat(win.getComputedStyle(tile).borderTopLeftRadius) || 0, box.width / 2, box.height / 2);
+    const inset = Math.max(6, Math.ceil(radius * 0.3) + 2);
+    const points = [
+      [box.left + box.width / 2, box.top + box.height / 2],
+      [box.left + inset, box.top + inset], [box.right - inset, box.top + inset],
+      [box.left + inset, box.bottom - inset], [box.right - inset, box.bottom - inset],
+    ].filter(([x, y]) => x >= 0 && y >= 0 && x < win.innerWidth && y < win.innerHeight);
+    return points.flatMap(([x, y]) => {
+      const top = doc.elementFromPoint(x, y);
+      return top && (top === tile || tile.contains(top)) ? [] : [`${tile.textContent.trim().slice(0, 16)} at ${Math.round(x)},${Math.round(y)} under ${top?.tagName}.${String(top?.className).slice(0, 20)}`];
+    });
+  });
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await wait(100);
+  return [result('picker: every tile takes its own clicks', tiles.length > 0 && missed.length === 0, missed.join('; ') || `${tiles.length} tiles`)];
+}
+
 // The picker: the hint says only that the suit can be turned; choosing a Mark
 // names it, says so to a screen reader, and presses the same Mark in the rail.
 export async function picker(win) {
