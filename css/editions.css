@@ -216,7 +216,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    without it the chapter shows Mark I and the list of every project below. */
 /* A few stages and the way to the index: each cell keeps a readable width
    and the row starts at the left, not stretched across the screen. */
-.marks { display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 15rem); justify-content: start; gap: 2px; padding: 0 var(--pad); }
+/* Above the suit's stage: on a laptop screen the suit's box reaches up over
+   the right-hand tiles, and its hidden pictures took their clicks ("+8 More
+   projects" did nothing). The suit can still be turned everywhere else. */
+.marks { position: relative; z-index: 2; display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 15rem); justify-content: start; gap: 2px; padding: 0 var(--pad); }
 .marks-on .marks { display: grid; }
 .marks button, .marks a { display: grid; gap: 10px; align-content: space-between; min-width: 0; min-height: 70px; padding: 11px 12px 12px; text-align: left; font: inherit; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
 .marks a { text-decoration: none; }
