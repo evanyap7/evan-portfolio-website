@@ -6,14 +6,14 @@ const WIDE = 1024;
 // The sections in page order. The hero is the dark ground; the rest are
 // sheets laid over it.
 const SECTIONS = ['top', 'about', 'work', 'experience', 'toolkit', 'contact'];
-const CARDS = ['trading-agent', 'chaperone', 'deck-builder', 'valley', 'parallel-match', 'assistant-bot', 'website-revamp', 'research-agent', 'v-bay', 'watchpartyyy', 'others'];
+const CARDS = ['trading-agent', 'chaperone', 'deck-builder', 'valley', 'parallel-match', 'assistant-bot', 'website-revamp', 'research-agent', 'v-bay', 'airborne', 'watchpartyyy', 'others'];
 // The Mark each old card link (#work-<slug>) picks in the Projects picker
 // (js/projects.js), and the Mark shown first.
 const MARK_OF = {
   'trading-agent': 0, chaperone: 1, 'deck-builder': 2, valley: 3,
   'parallel-match': 4, 'assistant-bot': 5, 'website-revamp': 6, 'research-agent': 7,
-  'v-bay': 8, watchpartyyy: 9,
-  others: 9,
+  'v-bay': 8, airborne: 9, watchpartyyy: 10,
+  others: 10,
 };
 const FIRST_MARK = 0;
 // The Marks with a stage of their own (`stage` in js/marks.js), in the order
