@@ -25,6 +25,7 @@ const PAGES = [
   '/work/valley.html',
   '/work/deck-builder.html',
   '/work/airborne.html',
+  '/work/kenacheck.html',
   '/work/watchpartyyy.html',
   '/work/others.html',
 ];
@@ -54,6 +55,7 @@ const EXTRA = [
   { width: 1440, height: 800, src: '/#work-trading-agent', names: ['deepLink'] },
   { width: 393, height: 852, src: '/#work-others', names: ['deepLink'] },
   { width: 1440, height: 800, src: '/#work-watchpartyyy', names: ['deepLink'] },
+  { width: 1440, height: 800, src: '/#work-kenacheck', names: ['deepLink'] },
   { width: 1440, height: 800, src: '/#toolkit', names: ['hashSection'] },
   { width: 1440, height: 800, src: '/#education', names: ['honoursLink'] },
   { width: 393, height: 852, src: '/#certifications', names: ['honoursLink'] },

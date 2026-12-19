@@ -83,6 +83,12 @@
           "#66d864"
         ]
       }
+    },
+    "kenacheck": {
+      "slug": "kenacheck",
+      "status": "published",
+      "pushedAt": "2026-12-19T18:29:20Z",
+      "readmeHash": "482cdebaf49ca190bfc41816f88b488e1e0387c5a93e24251601ff60461f43e3"
     }
   }
 }

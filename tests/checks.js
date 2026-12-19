@@ -6,14 +6,14 @@ const WIDE = 1024;
 // The sections in page order. The hero is the dark ground; the rest are
 // sheets laid over it.
 const SECTIONS = ['top', 'about', 'work', 'experience', 'toolkit', 'contact'];
-const CARDS = ['trading-agent', 'chaperone', 'deck-builder', 'valley', 'parallel-match', 'assistant-bot', 'website-revamp', 'research-agent', 'v-bay', 'airborne', 'watchpartyyy', 'others'];
+const CARDS = ['kenacheck', 'trading-agent', 'chaperone', 'deck-builder', 'valley', 'parallel-match', 'assistant-bot', 'website-revamp', 'research-agent', 'v-bay', 'airborne', 'watchpartyyy', 'others'];
 // The Mark each old card link (#work-<slug>) picks in the Projects picker
 // (js/projects.js), and the Mark shown first.
 const MARK_OF = {
   'trading-agent': 0, chaperone: 1, 'deck-builder': 2, valley: 3,
   'parallel-match': 4, 'assistant-bot': 5, 'website-revamp': 6, 'research-agent': 7,
-  'v-bay': 8, airborne: 9, watchpartyyy: 10,
-  others: 10,
+  'v-bay': 8, airborne: 9, kenacheck: 10, watchpartyyy: 11,
+  others: 11,
 };
 const FIRST_MARK = 0;
 // The Marks with a stage of their own (`stage` in js/marks.js), in the order
@@ -583,7 +583,7 @@ export function honours(win) {
   return [
     result('honours: four tiers in Experience, in order', names === 'Awards,Scholarship,Certifications,Education', names || 'none'),
     result('honours: each tier keeps its old link', ids === 'recognition,scholarship,certifications,education', ids),
-    result('honours: 5 awards, 1 scholarship, 2 certificates, 3 schools', rows === '5,1,2,3', rows),
+    result('honours: 6 awards, 1 scholarship, 2 certificates, 3 schools', rows === '6,1,2,3', rows),
     result('honours: Toolkit has no tabs', !doc.querySelector('#toolkit [role="tablist"], #toolkit [role="tab"], [data-kit]')),
   ];
 }
@@ -928,14 +928,14 @@ export async function hero(win) {
       pills.length === 2 && tall <= win.innerHeight + 1 && Math.abs(pills[0].top - pills[1].top) <= 1 && pills.every((pill) => pill.height >= 44),
       `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
   }
-  // What the work has won: three links at the foot of the hero, each to a
+  // What the work has won: four links at the foot of the hero, each to a
   // project on the page and each naming its event (out of sight where there
   // is no room for it). They sit between the pitch and the actions on a
   // narrow screen; on a wide one, right of the portrait's body and above
   // the theme switch. A phone too small for the row goes without it.
   const proof = [...doc.querySelectorAll('#top .hero__proof a')];
   const proofOn = proof.filter(shown).map((link) => link.getBoundingClientRect());
-  const lands = proof.length === 3 && proof.every((link) => {
+  const lands = proof.length === 4 && proof.every((link) => {
     const href = link.getAttribute('href');
     return /^#work-./.test(href) && doc.getElementById(href.slice(1)) && /^[^,]+, \S/.test(link.textContent);
   });
@@ -945,11 +945,11 @@ export async function hero(win) {
   const body = a.left + a.width * 0.87;
   const placed3 = win.innerWidth < WIDE
     ? proofOn.every((box) => box.top >= lede.bottom - 1 && box.bottom <= Math.min(...row) + 1 && box.height >= 44)
-    : proofOn.length === 3 && proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body)
+    : proofOn.length === 4 && proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body)
       && (!swatch || !shown(swatch) || box.bottom <= swatch.getBoundingClientRect().top));
   return [
     ...phone,
-    result('hero: three results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
+    result('hero: four results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
     result('hero: the results stand clear of the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
@@ -1496,10 +1496,10 @@ export async function marketGame(win) {
       ...[...doc.querySelectorAll('#top .hero__actions .pill, #top .hero__proof a, #top .theme, #top .theme-cycle, #top [data-motion-toggle]')].filter(shown).map((el) => [el.textContent.trim().slice(0, 16) || el.className, el]),
     ];
     const hits = around.filter(([, el]) => !el || !clear(b, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what);
-    // Nine around it (the portrait, the pitch, two actions, three awards and
+    // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
     out.push(result('market: the hero’s play button shows, at least 44px tall and clear of the portrait, the pitch, the actions, the awards and the switches',
-      shown(hero) && b.height >= 44 && around.length >= 9 && hits.length === 0,
+      shown(hero) && b.height >= 44 && around.length >= 10 && hits.length === 0,
       `${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}×${Math.round(b.height)}; ${around.length} around it; over: ${hits.join(', ') || 'none'}`));
 
     // Pressed, it opens the window too. A press on the backdrop, begun and
@@ -2181,12 +2181,12 @@ export async function briefWay(win) {
     // the pill keeps at least 8px from its box, not merely off it.
     const face = doc.querySelector('#top .hero__portrait')?.getBoundingClientRect();
     const spare = p && face ? Math.max(face.left - p.right, p.left - face.right, face.top - p.bottom, p.top - face.bottom) : -Infinity;
-    // Nine around it (the portrait, the pitch, two actions, three awards and
+    // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
     out.push(result('summary: the pill reads 60-second summary, on Play the game’s line, at least 44px tall, clear of everything around it and 8px from the portrait',
       Boolean(p && b) && pillOn && shown(play) && pill.textContent.trim() === '60-second summary'
         && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && p.left >= b.right + 8 && p.height >= 44
-        && around.length >= 9 && hits.length === 0 && spare >= 8,
+        && around.length >= 10 && hits.length === 0 && spare >= 8,
       p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${spare.toFixed(1)}px from the portrait; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
 
     // Play the game stays hidden until the page's script shows it; the pill
@@ -2270,6 +2270,7 @@ const BRIEF_FACTS = [
   'EvanYapFitness', '30 paying clients', 'Sept 2024', 'Jan 2026',
   'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
   'STEP Scholarship', '1 of 6',
+  '1st place', 'Daytona HackSprint Singapore',
   'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100',
   'Corporate Website Revamp Challenge', '2nd place', 'Vietnam’s Grand Challenge Hackathon',
   'Looking for AI, software and quant internships.', 'Part-time or remote from Feb 2027, full-time from Aug 2027.',

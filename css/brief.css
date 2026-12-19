@@ -208,7 +208,8 @@
   .brief__actions { flex: none; }
   .brief__actions .pill { flex: none; min-height: 46px; padding: 0 24px; }
 
-  .brief__boxes { grid-template-columns: 1.25fr 0.9fr 1.1fr; gap: 20px; }
+  /* Awards is the longest list, so it takes the width Education does not need. */
+  .brief__boxes { grid-template-columns: 1.25fr 0.75fr 1.25fr; gap: 20px; }
   .brief__box { gap: 13px; padding: 28px 30px 30px; }
   .brief__box h2 { font-size: 36px; }
   .brief__title { font-size: 21px; }

@@ -111,7 +111,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* What he is looking for and when, under the pitch and quieter than it. */
 .hero__ask { display: block; max-width: 34ch; margin-top: 0.9em; font-size: 17px; line-height: 1.4; letter-spacing: -0.005em; color: var(--text-2); }
 /* What the work has won, across the foot from the pitch and above the theme
-   switch: three plain links, each to its project. Like the row of links at
+   switch: four plain links, each to its project. Like the row of links at
    the top it is there from the first frame, so it is no part of the entrance. */
 .hero__proof { grid-area: 4 / 3; align-self: end; justify-self: end; display: grid; justify-items: end; margin: 0; padding: 0 0 62px; list-style: none; font: 500 17px/1.25 var(--font-sans); white-space: nowrap; }
 .hero__proof a { display: inline-flex; align-items: center; min-height: 36px; margin-right: -10px; padding: 0 10px; border-radius: 6px; color: var(--text); text-decoration: none; white-space: pre; transition: background-color 0.2s; }
@@ -481,7 +481,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
     mask-composite: intersect; }
   #top .hero__lede { grid-area: 5 / 1; max-width: 22ch; }
   /* The results in a row under the pitch, each underlined as the link it
-     is, so three short phrases read as three and a row that wraps starts
+     is, so four short phrases read as four and a row that wraps starts
      clean. */
   .hero__proof { grid-area: 6 / 1 / 7 / -1; justify-self: start; display: flex; flex-wrap: wrap; column-gap: 18px; padding: 0; font-size: var(--t-small); }
   .hero__proof a { min-height: 44px; margin-right: 0; padding: 0; border-radius: 0; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
