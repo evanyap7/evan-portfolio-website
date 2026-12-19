@@ -11,7 +11,8 @@
     "evanyap7",
     "evans-trading-agent",
     "finance-tracker",
-    "ATPI-Webpage"
+    "ATPI-Webpage",
+    "freefall"
   ],
   "changeThresholds": { "minCommits": 5, "readmeChanged": true },
   "models": { "draft": "claude-sonnet-5-5" }

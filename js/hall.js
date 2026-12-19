@@ -27,7 +27,8 @@ const SUITS = [
   { id: 'website-revamp', mark: 'VII', hue: 268, spec: { model: 'mark-7-lite', paint: { base: 0x5b2ba3, accent: 0x9aa1ad } } },
   { id: 'research-agent', mark: 'VIII', hue: 152, spec: { model: 'mark-7-lite', paint: { base: 0x0e7a4c, accent: 0xd7a83a } } },
   { id: 'v-bay', mark: 'IX', hue: 44, spec: { model: 'mark-50', tone: 0x2e2f35, paint: { base: 0x1d1e22, accent: 0xd3a339, metal: 0.7, rough: 0.35 } } },
-  { id: 'others', mark: 'X', hue: 218, spec: { model: 'mark-7', paint: { base: 0x1b3a78, accent: 0x8fa3bd, metal: 0.75, rough: 0.38 } } },
+  { id: "airborne", mark: "X", hue: 74, spec: { model: "mark-1", paint: { base: 0x5c6f20, accent: 0x66d864, metal: 0.35, rough: 0.6 } } },
+  { id: 'others', mark: 'XI', hue: 218, spec: { model: 'mark-7', paint: { base: 0x1b3a78, accent: 0x8fa3bd, metal: 0.75, rough: 0.38 } } },
 ];
 const HINT = 'Drag to turn';
 
@@ -92,7 +93,7 @@ function mountOthers(suits) {
     list.append(item);
   });
   const cta = element('p', 'others__cta');
-  const ctaBtn = element('button', 'pill others__cta-btn', '⊞ View all 10 projects in full card grid →');
+  const ctaBtn = element('button', 'pill others__cta-btn', '⊞ View all 12 projects in full card grid →');
   ctaBtn.type = 'button';
   cta.append(ctaBtn);
   root.append(title, list, cta);

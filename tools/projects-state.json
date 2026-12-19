@@ -67,6 +67,22 @@
           "#e0a63c"
         ]
       }
+    },
+    "airborne": {
+      "slug": "airborne",
+      "status": "published",
+      "pushedAt": "2026-12-19T02:39:46Z",
+      "readmeHash": "6b3a4e3c529f056fd69d748c1ab3490b55ba066a048e5597b05969bf4ab7322c",
+      "draft": {
+        "id": "airborne-1797648033",
+        "regen": 0,
+        "kind": "new",
+        "model": "mark-1",
+        "colours": [
+          "#5c6f20",
+          "#66d864"
+        ]
+      }
     }
   }
 }

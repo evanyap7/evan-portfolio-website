@@ -24,6 +24,7 @@ const PAGES = [
   '/work/parallel-match.html',
   '/work/valley.html',
   '/work/deck-builder.html',
+  '/work/airborne.html',
   '/work/watchpartyyy.html',
   '/work/others.html',
 ];
