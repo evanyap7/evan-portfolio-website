@@ -2270,6 +2270,7 @@ const BRIEF_FACTS = [
   'EvanYapFitness', '30 paying clients', 'Sept 2024', 'Jan 2026',
   'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
   'STEP Scholarship', '1 of 6',
+  '1st place', 'Daytona HackSprint Singapore',
   'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100',
   'Corporate Website Revamp Challenge', '2nd place', 'Vietnam’s Grand Challenge Hackathon',
   'Looking for AI, software and quant internships.', 'Part-time or remote from Feb 2027, full-time from Aug 2027.',
