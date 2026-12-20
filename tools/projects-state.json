@@ -55,12 +55,12 @@
     "Valley": {
       "slug": "valley",
       "status": "published",
-      "pushedAt": "2026-11-29T11:31:20Z",
-      "readmeHash": "d43111f22987fa79367a02c0f36225d055067b1994cc61205dae3190688412ea",
+      "pushedAt": "2026-12-19T19:54:17Z",
+      "readmeHash": "a4c8a693bc0e788fc04ef46059d60580efe297cbd7658ec5deb8959e4dcc499f",
       "draft": {
-        "id": "valley-1795954123",
+        "id": "valley-1797718934",
         "regen": 0,
-        "kind": "new",
+        "kind": "changed",
         "model": "mark-7-lite",
         "colours": [
           "#a4471c",
