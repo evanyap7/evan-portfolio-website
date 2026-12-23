@@ -87,8 +87,18 @@
     "kenacheck": {
       "slug": "kenacheck",
       "status": "published",
-      "pushedAt": "2026-12-19T19:37:14Z",
-      "readmeHash": "07b132b1752f93f01bdc955d61fd00d31706a004b80e4896c85b5da7eb06b88c"
+      "pushedAt": "2026-12-23T12:45:17Z",
+      "readmeHash": "d970c6c3d4d34f3098f0624de6e2255cdc8524f126adc73dcc0b60da588f69f5",
+      "draft": {
+        "id": "kenacheck-1798069597",
+        "regen": 0,
+        "kind": "changed",
+        "model": "mark-50",
+        "colours": [
+          "#312c96",
+          "#e5533d"
+        ]
+      }
     }
   }
 }

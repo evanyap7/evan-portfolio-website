@@ -163,16 +163,16 @@
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
           <div><dt>Tests</dt><dd>18 of 18 tests pass, on Node’s built-in test runner.</dd></div>
-          <div><dt>Size</dt><dd>One runtime dependency, the Daytona SDK. Plain JavaScript on Node 20 or newer, with no build step.</dd></div>
+          <div><dt>Size</dt><dd>A small set of runtime dependencies, including the Daytona SDK. Plain JavaScript on Node 20 or newer, with no build step.</dd></div>
           <div><dt>Before the demo</dt><dd>All four sponsor integrations ran live end to end at 4pm, before we demoed.</dd></div>
           <div><dt>Demo messages</dt><dd>Two are built into the page: a fake SingPost redelivery text, which comes back high risk, and a real CPF reminder, which comes back low.</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The two demo messages are the only test of the verdicts, so there is no accuracy figure. The verdict is a model’s judgement, with the rules’ flags as its input. Our Daytona tier only let the sandbox reach an allow-list of sites, so some links could not be fetched during the event; the app reports that as a limit of the sandbox, not as a verdict. There is no hosted version: it runs on a laptop with our own sponsor keys.</p>
+          <p>The two demo messages are the only test of the verdicts, so there is no accuracy figure. The verdict is a model’s judgement, with the rules’ flags as its input. Our Daytona tier only let the sandbox reach an allow-list of sites, so some links could not be fetched during the event; the app shows “Could not check this link” instead of a verdict. There is no hosted version: it runs on a laptop with our own sponsor keys.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>We were a team of two: Han Jia Wei and me. Every commit in the public repo is mine, written with AI coding assistants. It is plain JavaScript with one dependency, so there was nothing to set up but the sponsor keys.</p>
+        <p>We were a team of two: Han Jia Wei and me. Every commit in the public repo is mine, written with AI coding assistants. It is plain JavaScript with few dependencies, so there was nothing to set up but the sponsor keys.</p>
         <figure class="project__photo project__photo--wide">
           <img src="/img/kenacheck-build.webp" srcset="/img/kenacheck-build-720.webp 720w, /img/kenacheck-build.webp 1440w" sizes="(min-width: 720px) 640px, calc(100vw - 40px)" width="1440" height="810" loading="lazy" decoding="async" alt="Evan, with a name tag reading “Evan”, smiles across a table during the build, beside an open laptop.">
           <figcaption>During the build.</figcaption>
