@@ -95,6 +95,89 @@ try {
     await context.close();
   }
 
+  // The hero's ink failing to load: a real mouse on the portrait shows the
+  // suit through the CSS circle, with no canvas over it and no error on the
+  // page. The page asks for the ink in an idle moment after load, so wait for
+  // that; it must have asked and been refused, or this proves nothing.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    let blocked = false;
+    await tab.route('**/js/ink.js', (route) => {
+      blocked = true;
+      return route.abort();
+    });
+    const refused = tab.waitForEvent('requestfailed', { predicate: (request) => request.url().endsWith('/js/ink.js'), timeout: 25000 }).catch(() => {});
+    await tab.goto(`http://localhost:${PORT}/`);
+    await refused;
+    const face = await tab.locator('#top .hero__portrait').boundingBox();
+    const x = face.x + face.width * 0.5;
+    const y = face.y + face.height * 0.25;
+    await tab.mouse.move(x - 60, y + 40);
+    await tab.mouse.move(x, y, { steps: 4 });
+    // The suit fades in over a moment, longer where the page is drawn slowly.
+    await tab.waitForFunction(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.9, null, { timeout: 10000 }).catch(() => {});
+    const state = await tab.evaluate(() => {
+      const figure = document.querySelector('#top [data-helmet]');
+      const suit = getComputedStyle(figure.querySelector('.hero__helmet'));
+      return {
+        revealing: figure.classList.contains('is-revealing'),
+        ink: figure.classList.contains('is-ink'),
+        canvas: [...document.querySelectorAll('.hero__ink')].some((el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        }),
+        opacity: Number(suit.opacity),
+        circle: (suit.maskImage || suit.webkitMaskImage || '').startsWith('radial-gradient('),
+      };
+    });
+    const pass = blocked && state.revealing && !state.ink && !state.canvas && state.opacity > 0.9 && state.circle && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero ink blocked, mouse on the portrait: ink asked for ${blocked}, revealing ${state.revealing}, in ink ${state.ink}, canvas shows ${state.canvas}, suit opacity ${state.opacity}, through the circle ${state.circle}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+  // The hero's ink at work: where the browser can draw to a float buffer the
+  // engine must start, lay ink under a real mouse and drain by itself. The
+  // checks in the page accept the circle wherever the ink did not start, so a
+  // broken engine passes them; this is the run that fails for it.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    await tab.goto(`http://localhost:${PORT}/`);
+    const able = await tab.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      return Boolean(gl && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')));
+    });
+    const figure = '#top [data-helmet]';
+    const atRest = (selector) => !document.querySelector(selector).classList.contains('is-revealing');
+    const started = await tab.waitForSelector(`${figure}.is-ink`, { timeout: 60000 }).then(() => true, () => false);
+    let laid = 0;
+    let rested = false;
+    if (started) {
+      // The one stroke after load may be under way: let it drain first.
+      await tab.waitForFunction(atRest, figure, { timeout: 30000 }).catch(() => {});
+      // The ink is read at the collar, under the chin, where the suit is solid.
+      const face = await tab.locator('#top .hero__portrait').boundingBox();
+      const x = face.x + face.width * 0.5;
+      const y = face.y + face.height * 0.45;
+      await tab.mouse.move(x - 120, y);
+      await tab.mouse.move(x, y, { steps: 8 });
+      laid = await tab.evaluate(([selector, px, py]) => document.querySelector(selector).inkAt?.(px, py) ?? 0, [figure, x, y]);
+      // The mouse stays where it is: ink under a resting pointer drains too.
+      rested = await tab.waitForFunction(atRest, figure, { timeout: 30000 }).then(() => true, () => false);
+    }
+    const pass = !errors.length && (!able || (started && laid > 0.5 && rested));
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero ink at work: float buffer ${able}, engine started ${started}, ink under the mouse ${laid}, drained by itself ${rested}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
   // The market game failing to load: a press on the Trading System's play
   // button goes to the case study, where the bar chart is. A replay link,
   // which nobody pressed, leaves the page where it is. Each must have asked

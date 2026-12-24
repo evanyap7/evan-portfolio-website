@@ -40,6 +40,27 @@ const drawn = (win, ms = 60000) => Promise.race([
   new Promise((done) => { win.requestAnimationFrame(() => setTimeout(() => done(true))); }),
   wait(ms).then(() => false),
 ]);
+// The same as `until`, for something the page works towards a frame at a time
+// (ink draining): it gives up only once `ms` have passed and `frames` have
+// been drawn, so a runner that draws one frame a second gets its frames. A
+// page that has stopped drawing is given up on after `most` ms.
+const untilDrawn = async (win, test, ms, frames, most = 90000) => {
+  const start = Date.now();
+  for (let n = 0; !test(); n += 1) {
+    const spent = Date.now() - start;
+    if ((spent >= ms && n >= frames) || spent >= most) break;
+    await drawn(win, most - spent);
+  }
+  return test();
+};
+// Whether this browser can run the hero's ink: WebGL2 that can draw into a
+// float buffer (the same test as js/ink.js makes).
+const canInk = (win) => {
+  const gl = win.document.createElement('canvas').getContext('webgl2');
+  const able = Boolean(gl && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')));
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return able;
+};
 // The game's window has shut and the page is let go. Chrome sends a dialog's
 // `close` on the next frame, and the hero brings itself into view a frame
 // after it has focus (js/deck.js), so this waits for frames too.
@@ -872,10 +893,13 @@ export async function discovery(win) {
 }
 
 // The hero: the portrait stands in front of the name on a flat ground, with
-// no scene behind it. A suit with its helmet open lies over the portrait
+// no scene behind it. A suit with its mask closed lies over the portrait
 // (taller and wider than it, by the helmet and the shoulders), out
-// of sight until a pointer is over the hero or a finger taps the portrait, and
-// then it shows only through a circle at that spot.
+// of sight until a pointer is over the hero or a finger taps the portrait.
+// Then it shows only where there is ink: a liquid trail behind the pointer,
+// drawn in a canvas over the suit (js/ink.js), which drains by itself. Where
+// the ink cannot run, it shows through a circle at that spot instead. Both are
+// right, so the checks hold whichever one this browser got, and say which.
 export async function hero(win) {
   const doc = win.document;
   const root = doc.documentElement;
@@ -889,10 +913,22 @@ export async function hero(win) {
   const revealing = () => figure.classList.contains('is-revealing');
   const opacity = () => Number(win.getComputedStyle(helmet).opacity);
   const leave = () => top.dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
+  const inked = () => figure.classList.contains('is-ink');
+  const inkAt = (px, py) => figure.inkAt?.(px, py) ?? NaN;
+  // The ink's script is fetched once the page has settled, so it gets its
+  // chance first, unless this browser has nothing to run it on.
+  const able = inked() || canInk(win);
+  if (able) await untilDrawn(win, inked, 8000, 60, 30000);
+  // The ink takes about 2.5 s to drain, and this check waits for that three
+  // or four times at every size. It drains the same way here, only sooner.
+  const tuning = figure.inkParams;
+  const fade = tuning?.fade;
+  if (tuning) tuning.fade = 0.94;
+  // The portrait has settled from its entrance, or it is measured on its way.
+  await until(() => !portrait.getAnimations().some((animation) => animation.playState === 'running'), 4000);
   // An earlier check's pointer, or the one sweep after load, may have it open.
   leave();
-  await until(() => !revealing(), 4000);
-  const rest = await until(() => opacity() === 0, 1000);
+  await untilDrawn(win, () => !revealing(), 6000, 120);
   const name = doc.querySelector('.hero__title').getBoundingClientRect();
   const a = portrait.getBoundingClientRect();
   const b = helmet.getBoundingClientRect();
@@ -902,22 +938,99 @@ export async function hero(win) {
     && b.top < a.top && a.top - b.top < a.height * 0.2
     && b.left < a.left && a.left - b.left < a.width * 0.25
     && b.right > a.right && b.right - a.right < a.width * 0.35;
-  const style = win.getComputedStyle(helmet);
-  const masked = /radial-gradient/.test(`${style.maskImage} ${style.webkitMaskImage}`);
   // A mouse over the face.
   const x = a.left + a.width * 0.52;
   const y = a.top + a.height * 0.2;
-  const at = () => parseFloat(helmet.style.getPropertyValue('--mx'));
-  figure.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y }));
-  const opened = revealing() && await until(() => opacity() > 0.9, 1000);
-  // The circle's place is counted from the suit's own left edge.
-  const placed = await until(() => Math.abs(at() - (x - b.left)) <= 2, 1500);
-  leave();
-  const closed = !revealing();
-  // A finger on the face.
-  figure.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }));
-  const tapped = revealing();
-  const tapClosed = await until(() => !revealing(), 2500);
+  const move = (px, py) => figure.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: px, clientY: py }));
+  const tap = (px, py) => figure.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: px, clientY: py }));
+  const inCircle = async () => {
+    const rest = await until(() => opacity() === 0, 1000);
+    const restOpacity = opacity();
+    const style = win.getComputedStyle(helmet);
+    const masked = /radial-gradient/.test(`${style.maskImage} ${style.webkitMaskImage}`);
+    const at = () => parseFloat(helmet.style.getPropertyValue('--mx'));
+    move(x, y);
+    const opened = revealing() && await until(() => opacity() > 0.9, 1000);
+    // The circle's place is counted from the suit's own left edge.
+    const placed = await until(() => Math.abs(at() - (x - b.left)) <= 2, 1500);
+    leave();
+    const closed = !revealing();
+    // A finger on the face.
+    tap(x, y);
+    const tapped = revealing();
+    const tapClosed = await until(() => !revealing(), 2500);
+    return [
+      result('hero: the suit shows through ink, or a circle where ink cannot run', true, able ? 'circle: the ink did not start' : 'circle: no WebGL2 float buffer here'),
+      result('hero: the suit is out of sight at rest', rest, `opacity ${restOpacity}`),
+      result('hero: the suit only shows through a circle', masked),
+      result('hero: a pointer over the hero uncovers it there', opened && placed, `opened ${opened}, at ${at()} of ${Math.round(x - b.left)}`),
+      result('hero: it hides again when the pointer leaves', closed),
+      result('hero: a tap on the portrait uncovers it for a moment', tapped && tapClosed, `opened ${tapped}, closed ${tapClosed}`),
+    ];
+  };
+  const inInk = async () => {
+    // What shows is read at the collar under the chin, where the suit is solid.
+    const collar = a.top + a.height * 0.47;
+    const drains = () => untilDrawn(win, () => !revealing(), 6000, 120);
+    const canvas = figure.querySelector('canvas.hero__ink');
+    const c = canvas?.getBoundingClientRect();
+    const over = Boolean(c) && ['left', 'right', 'top', 'bottom'].every((side) => Math.abs(c[side] - b[side]) <= 1);
+    // On a page just opened the one sweep after load may still be to come. A
+    // real pointer calls it off; then the ink drains, and the hero is at rest.
+    if (win.performance.now() < 8000) {
+      move(x, y);
+      leave();
+      await drains();
+    }
+    // The picture under the ink fades out if the ink took over mid-circle.
+    await until(() => opacity() === 0, 1000);
+    const rest = { shows: revealing(), opacity: opacity(), ink: inkAt(x, collar) };
+    // A short stroke across the face and down to the collar, a frame between
+    // moves.
+    const from = x - a.width * 0.15;
+    const seen = [];
+    for (let i = 0; i <= 8; i += 1) {
+      move(from + ((x - from) * i) / 8, y + ((collar - y) * i) / 8);
+      await drawn(win);
+      seen.push(opacity());
+    }
+    const opened = revealing();
+    const end = inkAt(x, collar);
+    // A far corner, and straight below the stroke at the foot of the chest.
+    const corner = inkAt(a.left + 2, a.bottom - 2);
+    const chest = inkAt(x, a.top + a.height * 0.9);
+    leave();
+    const drained = await drains();
+    const after = inkAt(x, collar);
+    // A finger on the portrait, where its blot can be read.
+    tap(x, collar);
+    await drawn(win);
+    seen.push(opacity());
+    const tapped = revealing();
+    const blot = inkAt(x, collar);
+    // The next check starts with the ink gone.
+    const tapDrained = await drains();
+    if (tuning) tuning.fade = fade;
+    return [
+      result('hero: the suit shows through ink, or a circle where ink cannot run', true, 'ink'),
+      result('hero: the ink lies over the suit, hidden from readers and out of the way',
+        over && canvas.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none',
+        c ? `ink ${Math.round(c.left)}–${Math.round(c.right)} by ${Math.round(c.top)}–${Math.round(c.bottom)}` : 'no canvas'),
+      result('hero: the suit is out of sight at rest', !rest.shows && rest.opacity === 0 && rest.ink === 0, `revealing ${rest.shows}, opacity ${rest.opacity}, ink ${rest.ink}`),
+      result('hero: the suit only shows through the ink', seen.every((value) => value === 0), `opacity ${Math.max(...seen)} under the ink`),
+      result('hero: a pointer over the hero uncovers it there', opened && end > 0.5 && corner === 0 && chest === 0,
+        `opened ${opened}, ink ${end} at the pointer, ${corner} at the corner, ${chest} on the chest`),
+      result('hero: it hides again by itself when the pointer leaves', drained && after === 0, `drained ${drained}, ink ${after}`),
+      result('hero: a tap on the portrait uncovers it for a moment', tapped && blot > 0.5 && tapDrained, `opened ${tapped}, ink ${blot}, drained ${tapDrained}`),
+    ];
+  };
+  // The ink may start late, or lose its context and hand back to the circle,
+  // part way through; what was read then belongs to neither, so read it again.
+  let suit;
+  for (let tries = 0, was = null; tries < 3 && was !== inked(); tries += 1) {
+    was = inked();
+    suit = was ? await inInk() : await inCircle();
+  }
   // On a phone the hero is one screen: the pitch and both actions are there
   // without a scroll, and the two actions share a row down to 320 wide.
   const phone = [];
@@ -947,8 +1060,25 @@ export async function hero(win) {
     ? proofOn.every((box) => box.top >= lede.bottom - 1 && box.bottom <= Math.min(...row) + 1 && box.height >= 44)
     : proofOn.length === 4 && proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body)
       && (!swatch || !shown(swatch) || box.bottom <= swatch.getBoundingClientRect().top));
+  // The mask is closed: the suit's picture is solid over the brow, the nose and
+  // the mouth of the portrait under it, so no ink there leaves the face showing.
+  const cover = await (async () => {
+    const loaded = await until(() => helmet.complete && helmet.naturalWidth > 0, 4000);
+    if (!loaded) return [];
+    const size = 256;
+    const canvas = doc.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(helmet, 0, 0, size, size);
+    return [0.2, 0.26, 0.31].map((down) => {
+      const u = (a.left + a.width * 0.52 - b.left) / b.width;
+      const v = (a.top + a.height * down - b.top) / b.height;
+      return ctx.getImageData(Math.floor(u * size), Math.floor(v * size), 1, 1).data[3];
+    });
+  })();
   return [
     ...phone,
+    result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
     result('hero: four results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
     result('hero: the results stand clear of the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
@@ -960,11 +1090,7 @@ export async function hero(win) {
       `portrait ${Math.round(a.top)}–${Math.round(a.bottom)}, name to ${Math.round(name.bottom)}`),
     result('hero: the suit lies over the portrait, hidden from readers', same && helmet.getAttribute('aria-hidden') === 'true' && helmet.alt === '',
       `portrait ${Math.round(a.left)}–${Math.round(a.right)} by ${Math.round(a.top)}–${Math.round(a.bottom)}, suit ${Math.round(b.left)}–${Math.round(b.right)} by ${Math.round(b.top)}–${Math.round(b.bottom)}`),
-    result('hero: the suit is out of sight at rest', rest, `opacity ${opacity()}`),
-    result('hero: the suit only shows through a circle', masked),
-    result('hero: a pointer over the hero uncovers it there', opened && placed, `opened ${opened}, at ${at()} of ${Math.round(x - b.left)}`),
-    result('hero: it hides again when the pointer leaves', closed),
-    result('hero: a tap on the portrait uncovers it for a moment', tapped && tapClosed, `opened ${tapped}, closed ${tapClosed}`),
+    ...suit,
   ];
 }
 
