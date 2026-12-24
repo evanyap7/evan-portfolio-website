@@ -78,18 +78,23 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    head over the foot of the letters. Its own edges cut the suit off at the
    sides, so those fade into the ground. */
 .hero__figure { grid-area: 3 / 1 / 5 / -1; z-index: 2; align-self: stretch; justify-self: center; height: auto; min-height: min(300px, 70svh); aspect-ratio: 880 / 1000; margin: calc(var(--name) * -0.3) 0 calc(-1 * var(--pad)); }
-.hero__portrait, .hero__helmet { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.hero__portrait, .hero__helmet, .hero__ink { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; pointer-events: none; }
 .hero__portrait { --side: 13%; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent); }
 /* On the light ground a long fade reads as a smear, so only the cut edge softens. */
 :root[data-theme="light"] .hero__portrait { --side: 4%; }
-/* The suit, through a circle that follows the pointer (helmet.js sets
-   where and how wide). Its picture (1232 x 1120) is the portrait's plus 120
+/* The suit. Its picture (1232 x 1120) is the portrait's plus 120
    rows on top for the helmet and 132 and 220 columns at the sides
-   for the whole shoulders, so it starts higher and stands wider. */
-.hero__helmet { left: -15%; width: 140%; top: -12%; height: 112%; opacity: 0; transition: opacity 0.35s ease;
+   for the whole shoulders, so it starts higher and stands wider. The canvas
+   in the same box (helmet.js adds it, with is-ink on the figure) draws that
+   picture through liquid ink that follows the pointer, and the picture itself
+   then stays out of sight. Where the ink cannot run, the picture shows
+   through a circle instead (helmet.js sets where and how wide). */
+.hero__helmet, .hero__ink { left: -15%; width: 140%; top: -12%; height: 112%; }
+.hero__helmet { opacity: 0; transition: opacity 0.35s ease;
   -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent);
   mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent); }
 .hero__figure.is-revealing .hero__helmet { opacity: 1; transition-duration: 0.15s; }
+.hero__figure.is-ink .hero__helmet { opacity: 0; }
 
 /* The entrance, once per load: the name rises out of its own line a word at
    a time, the portrait settles in front of it, and the pitch follows. The
@@ -165,7 +170,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .slab.contact .contact__email, .slab.contact .contact__links { justify-content: flex-start; }
 .slab.contact .title { font-size: clamp(64px, 12vw, 220px); }
 /* Contact's ending (finale.js): the hero's portrait at the foot of the last
-   sheet, with the suit the hero only shows through a circle here whole. It
+   sheet, with the suit the hero only shows in part here whole. It
    spreads out from the arc reactor as Contact arrives; without the script it
    simply stands suited. The footer's edge comes over its foot, as the
    screen's edge does in the hero. The suit picture is the portrait's and
@@ -479,6 +484,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
     -webkit-mask-composite: source-in;
     mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), linear-gradient(#000 90%, transparent);
     mask-composite: intersect; }
+  .hero__ink { -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
   #top .hero__lede { grid-area: 5 / 1; max-width: 22ch; }
   /* The results in a row under the pitch, each underlined as the link it
      is, so four short phrases read as four and a row that wraps starts

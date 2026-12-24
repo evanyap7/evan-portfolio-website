@@ -130,15 +130,17 @@
         </p>
         <h1 class="hero__title" id="hero-title"><span class="hero__word">Evan</span> <span class="hero__word">Yap</span></h1>
         <!-- The portrait stands in front of the name. The suit lies over it,
-             with the helmet open on the face, and shows only through a circle
-             that follows the pointer (js/helmet.js), so it is never seen
-             whole. It stands taller and wider than the portrait, by the
-             helmet and the shoulders. The picture is a render of the Mark
-             the Projects stage turns (models/hall/mark-7.glb). -->
+             with the mask closed over the face, and shows only through liquid
+             ink that follows the pointer (js/helmet.js adds the canvas,
+             js/ink.js draws it), or through a circle where the ink cannot
+             run, so it is never seen whole. It stands taller and wider than
+             the portrait, by the helmet and the shoulders. The picture is a
+             render of the Mark the Projects stage turns
+             (models/hall/mark-7.glb). -->
         <div class="hero__figure" data-helmet>
           <img class="hero__portrait" src="img/evan-holo.webp" alt="Evan Yap, smiling, in a navy suit and burgundy tie"
             width="880" height="1000" decoding="async" fetchpriority="high">
-          <img class="hero__helmet" src="img/evan-suit-mk7.webp" srcset="img/evan-suit-mk7.webp 1232w, img/evan-suit-mk7-2x.webp 2464w" sizes="(min-width: 720px) 60vw, 130vw" alt="" width="1232" height="1120" decoding="async" fetchpriority="low"
+          <img class="hero__helmet" src="img/evan-suit-mk7-mask.webp" srcset="img/evan-suit-mk7-mask.webp 1232w, img/evan-suit-mk7-mask-2x.webp 2464w" sizes="(min-width: 720px) 60vw, 130vw" alt="" width="1232" height="1120" decoding="async" fetchpriority="low"
             aria-hidden="true">
         </div>
         <p class="hero__lede">I build AI agents. One tracks my money and training; one told me to stop trading. <span class="hero__ask">Looking for AI, software and quant internships. <span class="hero__when">Part-time or remote from Feb&nbsp;2027, full-time from Aug&nbsp;2027.</span></span></p>
@@ -742,11 +744,11 @@
         </p>
       </div>
       <!-- The ending: the portrait from the top of the page, and the suit the
-           hero only shows through a circle, here whole. js/finale.js has it
+           hero only shows through ink, here whole, mask and all. js/finale.js has it
            spread out from the arc reactor as Contact arrives. -->
       <div class="contact__figure" aria-hidden="true">
         <img class="contact__portrait" src="img/evan-holo.webp" alt="" width="880" height="1000" loading="lazy" decoding="async">
-        <img class="contact__suit" src="img/evan-suit-mk7.webp" srcset="img/evan-suit-mk7.webp 1232w, img/evan-suit-mk7-2x.webp 2464w" sizes="(min-width: 1024px) 38vw, 448px" alt="" width="1232" height="1120" loading="lazy" decoding="async">
+        <img class="contact__suit" src="img/evan-suit-mk7-mask.webp" srcset="img/evan-suit-mk7-mask.webp 1232w, img/evan-suit-mk7-mask-2x.webp 2464w" sizes="(min-width: 1024px) 38vw, 448px" alt="" width="1232" height="1120" loading="lazy" decoding="async">
       </div>
     </section>
   </main>
