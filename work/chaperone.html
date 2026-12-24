@@ -149,7 +149,7 @@
           <li><strong>Look for hidden instructions.</strong> If an agent has read a file with a suspicious instruction in it, its next payments, uploads and quotes are held for Mei.</li>
           <li><strong>Decide and log it.</strong> 19 rules make the call. Every decision goes into a log where each entry is chained to the last with SHA-256, so editing an old one shows.</li>
         </ol>
-        <p>Out of the 19 rules, 7 allow, 8 hold for Mei and 4 always block. If it doesn’t recognise an action, it holds it. It’s plain Node.js with no runtime dependencies and no API keys, and it’s deployed on QwenWork Pages.</p>
+        <p>Out of the 19 rules, 7 allow, 8 hold for Mei and 4 always block. If it doesn’t recognise an action, it holds it. It’s plain Node.js with no runtime dependencies and no API keys, and for the hackathon it ran on QwenWork Pages, though that deployment is no longer kept up.</p>
       </div></div>
       <div><h2 class="mono">Decisions and trade-offs</h2><div class="prose"><ul>
         <li><strong>If in doubt, stop.</strong> Unknown actions, unknown fields and unreadable files get held or blocked. It checks every recipient field and attachment, because that’s where I’d hide something.</li>
