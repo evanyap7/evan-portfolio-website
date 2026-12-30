@@ -679,6 +679,40 @@ export async function navIndex(win) {
   ];
 }
 
+// The resume stays in the rail on every page (css/rail.css): the file the page
+// links elsewhere, whole on the screen with every control beside it. A phone's
+// bar steps away while the page is read down, so the last move here is up.
+export async function railResume(win) {
+  const doc = win.document;
+  const rail = doc.querySelector('.nav.rail');
+  const link = rail?.querySelector('.rail__resume');
+  const start = doc.getElementById('experience');
+  if (start) {
+    start.scrollIntoView({ behavior: 'instant' });
+    await drawn(win);
+    win.scrollBy({ top: -60, behavior: 'instant' });
+  }
+  await untilDrawn(win, () => rail && win.getComputedStyle(rail).translate === 'none' && Math.abs(rail.getBoundingClientRect().top) < 1, 2000, 3);
+  const wide = win.innerWidth >= WIDE;
+  const box = link?.getBoundingClientRect();
+  const other = [...doc.querySelectorAll('main a')].find((a) => a.href === link?.href);
+  const controls = [...(rail?.children ?? [])].filter(shown).map((el) => el.getBoundingClientRect());
+  const outside = controls.filter((b) => b.left < 0 || b.top < 0 || b.right > win.innerWidth || b.bottom > win.innerHeight);
+  const over = controls.filter((a, i) => controls.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+  if (start) {
+    win.scrollTo({ top: 0, behavior: 'instant' });
+    await untilDrawn(win, () => rail && win.getComputedStyle(rail).visibility === 'hidden', 2000, 3);
+  }
+  return [
+    result('rail: the resume is in it, the file the page links elsewhere, in a new tab',
+      Boolean(link && other) && shown(link) && link.pathname.endsWith('/resume/Evan-Yap-Resume.pdf') && link.target === other.target && link.rel === other.rel && link.textContent.includes('opens in a new tab'),
+      link ? `${link.href}; elsewhere ${Boolean(other)}` : 'missing'),
+    result('rail: the resume is easy to press, and every control is on the screen, clear of the next',
+      Boolean(box) && (wide ? box.width >= 32 && box.height >= 44 : box.width >= 44 && box.height >= 44) && outside.length === 0 && over.length === 0,
+      box ? `resume ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}; ${outside.length} off the screen, ${over.length} overlapping` : 'missing'),
+  ];
+}
+
 // The page scrolls to the hash smoothly, so wait for it to stop first.
 export async function hashSection(win) {
   let last = -1;
@@ -2077,7 +2111,7 @@ export async function pauseMotion(win) {
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   const boxes = buttons.filter(shown).map((button) => button.getBoundingClientRect());
-  const others = [...doc.querySelectorAll('.theme, .theme-cycle, .nav__menu, .rail__name, .box__nav a, .hero__proof a, .hero__actions .pill')].filter(shown).map((el) => el.getBoundingClientRect());
+  const others = [...doc.querySelectorAll('.theme, .theme-cycle, .nav__menu, .rail__name, .rail__resume, .box__nav a, .hero__proof a, .hero__actions .pill')].filter(shown).map((el) => el.getBoundingClientRect());
   const over = boxes.filter((a) => others.some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
   const out = [
     result('pause: a named button on the rail and in the menu, and in the hero', buttons.length === (doc.getElementById('top') ? 3 : 2) && buttons.every((button) => button.textContent.trim() === 'Pause motion'), `${buttons.length} buttons`),
