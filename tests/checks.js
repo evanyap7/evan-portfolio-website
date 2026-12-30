@@ -2380,11 +2380,19 @@ export async function themes(win) {
       const foot = Math.max(...[...actions.querySelectorAll('.pill')].map((pill) => pill.getBoundingClientRect().bottom));
       out.push(result('Christmas: on a phone the hero’s buttons stand above the drift, on one screen', hero.height <= win.innerHeight + 1 && hero.bottom - foot >= 28,
         `${Math.round(hero.bottom - foot)}px clear, hero ${Math.round(hero.height)} of ${win.innerHeight}`));
-      win.sessionStorage.removeItem('snow-hint');
-      win.localStorage.removeItem('snow-hint');
-      await choose('dark');
-      await choose('xmas');
-      const words = await until(() => doc.querySelector('.snow-hint.is-in span'), 7000);
+      const ask = async (ms) => {
+        win.sessionStorage.removeItem('snow-hint');
+        win.localStorage.removeItem('snow-hint');
+        await choose('dark');
+        await choose('xmas');
+        return await until(() => doc.querySelector('.snow-hint'), 6000) && until(() => doc.querySelector('.snow-hint.is-in span'), ms);
+      };
+      // Asked as a page one second old would ask, then at the age this one is.
+      win.performance.now = () => 1000;
+      const early = await ask(3600);
+      delete win.performance.now;
+      out.push(result('Christmas: on a page just opened the snow hint waits for the portrait’s own sweep', Boolean(doc.querySelector('.snow-hint')) && !early, early ? 'shown inside 3.6s' : 'not in the first 3.6s'));
+      const words = await ask(14000);
       if (words) await until(() => win.getComputedStyle(words.parentElement).translate === 'none', 1500);
       const said = words?.getBoundingClientRect();
       const pitch = doc.querySelector('#top .hero__lede').getBoundingClientRect();
