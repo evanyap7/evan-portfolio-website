@@ -1084,7 +1084,7 @@ export async function hero(win) {
   }
   // What the work has won: four links at the foot of the hero, each to a
   // project on the page and each naming its event where it can be read, the
-  // first two their project as well. They
+  // first two their project and what it is as well. They
   // sit between the pitch and the actions on a narrow screen; on a wide one,
   // under the name, right of the portrait's body and above the theme switch.
   // A phone, or a tablet on its side, shows the first two, a short phone the
@@ -1094,7 +1094,18 @@ export async function hero(win) {
   const lands = proof.length === 4 && proof.every((link) => {
     const href = link.getAttribute('href');
     return /^#work-./.test(href) && doc.getElementById(href.slice(1)) && /^[^,]+, \S/.test(link.textContent);
-  }) && ['1st place, KenaCheck at Daytona HackSprint Singapore', 'People’s Choice, Valley at Indigitous #HACK SG'].every((line, i) => proof[i].textContent === line);
+  }) && ['1st place, KenaCheck at Daytona HackSprint Singapore', 'People’s Choice, Valley at Indigitous #HACK SG'].every((line, i) => {
+    const said = proof[i].cloneNode(true);
+    said.querySelector('.hero__what')?.remove();
+    return said.textContent === line;
+  });
+  // The first two say what the project is, in words its own page has too: both
+  // where there is the height for two more lines, a phone's first alone before that.
+  const what = proof.map((link) => link.querySelector('.hero__what')?.lastChild.textContent.trim() ?? '');
+  const pages = await Promise.all(proof.map((link, i) => (what[i]
+    ? win.fetch(`work/${link.getAttribute('href').replace('#work-', '')}.html`).then((response) => response.text(), () => '')
+    : '')));
+  const own = what.map((words, i) => (words ? pages[i].includes(words) : i > 1));
   const lede = doc.querySelector('#top .hero__lede').getBoundingClientRect();
   const row = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect().top);
   const swatch = doc.querySelector('#top .box > .theme');
@@ -1103,6 +1114,11 @@ export async function hero(win) {
   const room = across >= WIDE ? 4
     : across >= 600 ? (down >= 900 ? 4 : 2)
       : across < 350 || down < 600 ? 0 : down < 700 ? 1 : 2;
+  const lines = across >= WIDE ? (across >= 1100 && down >= 700 && across > down ? 2 : 0)
+    : across >= 600 ? (down >= 900 ? 2 : 0)
+      : across >= 350 && down >= 840 ? 2
+        : across >= 360 && down >= 650 && (down < 700 || down >= 760) ? 1 : 0;
+  const said = proof.map((link) => link.querySelector('.hero__what')).filter((el) => el && shown(el));
   const events = proof.filter(shown).filter((link) => {
     const event = link.querySelector('.hero__where');
     const box = event?.getBoundingClientRect();
@@ -1133,6 +1149,9 @@ export async function hero(win) {
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
     result('hero: four results, each a link to its project that names its event, the first two their project', lands, proof.map((link) => `${link.getAttribute('href')} ${link.textContent}`).join(' | ')),
     result('hero: every result shown has its event beside it, as many as the screen has room for', proofOn.length === room && events.length === room, `${proofOn.length} shown, ${events.length} with an event, room for ${room}`),
+    result('hero: the first two results say what the project is in its own page\'s words, where there is room', own.every(Boolean) && said.length === lines
+      && said.every((el) => { const box = el.getBoundingClientRect(); return box.left >= 0 && box.right <= across; }),
+      `${what.filter(Boolean).join(' | ')}: ${said.length} shown, room for ${lines}`),
     result('hero: the results stand clear of the name, the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),

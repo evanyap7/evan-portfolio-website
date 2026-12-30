@@ -127,16 +127,29 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    switch: four plain links, each to its project. Like the row of links at
    the top it is there from the first frame, so it is no part of the entrance. */
 .hero__proof { grid-area: 4 / 3; align-self: end; justify-self: end; display: grid; justify-items: end; margin: 0; padding: 0 0 62px; list-style: none; font: 500 17px/1.25 var(--font-sans); white-space: nowrap; }
-.hero__proof a { display: inline-flex; align-items: center; min-height: 36px; margin-right: -10px; padding: 0 10px; border-radius: 6px; color: var(--text); text-decoration: none; white-space: pre; transition: background-color 0.2s; }
+.hero__proof a { display: inline-grid; grid-template-columns: auto auto; align-content: center; align-items: baseline; justify-items: end; min-height: 36px; margin-right: -10px; padding: 0 10px; border-radius: 6px; color: var(--text); text-decoration: none; white-space: pre; transition: background-color 0.2s; }
 .hero__proof a:hover { background: hsl(0 0% 100% / 0.1); }
 .hero__where { color: var(--text-2); }
+/* What the project is, in words its own page uses, on a line of its own under
+   the result: only where the screen has the height for two more lines and
+   they stay off the portrait. */
+.hero__what { display: none; grid-column: 1 / -1; color: var(--text-2); font-size: 15px; line-height: 1.3; }
+@media (min-width: 1100px) and (min-height: 700px) and (orientation: landscape), (min-width: 600px) and (max-width: 1023px) and (min-height: 900px), (min-width: 350px) and (max-width: 599px) and (min-height: 840px) {
+  .hero__proof { row-gap: 8px; }
+  .hero__what { display: block; }
+}
+/* A shorter phone has it for the first alone, and from 700px, where the second
+   award comes in, only once there is room for both. */
+@media (min-width: 360px) and (max-width: 599px) and (min-height: 650px) and (max-height: 699px), (min-width: 360px) and (max-width: 599px) and (min-height: 760px) {
+  .hero__proof li:first-child .hero__what { display: block; }
+}
 /* The portrait is as wide as the screen is tall, so on a narrower or a
    squarer screen the longest line would run onto its sleeve, and on a phone
    off the screen. There the event goes under its result, and a comma between
    them stays for a screen reader. A laptop's short window has a small
    portrait and keeps the one line. */
 @media (max-width: 599px), (min-width: 1024px) and (max-width: 1279px), (min-width: 1280px) and (max-width: 1359px) and (min-height: 620px), (min-width: 1360px) and (max-width: 1439px) and (min-height: 770px), (min-width: 1024px) and (max-aspect-ratio: 159 / 100) {
-  .hero__proof a { flex-direction: column; align-items: flex-end; justify-content: center; min-height: 44px; white-space: nowrap; }
+  .hero__proof a { grid-template-columns: auto; min-height: 44px; white-space: nowrap; }
   .hero__where { font-size: 15px; line-height: 1.3; }
   .hero__comma { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -515,7 +528,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    without: the hero stays one screen, and the same results are on the project
    rows and under Credentials. */
 @media (max-width: 599px) {
-  .hero__proof a { align-items: flex-start; }
+  .hero__proof a { justify-items: start; }
 }
 @media (max-width: 599px), (max-width: 1023px) and (max-height: 899px) {
   .hero__proof li:nth-child(n + 3) { display: none; }
