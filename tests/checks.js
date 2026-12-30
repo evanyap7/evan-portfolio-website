@@ -955,7 +955,9 @@ export async function discovery(win) {
   } catch {
     person = null;
   }
-  const profiles = [...doc.querySelectorAll('a[href*="github.com/"], a[href*="linkedin.com/in/"]')].map((a) => a.href);
+  // A GitHub link two names deep is a repository, not a profile.
+  const profiles = [...doc.querySelectorAll('a[href*="github.com/"], a[href*="linkedin.com/in/"]')].map((a) => a.href)
+    .filter((href) => !/github\.com\/[^/]+\/[^/]+/.test(href));
   const sameAs = person?.sameAs ?? [];
   return [
     result('robots.txt allows crawling and names the sitemap', robots.includes(`Sitemap: ${home}sitemap.xml`) && !/^Disallow:\s*\/\s*$/m.test(robots)),
