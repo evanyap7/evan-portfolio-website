@@ -169,7 +169,6 @@ export function createReactor(canvas, state) {
   const reactor = new THREE.Group();
   scene.add(reactor);
 
-  // Materials ---------------------------------------------------------
   const lines = grooves();
   const steel = new THREE.MeshPhysicalMaterial({
     color: 0xb9bfc6, metalness: 1, roughness: 0.3, roughnessMap: lines, bumpMap: lines, bumpScale: 0.4,
@@ -189,7 +188,6 @@ export function createReactor(canvas, state) {
   const hot = new THREE.MeshBasicMaterial();
   const aura = addLight(new THREE.MeshBasicMaterial({ map: halo(), transparent: true, depthWrite: false }));
 
-  // Housing -----------------------------------------------------------
   reactor.add(new THREE.Mesh(lathe([
     [0.83, -0.13], [0.845, -0.02], [0.87, 0.006], [0.9, 0.01], [0.908, 0.07], [0.93, 0.096],
     [0.972, 0.096], [0.995, 0.076], [1.0, 0.04], [1.0, -0.15], [0.984, -0.18], [0.8, -0.18],
@@ -203,7 +201,6 @@ export function createReactor(canvas, state) {
   lightBed.position.z = -0.11;
   reactor.add(lightBed);
 
-  // Screws around the rim.
   const screw = new THREE.CylinderGeometry(0.016, 0.016, 0.012, 24).rotateX(Math.PI / 2);
   const slot = new THREE.BoxGeometry(0.026, 0.0045, 0.006);
   for (let i = 0; i < 8; i += 1) {
@@ -216,7 +213,6 @@ export function createReactor(canvas, state) {
     reactor.add(head, cut);
   }
 
-  // Coils -------------------------------------------------------------
   const coils = new THREE.Group();
   reactor.add(coils);
   const span = (TAU / COILS) * 0.74; // each coil's share of its slice; the rest is gap
@@ -244,7 +240,6 @@ export function createReactor(canvas, state) {
   }
   coils.add(wire);
 
-  // Inner ring and emitter ---------------------------------------------
   const inner = new THREE.Group();
   reactor.add(inner);
   inner.add(new THREE.Mesh(lathe([
@@ -291,7 +286,6 @@ export function createReactor(canvas, state) {
   back.position.z = -0.4;
   scene.add(back);
 
-  // Lights --------------------------------------------------------------
   const coreLight = new THREE.PointLight(0xffffff, 3, 3.2, 1.6);
   coreLight.position.set(0, 0, 0.32);
   reactor.add(coreLight);
@@ -309,7 +303,6 @@ export function createReactor(canvas, state) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  // Frame ---------------------------------------------------------------
   const hue = new THREE.Color();
   const white = new THREE.Color(1, 1, 1);
   const mix = new THREE.Color();

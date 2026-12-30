@@ -197,7 +197,6 @@ export function initProjects() {
     chapter.style.setProperty('--suit', p.colours[0]);
     chapter.style.setProperty('--suit-2', p.colours[1] || p.colours[0]);
     if (swatches[1]) swatches[1].hidden = !p.colours[1];
-    // The plate behind the suit, if this Mark has one.
     if (art && artImg) {
       art.hidden = !p.art;
       if (p.art) {

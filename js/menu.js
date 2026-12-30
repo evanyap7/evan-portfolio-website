@@ -19,7 +19,6 @@ export function initMenu() {
 
   button.addEventListener('click', () => setOpen(menu.hidden));
 
-  // Choosing a section closes the menu and lets the page scroll to it.
   menu.addEventListener('click', (event) => {
     if (event.target.closest('a')) setOpen(false);
   });

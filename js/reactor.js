@@ -137,7 +137,6 @@ export function initReactor() {
     document.addEventListener('visibilitychange', toggle);
   }
 
-  // Input --------------------------------------------------------------
   function interact() {
     let shown = '';
     let reset = 0;
