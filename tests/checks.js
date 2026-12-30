@@ -242,7 +242,8 @@ export function emDash(win) {
   return [result('no em dashes', !found, found?.[0] ?? '')];
 }
 
-// About me (js/about.js): no photo; the statement is whole and inks in fully
+// About me (js/about.js): no photo; it opens with what he studies, does and is
+// looking for; the statement is whole and inks in fully
 // once scrolled to; the creed is there in Evan's words; the reactor fires a
 // pulse when pressed and let go; a tapped guitar string rings, then comes to rest.
 export async function aboutSelf(win) {
@@ -289,7 +290,9 @@ export async function aboutSelf(win) {
 
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
+  const first = about.querySelector('.about')?.firstElementChild;
   return [
+    result('About: it opens with what he studies, where he works and what he is looking for', Boolean(first?.matches('.about__now')) && ['SUTD', 'Univers', 'internships'].every((word) => first.textContent.includes(word)), first?.textContent.slice(0, 60) ?? 'missing'),
     result('About: one photo, the team’s, loaded, described and in its own proportions', photos.length === 1 && Boolean(photo?.closest('.about__team')) && photoLoaded && photo.alt.trim().length > 20
       && Math.abs(photoBox.width / photoBox.height - photo.naturalWidth / photo.naturalHeight) < 0.02 && photoBox.left >= -1 && photoBox.right <= doc.documentElement.clientWidth + 1,
       `${photos.length} images, loaded ${photoLoaded}, drawn ${Math.round(photoBox?.width ?? 0)}×${Math.round(photoBox?.height ?? 0)}`),
