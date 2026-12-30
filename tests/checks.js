@@ -528,6 +528,7 @@ export async function projectPage(win) {
   const line = doc.querySelector('[data-page-mark]');
   const mark = doc.body.dataset.mark?.toUpperCase();
   const top = doc.querySelector('.project__top');
+  const resumes = [...doc.querySelectorAll('a[href*="resume/"]')].filter((a) => shown(a) && win.getComputedStyle(a).visibility === 'visible' && a.getBoundingClientRect().top < win.innerHeight);
   const flat = Boolean(top) && [top, ...top.children].every((node) => win.getComputedStyle(node).position === 'static');
   out.push(
     result('page: the rail is its navigation, docked from the start', stands, box ? `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}, column from ${Math.round(column?.left ?? -1)}` : 'missing'),
@@ -535,6 +536,7 @@ export async function projectPage(win) {
     result('page: the rail lists the Marks, this page’s lit, each a page that exists', marks.length >= 2 && lit.length === 1 && codes.every((code) => code === 200),
       `${marks.map((a) => a.textContent).join(' ')}; lit ${lit.map((a) => a.textContent).join(' ')}; ${codes.join(' ')}`),
     result('page: nothing in the row above the head is positioned', flat),
+    result('page: the first screen has the resume once, in the rail', resumes.length === 1 && Boolean(resumes[0].closest('.nav.rail')), `${resumes.length}`),
     result('page: the head ends with its Mark and its paint', Boolean(line) && shown(line) && line === doc.querySelector('.project__head')?.lastElementChild && new RegExp(`^Mark ${mark} of [IVX]+`).test(line.textContent) && line.querySelectorAll('.project__paint i').length >= 1,
       line?.textContent),
   );

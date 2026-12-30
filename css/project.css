@@ -62,14 +62,9 @@
   padding-top: clamp(48px, 7vw, 96px);
 }
 
-/* The row above the head: the way back and the resume. The head's field is
-   painted behind it, so nothing in the row is positioned. */
-.project__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 28px;
-}
+/* The row above the head: the way back. The head's field is painted behind
+   it, so nothing in the row is positioned. */
+.project__top { display: flex; }
 
 /* The page's Mark and its paint, as the Projects chapter names them: the
    last line of the head, after what the project is and what it did. */
@@ -100,13 +95,6 @@
 }
 
 .project__paint i:last-of-type { margin-right: 4px; }
-
-.project__resume { margin-left: auto; }
-
-@media (max-width: 1023px) {
-  /* The resume is in the menu. */
-  .project__resume { display: none; }
-}
 
 @media (max-width: 599px) {
   .project__mark { font-size: var(--t-small); }
