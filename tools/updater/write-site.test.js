@@ -486,8 +486,6 @@ test('a symlinked folder that leads outside the site is refused', () => {
   }
 });
 
-// ---------------------------------------------------------------- figures, links, suits (T1, T3, T6)
-
 test('a stat figure is a bare number, its unit in the caption', () => {
   for (const ok of ['48', '279', '30/30', '173/173', '~74%', '0.65', '1,200', '3x', '10×', '100+', '40%']) assert.match(ok, FIGURE, ok);
   for (const bad of ['48 hours', '4 languages', 'Top 5', '$350M', '24–36', 'two', '~', '%', '3 x', '1/']) assert.doesNotMatch(bad, FIGURE, bad);
@@ -536,8 +534,6 @@ test('existingSuits reads every suit\'s model and hue from js/hall.js', () => {
     f.done();
   }
 });
-
-// ---------------------------------------------------------------- the page's animated diagram
 
 const steps = (n) => Array.from({ length: n }, (_, i) => [`Step heading ${i + 1}`, 'What happens.']);
 const ids = (svg, re) => [...svg.matchAll(re)].map((m) => m[1]);

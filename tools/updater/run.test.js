@@ -129,8 +129,6 @@ function deps(over = {}) {
   return d;
 }
 
-// ------------------------------------------------------------------ arguments
-
 test('parseArgs reads every mode and rejects bad input', () => {
   assert.deepEqual(parseArgs([]), { dryRun: false });
   assert.deepEqual(parseArgs(['--dry-run', '--repo', 'a.b_c-1']), { dryRun: true, repo: 'a.b_c-1' });
@@ -176,8 +174,6 @@ test('cleanNote strips markup and control characters and caps the length', () =>
   assert.equal(cleanNote('x'.repeat(600)).length, 500);
 });
 
-// ------------------------------------------------------------------ fail closed
-
 test('outside --dry-run a missing EGO webhook URL or secret fails closed before anything runs', async () => {
   for (const [key, value] of [['EGO_WEBHOOK_URL', undefined], ['EGO_WEBHOOK_SECRET', undefined], ['EGO_WEBHOOK_URL', 'http://ego.example.com/x']]) {
     const errors = [];
@@ -209,8 +205,6 @@ test('--dry-run needs no EGO config', async () => {
   assert.equal(await main(['--dry-run'], d), 0);
   assert.equal(d.opened.length, 1);
 });
-
-// ------------------------------------------------------------------ new Mark
 
 test('--dry-run opens the draft PR with the state update in it but never calls EGO', async () => {
   const d = deps();
@@ -557,8 +551,6 @@ test('the run refuses to start on a dirty working tree', async () => {
   assert.equal(d.opened.length, 0);
 });
 
-// ------------------------------------------------------------------ changed repo
-
 test('a changed repo drafts a copy update with the edited files and the state file', async () => {
   const d = deps();
   d.repos = [repo('old-thing')];
@@ -597,8 +589,6 @@ test('in --dry-run nothing is committed to the base branch', async () => {
   assert.equal(await main(['--dry-run'], d), 0);
   assert.ok(!d.run.calls.some((c) => c[1] === 'push'));
 });
-
-// ------------------------------------------------------------------ rejected
 
 const branchState = (draft) => JSON.stringify({
   repos: { ...BASE_STATE.repos, 'new-thing': { slug: 'new-thing', status: 'published', pushedAt: '2026-11-20T00:00:00Z', readmeHash: 'hash-new-thing', draft } },
@@ -775,8 +765,6 @@ test('--mark-skipped survives a concurrent push to the base branch', async () =>
   assert.equal(JSON.parse(readFileSync(join(d.root, STATE_REL), 'utf8')).repos['new-thing'].status, 'skipped');
 });
 
-// ------------------------------------------------------------------ baseline
-
 /** The seeded state: every repo at 1970 with no README hash, as the first live run would see it. */
 const SEEDED = {
   repos: {
@@ -849,8 +837,6 @@ test('--baseline with nothing to move commits nothing', async () => {
   assert.ok(!d.run.calls.some((c) => c[1] === 'push'));
 });
 
-// ------------------------------------------------------------------ regenerate
-
 test('draft-regenerate refuses past three regenerations', async () => {
   const d = deps({
     findOpenDraftPr: async () => PR_URL,
@@ -907,8 +893,6 @@ test('draft-regenerate replaces the open PR and sends the same id with regen + 1
   assert.match(requests[0].user, /<editor-note>\nShorter systemignore rules\/system\n<\/editor-note>/);
 });
 
-// ------------------------------------------------------------------ failure notice
-
 test('the failure notice escapes workflow commands and cannot break out of its summary fence', async () => {
   const summary = join(mkdtempSync(join(tmpdir(), 'sum-')), 'summary.md');
   writeFileSync(summary, '');
@@ -933,8 +917,6 @@ test('the failure notice escapes workflow commands and cannot break out of its s
   assert.equal(inside, 'FAIL hall\n```\n# Injected heading\n````\nend');
   assert.ok(!new RegExp(`^${fence}\\s*$`, 'm').test(inside));
 });
-
-// ------------------------------------------------------------------ workflow
 
 const WORKFLOW = readFileSync(new URL('../../.github/workflows/project-updater.yml', import.meta.url), 'utf8');
 
@@ -1020,8 +1002,6 @@ test('a dispatch run gets its own concurrency group, so a pending scan cannot ca
   // Only job-level or top-level concurrency: exactly one block, none on the job.
   assert.equal((WORKFLOW.match(/^\s*concurrency:/gm) ?? []).length, 1);
 });
-
-// ------------------------------------------------------------------ gate scope
 
 const gateCalls = () => {
   const calls = [];

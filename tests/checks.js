@@ -955,7 +955,6 @@ export async function hero(win) {
     const placed = await until(() => Math.abs(at() - (x - b.left)) <= 2, 1500);
     leave();
     const closed = !revealing();
-    // A finger on the face.
     tap(x, y);
     const tapped = revealing();
     const tapClosed = await until(() => !revealing(), 2500);
@@ -1858,7 +1857,6 @@ export async function marketGame(win) {
     out.push(result('market: with the page held, a wheel over the window is not cancelled and the page does not move', held && !wheel.defaultPrevented && Math.abs(win.scrollY - y) <= 1,
       `held ${held}, cancelled ${wheel.defaultPrevented}, page ${y} to ${win.scrollY}, glide on ${win.matchMedia('(hover: hover) and (pointer: fine)').matches}`));
 
-    // Lock in.
     // The market has no number on show, so its just-holding line stands for it.
     const holding = () => dialog.querySelector('.market__hold')?.getAttribute('d');
     const number = holding();

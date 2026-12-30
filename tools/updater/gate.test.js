@@ -287,8 +287,6 @@ test('defaultRunner hands an env option to the child as its whole environment', 
   assert.deepEqual(opts.env, { PATH: '/bin' });
 });
 
-// ------------------------------------------------------------------ reduced scope
-
 test('runGate: default scope is full, runs plain check:browser, and says so', async () => {
   const run = runner((c, a) => (npmArg(a).includes('browser') ? { stdout: 'PASS 6487\n' } : {}));
   const r = await runGate('/r', run);
