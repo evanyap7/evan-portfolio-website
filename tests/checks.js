@@ -2361,16 +2361,16 @@ export async function briefWay(win) {
       ...switches.map((el) => [named(el), el]),
     ];
     const hits = p ? around.filter(([, el]) => !el || !clear(p, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what) : [];
-    // The portrait is the one that comes closest (16px at 1280 by 720), so
-    // each of the pair keeps at least 8px from its box, not merely off it.
+    // The portrait is the one that comes closest (36px at 1280 by 720), so
+    // each of the pair keeps at least 16px from its box, not merely off it.
     const face = doc.querySelector('#top .hero__portrait')?.getBoundingClientRect();
     const spare = p && b && face ? Math.min(...[p, b].map((a) => Math.max(face.left - a.right, a.left - face.right, face.top - a.bottom, a.top - face.bottom))) : -Infinity;
     // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
-    out.push(result('summary: the pill reads 60-second summary, before Play the game on one line, at least 44px tall, clear of everything around it, and both 8px from the portrait',
+    out.push(result('summary: the pill reads 60-second summary, before Play the game on one line, at least 44px tall, clear of everything around it, and both 16px from the portrait',
       Boolean(p && b) && pillOn && shown(play) && pill.textContent.trim() === '60-second summary'
         && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && b.left >= p.right + 8 && p.height >= 44 && Boolean(pill.compareDocumentPosition(play) & win.Node.DOCUMENT_POSITION_FOLLOWING)
-        && around.length >= 10 && hits.length === 0 && spare >= 8,
+        && around.length >= 10 && hits.length === 0 && spare >= 16,
       p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${spare.toFixed(1)}px from the portrait; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
 
     // Play the game stays hidden until the page's script shows it; the pill
