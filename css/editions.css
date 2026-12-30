@@ -118,11 +118,11 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* What he is looking for and when, under the pitch and quieter than it. */
 .hero__ask { display: block; max-width: 34ch; margin-top: 0.9em; font-size: 17px; line-height: 1.4; letter-spacing: -0.005em; color: var(--text-2); }
 /* Beside a portrait that leaves the room it runs past the pitch's own measure,
-   and beside one that does not it is set smaller: either way the pitch stays
-   the height that keeps it clear of the name. */
-@media (min-width: 1280px) and (min-aspect-ratio: 16 / 9) { .hero__ask { width: max-content; } }
-@media (min-width: 1280px) and (max-height: 719px) { .hero__ask { max-width: 38ch; } }
-@media (min-width: 1024px) and (max-width: 1199px) and (orientation: landscape) { .hero__ask { font-size: 15px; } }
+   and beside one that does not it is set smaller and closer: either way the
+   pitch stays clear of the name, even where the browser draws the text wider. */
+@media (min-width: 1280px) and (min-aspect-ratio: 16 / 9) { .hero__ask { width: max-content; max-width: 33ch; } }
+@media (min-width: 1280px) and (max-height: 719px), (min-width: 1440px) and (max-height: 819px) { .hero__ask { width: max-content; max-width: 38ch; } }
+@media (min-width: 1024px) and (max-width: 1199px) and (orientation: landscape) { .hero__ask { font-size: 15px; line-height: 1.28; } }
 /* What the work has won, across the foot from the pitch and above the theme
    switch: four plain links, each to its project. Like the row of links at
    the top it is there from the first frame, so it is no part of the entrance. */
