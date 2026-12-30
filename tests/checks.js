@@ -2384,6 +2384,27 @@ export async function briefWay(win) {
   return out;
 }
 
+// GitHub and LinkedIn on the first screen: the same links Contact gives, each
+// showing whole, and a few presses of Tab from the top of the page.
+export async function heroProfiles(win) {
+  const doc = win.document;
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await drawn(win);
+  const stops = [...doc.querySelectorAll('a[href], button, [tabindex="0"]')]
+    .filter((el) => shown(el) && !el.closest('[inert]') && win.getComputedStyle(el).visibility === 'visible' && !el.disabled);
+  return ['GitHub', 'LinkedIn'].map((name) => {
+    const link = [...doc.querySelectorAll('#top .box__nav a')].find((el) => el.textContent.trim().startsWith(name));
+    const contact = [...doc.querySelectorAll('#contact a')].find((el) => el.href === link?.href);
+    const box = link?.getBoundingClientRect();
+    const stop = stops.indexOf(link) + 1;
+    return result(`hero: ${name} is on the first screen, among the first six stops of Tab, and is the link Contact gives`,
+      Boolean(link && contact) && shown(link) && box.left >= 0 && box.right <= win.innerWidth && box.bottom <= win.innerHeight
+        && link.target === contact.target && link.rel === contact.rel && link.textContent.includes('opens in a new tab')
+        && stop >= 1 && stop <= 6,
+      link ? `${link.href}, stop ${stop}, ${Math.round(box.left)} to ${Math.round(box.right)} of ${win.innerWidth}; in Contact ${Boolean(contact)}` : 'missing');
+  });
+}
+
 // Every slide-out menu, the home page's and each project page's, ends with
 // Summary, the way to the summary page. The link is read where it leads, so a
 // relative brief.html on a /work/ page (/work/brief.html, no page) fails.
