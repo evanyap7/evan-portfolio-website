@@ -71,11 +71,11 @@
 /* On a phone the bar has five things to hold on one line, each a full 44px;
    the narrowest leaves the theme switch to the menu (themes.css). */
 @media (max-width: 599px) {
-  .nav.rail { column-gap: 4px; padding: 0 8px 0 12px; }
+  .nav.rail { column-gap: 6px; padding: 0 8px 0 12px; }
   .rail__resume, .nav.rail .nav__menu { padding: 0 14px; }
 }
-@media (max-width: 379px) {
-  .nav.rail { column-gap: 2px; padding-right: 4px; }
+@media (max-width: 389px) {
+  .nav.rail { padding-right: 4px; }
   .rail__name { font-size: 17px; }
   .rail__resume, .nav.rail .nav__menu { padding: 0 11px; }
 }

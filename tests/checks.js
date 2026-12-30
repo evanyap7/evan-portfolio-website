@@ -725,6 +725,10 @@ export async function railResume(win) {
   const controls = [...(rail?.children ?? [])].filter(shown).map((el) => el.getBoundingClientRect());
   const outside = controls.filter((b) => b.left < 0 || b.top < 0 || b.right > win.innerWidth || b.bottom > win.innerHeight);
   const over = controls.filter((a, i) => controls.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+  // In the bar the controls stand in a row: space between each two, and more
+  // after the name, which other machines draw a little wider.
+  const row = wide ? [] : [...controls].sort((a, b) => a.left - b.left);
+  const gaps = row.slice(1).map((b, i) => Math.round((b.left - row[i].right) * 10) / 10);
   if (start) await atFirstScreen(win);
   return [
     result('rail: the resume is in it, the file the page links elsewhere, in a new tab',
@@ -733,6 +737,8 @@ export async function railResume(win) {
     result('rail: the resume is easy to press, and every control is on the screen, clear of the next',
       Boolean(box) && (wide ? box.width >= 32 && box.height >= 44 : box.width >= 44 && box.height >= 44) && outside.length === 0 && over.length === 0,
       box ? `resume ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}; ${outside.length} off the screen, ${over.length} overlapping` : 'missing'),
+    result('rail: a phone\'s bar keeps its controls apart, with room to spare after the name',
+      wide || (gaps.length >= 3 && gaps[0] >= 16 && gaps.slice(1).every((gap) => gap >= (win.innerWidth < 600 ? 6 : 4))), wide ? 'a rail here' : gaps.join(' ')),
   ];
 }
 
