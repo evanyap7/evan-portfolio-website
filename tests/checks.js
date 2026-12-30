@@ -444,6 +444,12 @@ export async function opener(win) {
   const code = cta ? await win.fetch(cta.href, { cache: 'no-store' }).then((response) => response.status, () => 0) : 0;
   const s = stage?.getBoundingClientRect();
   const n = name?.getBoundingClientRect();
+  // The suit's canvas reaches past the suit, over the figures and the demo
+  // beside it, so they stand above it (or the code it forms from crosses them).
+  const layer = (el) => Number(win.getComputedStyle(el).zIndex) || 0;
+  const suit = stage?.querySelector('.opener__suit');
+  const beside = [...(stage?.querySelectorAll('.stat, .opener__demo') ?? [])].filter(shown);
+  const under = beside.filter((el) => layer(el) <= layer(suit));
   // From 720px up the picker is one row of every Mark, however many there are
   // (below that it is a sideways-scrolling row of chips).
   const tops = [...new Set(buttons.map((b) => b.offsetTop))];
@@ -457,6 +463,7 @@ export async function opener(win) {
     result('Projects: every other Mark is a row in the index', rows === due, `${rows} rows for ${expected} marks, ${due} due`),
     result('Projects: the Mark\'s name sits whole on its stage', Boolean(s && n) && n.left >= s.left - 1 && n.right <= s.right + 1 && name.scrollWidth <= name.clientWidth + 1,
       n ? `name ${Math.round(n.left)}–${Math.round(n.right)} in stage ${Math.round(s.left)}–${Math.round(s.right)}` : 'missing'),
+    result('Projects: the figures and the demo stand over the suit\'s canvas, not under it', Boolean(suit) && under.length === 0, `${beside.length} beside the suit, ${under.length} under it`),
     result('Projects: the sheet links to a project page that exists', code === 200, cta?.getAttribute('href')),
     result('Projects: what the Mark won, or Evan\'s part in it, is on its stage in bold and full ink',
       Boolean(role && name) && shown(role) && role.textContent.trim() !== '' && role.scrollWidth <= role.clientWidth + 1
