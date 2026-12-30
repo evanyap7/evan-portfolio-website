@@ -11,7 +11,8 @@ import { isPaused } from './pause.js';
 const EASE = 0.2; // share of the remaining distance covered per frame
 const RADIUS = 0.46; // the circle's radius, as a share of the figure's width: the helmet down to the chest
 const RISE = 0.08; // the circle sits this share of the figure's width above the pointer, so a pointer on the face takes in the top of the helmet
-const HINT_DELAY = 1400; // ms after load before the one automatic sweep
+const HINT_DELAY = 5600; // ms before the one automatic sweep: the face stays bare while the name, the pitch and the results are read
+const SETTLED_BY = 4000; // ms: a page that settles later than this goes without the sweep, which would land on someone still reading
 const HINT_TIME = 1500; // ms the sweep takes
 const TAP_TIME = 1300; // ms a tap keeps the circle open on a touch screen
 const TAP_SIZE = 2.4; // how much larger a tap's blot is than the ink under a mouse
@@ -159,8 +160,9 @@ export function initHelmet() {
     { passive: true },
   );
 
-  // One sweep across the face after the page has settled, so the helmet is
-  // found without being told about. It gives way to the first real pointer.
+  // One sweep across the face once the first screen has been read, so the
+  // helmet is found without being told about. It gives way to the first real
+  // pointer.
   const hint = () => {
     if (moved || window.scrollY > 40 || isPaused()) return;
     hinting = true;
@@ -251,7 +253,11 @@ export function initHelmet() {
   size();
   paint();
   new ResizeObserver(size).observe(figure);
-  setTimeout(hint, HINT_DELAY);
+  const begun = performance.now();
+  settled().then(() => {
+    const now = performance.now();
+    if (now <= SETTLED_BY) setTimeout(hint, HINT_DELAY - (now - begun));
+  });
   // No engine, no picture or no WebGL: the circle carries on, and there is
   // nothing for the visitor or the console to be told.
   startInk().catch(() => {

@@ -976,7 +976,7 @@ export async function hero(win) {
     const over = Boolean(c) && ['left', 'right', 'top', 'bottom'].every((side) => Math.abs(c[side] - b[side]) <= 1);
     // On a page just opened the one sweep after load may still be to come. A
     // real pointer calls it off; then the ink drains, and the hero is at rest.
-    if (win.performance.now() < 8000) {
+    if (win.performance.now() < 11000) {
       move(x, y);
       leave();
       await drains();
