@@ -178,6 +178,38 @@ try {
     await context.close();
   }
 
+  // The hero's first seconds, on fresh pages no pointer touches. The face stays
+  // bare for the five seconds the first screen takes to read and the one sweep
+  // of the suit comes after them; a page slow to settle goes without it. Each
+  // page notes when it settled (as js/helmet.js counts it) and when the suit
+  // first showed. Four seconds is the line between the two, so a page that
+  // settles near it may go either way.
+  for (const slow of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+    await context.addInitScript(() => {
+      localStorage.setItem('theme', 'dark');
+      const seen = { settled: Infinity, suit: null };
+      window.firstSeconds = seen;
+      window.addEventListener('load', () => requestIdleCallback(() => { seen.settled = performance.now(); }, { timeout: 600 }), { once: true });
+      const frame = () => {
+        if (seen.suit === null && document.querySelector('#top [data-helmet].is-revealing')) seen.suit = performance.now();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    const tab = await context.newPage();
+    // The suit's own picture arrives late, so the page's load does too.
+    if (slow) await tab.route('**/img/evan-suit-*', (route) => setTimeout(() => route.continue().catch(() => {}), 4800));
+    await tab.goto(`http://localhost:${PORT}/`);
+    await tab.waitForFunction(() => window.firstSeconds.suit !== null || performance.now() > window.firstSeconds.settled + 7000, null, { timeout: 40000 }).catch(() => {});
+    const { settled, suit } = await tab.evaluate(() => window.firstSeconds);
+    const came = suit !== null;
+    const pass = (!came || suit >= 5000) && (settled > 3500 || came) && (settled < 4500 || !came) && (!slow || settled > 4500);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero's first seconds, ${slow ? 'slow' : 'quick'} load: settled at ${Math.round(settled)} ms, the suit ${came ? `first showed at ${Math.round(suit)} ms` : 'never showed'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
   // The market game failing to load: a press on the Trading System's play
   // button goes to the case study, where the bar chart is. A replay link,
   // which nobody pressed, leaves the page where it is. Each must have asked
