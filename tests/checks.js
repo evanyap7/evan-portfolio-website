@@ -679,6 +679,14 @@ export async function navIndex(win) {
   ];
 }
 
+// The home page at its top, the rail gone: it slides away over some frames, and
+// until it has its links are still there to press and to Tab to.
+async function atFirstScreen(win) {
+  const rail = win.document.querySelector('.nav.rail');
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await untilDrawn(win, () => !rail || win.getComputedStyle(rail).visibility === 'hidden', 2000, 3);
+}
+
 // The resume stays in the rail on every page (css/rail.css): the file the page
 // links elsewhere, whole on the screen with every control beside it. A phone's
 // bar steps away while the page is read down, so the last move here is up.
@@ -699,10 +707,7 @@ export async function railResume(win) {
   const controls = [...(rail?.children ?? [])].filter(shown).map((el) => el.getBoundingClientRect());
   const outside = controls.filter((b) => b.left < 0 || b.top < 0 || b.right > win.innerWidth || b.bottom > win.innerHeight);
   const over = controls.filter((a, i) => controls.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
-  if (start) {
-    win.scrollTo({ top: 0, behavior: 'instant' });
-    await untilDrawn(win, () => rail && win.getComputedStyle(rail).visibility === 'hidden', 2000, 3);
-  }
+  if (start) await atFirstScreen(win);
   return [
     result('rail: the resume is in it, the file the page links elsewhere, in a new tab',
       Boolean(link && other) && shown(link) && link.pathname.endsWith('/resume/Evan-Yap-Resume.pdf') && link.target === other.target && link.rel === other.rel && link.textContent.includes('opens in a new tab'),
@@ -2432,8 +2437,7 @@ export async function briefWay(win) {
 // showing whole, and a few presses of Tab from the top of the page.
 export async function heroProfiles(win) {
   const doc = win.document;
-  win.scrollTo({ top: 0, behavior: 'instant' });
-  await drawn(win);
+  await atFirstScreen(win);
   const stops = [...doc.querySelectorAll('a[href], button, [tabindex="0"]')]
     .filter((el) => shown(el) && !el.closest('[inert]') && win.getComputedStyle(el).visibility === 'visible' && !el.disabled);
   return ['GitHub', 'LinkedIn'].map((name) => {
