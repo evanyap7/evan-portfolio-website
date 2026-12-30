@@ -243,9 +243,9 @@ export function emDash(win) {
 }
 
 // About me (js/about.js): no photo; it opens with what he studies, does and is
-// looking for; the statement is whole and inks in fully
-// once scrolled to; the creed is there in Evan's words; the reactor fires a
-// pulse when pressed and let go; a tapped guitar string rings, then comes to rest.
+// looking for; the statement is whole and inks in fully once scrolled to; the
+// creed is there in Evan's words; the reactor fires a pulse when pressed and let
+// go; a tapped guitar string rings, then comes to rest.
 export async function aboutSelf(win) {
   const doc = win.document;
   const about = doc.getElementById('about');
@@ -1044,7 +1044,8 @@ export async function hero(win) {
       `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
   }
   // What the work has won: four links at the foot of the hero, each to a
-  // project on the page and each naming its event where it can be read. They
+  // project on the page and each naming its event where it can be read, the
+  // first two their project as well. They
   // sit between the pitch and the actions on a narrow screen; on a wide one,
   // under the name, right of the portrait's body and above the theme switch.
   // A phone, or a tablet on its side, shows the first two, a short phone the
@@ -1054,7 +1055,7 @@ export async function hero(win) {
   const lands = proof.length === 4 && proof.every((link) => {
     const href = link.getAttribute('href');
     return /^#work-./.test(href) && doc.getElementById(href.slice(1)) && /^[^,]+, \S/.test(link.textContent);
-  });
+  }) && ['1st place, KenaCheck at Daytona HackSprint Singapore', 'People’s Choice, Valley at Indigitous #HACK SG'].every((line, i) => proof[i].textContent === line);
   const lede = doc.querySelector('#top .hero__lede').getBoundingClientRect();
   const row = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect().top);
   const swatch = doc.querySelector('#top .box > .theme');
@@ -1091,7 +1092,7 @@ export async function hero(win) {
   return [
     ...phone,
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
-    result('hero: four results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
+    result('hero: four results, each a link to its project that names its event, the first two their project', lands, proof.map((link) => `${link.getAttribute('href')} ${link.textContent}`).join(' | ')),
     result('hero: every result shown has its event beside it, as many as the screen has room for', proofOn.length === room && events.length === room, `${proofOn.length} shown, ${events.length} with an event, room for ${room}`),
     result('hero: the results stand clear of the name, the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
