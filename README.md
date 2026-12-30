@@ -24,7 +24,7 @@ An Iron Man themed portfolio, built as **Editions**: the home page is a deck of 
 - **A Pause motion button.** In the hero, the rail, the menu and each project page: it stops the snow, the idle suit and reactor, the demos, the diagrams and every looping drawing, and the choice is remembered on the device. What a visitor moves themselves still moves.
 - **Looping project diagrams** drawn as inline SVG, played only while on screen, each with a pause button.
 - **A 60-second summary.** [`/brief`](brief.html) is a page to paste into an application or a message: my experience, education and awards in three boxes on one laptop screen, with the resume and email one press away (on a phone the boxes stack). Its names, dates and figures are copies of the home page's, and a browser check (`brief` in `tests/checks.js`) fails if a fact on it is not on the home page too. It follows the look the visitor chose in colours only, with no lights, snow or 3D, and search engines are told not to list it (`noindex`, and it is not in the sitemap), so search results keep pointing at the home page. The home page has two ways to it, and shows one at a time: on a wide laptop screen, a "60-second summary" button beside "Play the game" at the foot of the hero; everywhere else (phones, tablets, and laptop screens too narrow for that button to clear the portrait), "Summary" as the last of the links at the top of the hero. "Summary" is also the last link of the slide-out menu on every page that has one. Checks `briefWay` and `briefLink` hold this.
-- **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 13,000 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, that the page opens with nothing to press first, the hero and its suit, the picker, the market game and the project pages. It also runs with the device asking for Reduce Motion (ignored), with three.js blocked, with the hero's ink blocked, and with the market game blocked.
+- **Tested in the browser.** [`/tests/`](tests/) loads the site at 13 sizes (320px to 1920px) and runs about 16,800 checks: section order, heading levels, no sideways scroll, 44px tap targets, WCAG contrast, focus rings, keyboard paths, that the page opens with nothing to press first, the hero and its suit, the picker, the market game and the project pages. It also runs with the device asking for Reduce Motion (ignored), with three.js blocked, with the hero's ink blocked, and with the market game blocked.
 
 ## How it was built
 
@@ -39,7 +39,7 @@ python3 tests/serve.py 4173      # then open http://localhost:4173 (and /tests/ 
 npm install                      # once: installs the git hooks and the browser-check runner
 npm run check                    # JavaScript syntax, fast
 npm run test:market              # the market game's maths, under node
-npm run check:browser            # the full headless-Chrome suite, about 16 minutes
+npm run check:browser            # the full headless-Chrome suite, about 20 minutes
 ```
 
 ## Where things are
