@@ -1,6 +1,3 @@
-/* The main page, section by section. */
-
-/* Hero -------------------------------------------------------------- */
 /* The hero's base: its box, name, lede and pills are laid out in
    editions.css. */
 .hero {
@@ -428,7 +425,6 @@ ul.role__points li + li {
   }
 }
 
-/* Selected work ----------------------------------------------------- */
 /* A clear gap separates the huge title from the cards below it. */
 .work .work__grid {
   position: relative;
@@ -539,7 +535,6 @@ ul.role__points li + li {
   }
 }
 
-/* Toolkit ----------------------------------------------------------- */
 /* Each tool is its mark and name; tools without a mark are name only. */
 .tools {
   display: flex;
@@ -574,7 +569,6 @@ ul.role__points li + li {
   .text-link:hover { text-decoration-color: var(--text); }
 }
 
-/* Contact ----------------------------------------------------------- */
 .contact {
   text-align: center;
 }

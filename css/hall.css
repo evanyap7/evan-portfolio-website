@@ -257,7 +257,6 @@
   .hall__suit:active { transform: none; }
 }
 
-/* Other projects ---------------------------------------------------- */
 .others {
   margin-bottom: clamp(16px, 2vw, 32px);
   /* The rows answer to the width of their own column, not the window: in the

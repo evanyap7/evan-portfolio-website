@@ -1,4 +1,3 @@
-/* Nav --------------------------------------------------------------- */
 /* The header's own box, which css/rail.css restates on every page as the
    rail (a column at the left, or a bar along the top below 1024px, where
    the sections and the resume move into the menu). */
@@ -119,7 +118,6 @@
   }
 }
 
-/* Menu -------------------------------------------------------------- */
 /* Below 1024px: the full screen under the nav, with the sections, the
    resume and the email. */
 .menu {
@@ -181,7 +179,6 @@
   margin: 28px auto 0;
 }
 
-/* Bands ------------------------------------------------------------- */
 /* Each section is a band of one grey from the ramp, painted edge to edge
    (a filled border-image that reaches 100vw either side, which draws
    outside the box without widening the page), with a faint hairline where
@@ -216,7 +213,6 @@
   --focus: var(--grey-900);
 }
 
-/* Sections ---------------------------------------------------------- */
 /* Space lives inside each band, the gutters included, so the text is inset
    from the edge of the section's own background. A link to a section lands
    with its title just under the nav rather than at the band's top edge.
@@ -238,7 +234,6 @@
   .section { --band-pad: 120px; }
 }
 
-/* The section titles. */
 .title {
   font-size: var(--t-title);
   font-weight: 600;
@@ -252,7 +247,6 @@
   margin-top: clamp(40px, 5vw, 72px);
 }
 
-/* Pills ------------------------------------------------------------- */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -308,7 +302,6 @@
   }
 }
 
-/* Cards ------------------------------------------------------------- */
 /* Quiet panels: one flat tone a step above the band. No border, no
    gradient; a linked panel goes one tone lighter under the pointer. */
 .card {
@@ -322,7 +315,6 @@
   a.card:hover { background: var(--card-top); }
 }
 
-/* Rows --------------------------------------------------------------- */
 /* A label column beside its value, one row per fact, set apart by space. */
 .rows > div,
 .rows > li {
@@ -354,7 +346,6 @@
   }
 }
 
-/* Footer ------------------------------------------------------------ */
 .footer {
   display: flex;
   flex-wrap: wrap;

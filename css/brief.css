@@ -85,7 +85,6 @@
   flex: 1 0 auto;
 }
 
-/* The three boxes. */
 .brief__boxes {
   display: grid;
   gap: 16px;
