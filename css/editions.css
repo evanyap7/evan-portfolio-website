@@ -511,10 +511,13 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
     mask-composite: intersect; }
   .hero__ink { -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
   #top .hero__lede { grid-area: 5 / 1; max-width: 22ch; }
-  /* The results under the pitch, underlined as the links they are. */
-  .hero__proof { grid-area: 6 / 1 / 7 / -1; justify-self: start; justify-items: start; padding: 0; font-size: var(--t-small); }
-  .hero__proof a { min-height: 44px; margin-right: 0; padding: 0; border-radius: 0; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-  .hero__proof a:hover { background: none; text-decoration-color: currentColor; }
+  /* The results under the pitch, heavier than it and underlined as the links
+     they are, with the event and the project's line plain under them. */
+  .hero__proof { grid-area: 6 / 1 / 7 / -1; justify-self: start; justify-items: start; padding: 0; font-size: var(--t-small); font-weight: 400; }
+  .hero__proof a { justify-items: start; min-height: 44px; margin-right: 0; padding: 0; border-radius: 0; }
+  .hero__proof a:hover { background: none; }
+  .hero__won { font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .hero__proof a:hover .hero__won { text-decoration-color: currentColor; }
   #top .hero__actions { grid-area: 7 / 1 / 8 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; padding-top: 12px; }
 }
 /* Just over a phone's width, the four links close up a little, so the role
@@ -527,9 +530,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    first alone, and one too narrow for a line of it, or too short for any, goes
    without: the hero stays one screen, and the same results are on the project
    rows and under Credentials. */
-@media (max-width: 599px) {
-  .hero__proof a { justify-items: start; }
-}
 @media (max-width: 599px), (max-width: 1023px) and (max-height: 899px) {
   .hero__proof li:nth-child(n + 3) { display: none; }
 }

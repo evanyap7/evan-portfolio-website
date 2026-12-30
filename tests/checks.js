@@ -1152,6 +1152,14 @@ export async function hero(win) {
     result('hero: the first two results say what the project is in its own page\'s words, where there is room', own.every(Boolean) && said.length === lines
       && said.every((el) => { const box = el.getBoundingClientRect(); return box.left >= 0 && box.right <= across; }),
       `${what.filter(Boolean).join(' | ')}: ${said.length} shown, room for ${lines}`),
+    ...(across < WIDE && proofOn.length ? [result('hero: under the pitch each result is bold with one underline, its other lines plain and starting where it does', proof.filter(shown).every((link) => {
+      const [won, ...rest] = [...link.children].filter(shown);
+      const style = win.getComputedStyle(won);
+      const start = won.getBoundingClientRect().left;
+      return style.fontWeight === '600' && style.textDecorationLine === 'underline' && win.getComputedStyle(link).textDecorationLine === 'none'
+        && rest.every((el) => win.getComputedStyle(el).fontWeight === '400' && win.getComputedStyle(el).textDecorationLine === 'none'
+          && (el.getBoundingClientRect().top < won.getBoundingClientRect().bottom - 4 || Math.abs(el.getBoundingClientRect().left - start) <= 1));
+    }))] : []),
     result('hero: the results stand clear of the name, the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
