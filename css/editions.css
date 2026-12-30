@@ -636,7 +636,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   }
 }
 
-/* Who Evan is, in his words, each part with a drawing that moves (js/about.js):
+/* What Evan studies, does and is looking for, then who he is, in his words,
+   each part with a drawing that moves (js/about.js):
    a statement that inks in as it is scrolled to, the arc reactor (js/reactor.js),
    guitar strings to run a finger across. The floorball team has a photograph
    instead. */
