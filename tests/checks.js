@@ -2318,7 +2318,7 @@ const PITCH_ROOM = { '1280x650': 94.41, '1440x800': 134.05, '1024x700': 156.19 }
 
 // The ways to the summary page from the hero, read from the top of the page.
 // Where "Play the game" shows and the screen is wide for its height, a pill
-// sits beside it; everywhere else "Summary" ends the hero's top links. One
+// comes before it; everywhere else "Summary" ends the hero's top links. One
 // of the two shows, never both, and the pitch keeps its room under the name.
 export async function briefWay(win) {
   const doc = win.document;
@@ -2357,14 +2357,14 @@ export async function briefWay(win) {
     ];
     const hits = p ? around.filter(([, el]) => !el || !clear(p, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what) : [];
     // The portrait is the one that comes closest (16px at 1280 by 720), so
-    // the pill keeps at least 8px from its box, not merely off it.
+    // each of the pair keeps at least 8px from its box, not merely off it.
     const face = doc.querySelector('#top .hero__portrait')?.getBoundingClientRect();
-    const spare = p && face ? Math.max(face.left - p.right, p.left - face.right, face.top - p.bottom, p.top - face.bottom) : -Infinity;
+    const spare = p && b && face ? Math.min(...[p, b].map((a) => Math.max(face.left - a.right, a.left - face.right, face.top - a.bottom, a.top - face.bottom))) : -Infinity;
     // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
-    out.push(result('summary: the pill reads 60-second summary, on Play the game’s line, at least 44px tall, clear of everything around it and 8px from the portrait',
+    out.push(result('summary: the pill reads 60-second summary, before Play the game on one line, at least 44px tall, clear of everything around it, and both 8px from the portrait',
       Boolean(p && b) && pillOn && shown(play) && pill.textContent.trim() === '60-second summary'
-        && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && p.left >= b.right + 8 && p.height >= 44
+        && Math.abs(p.top - b.top) <= 1 && Math.abs(p.height - b.height) <= 1 && b.left >= p.right + 8 && p.height >= 44 && Boolean(pill.compareDocumentPosition(play) & win.Node.DOCUMENT_POSITION_FOLLOWING)
         && around.length >= 10 && hits.length === 0 && spare >= 8,
       p && b ? `“${pill.textContent.trim()}” ${Math.round(p.left)},${Math.round(p.top)} ${Math.round(p.width)}×${Math.round(p.height)}; play ${Math.round(b.left)}–${Math.round(b.right)} at ${Math.round(b.top)}, ${Math.round(b.height)} tall; ${spare.toFixed(1)}px from the portrait; ${around.length} around it; over: ${hits.join(', ') || 'none'}` : 'missing'));
 
