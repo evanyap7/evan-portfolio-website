@@ -70,8 +70,8 @@ function initLiquid() {
 
   const ripple = root.classList.contains('gated');
   whenActive(() => {
-    const MS = ripple ? 1400 : 2200;
-    const FROM = ripple ? 28 : 90;
+    const MS = ripple ? 1400 : 700;
+    const FROM = ripple ? 28 : 40;
     const start = performance.now();
     title.style.filter = 'url(#fx-liquid)';
     const tick = (now) => {
