@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>I built a trading system to find an edge. It found none. | Evan Yap</title>
-  <meta name="description" content="Case study: a trading system where no model can place or size an order. I tested four ideas for an edge, including a Claude agent, out of sample and corrected for luck. None beat holding the index.">
+  <meta name="description" content="Case study: a trading system where no model can place or size an order. I tested five ideas for an edge, including a Claude agent, out of sample and corrected for luck. None beat holding the index.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="I built a trading system to find an edge. It found none.">
-  <meta property="og:description" content="How I built a trading system with hard risk limits, tested four ideas for an edge on it, and found none.">
+  <meta property="og:description" content="How I built a trading system with hard risk limits, tested five ideas for an edge on it, and found none.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://www.evanyap.com/case-studies/trading-agent">
   <meta property="og:image" content="https://www.evanyap.com/img/og-v2.jpg">
@@ -72,9 +72,9 @@
       <a class="pill project__resume" href="/resume/Evan-Yap-Resume.pdf" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a>
     </div>
     <header class="project__head">
-      <h1 class="project__title vt-trading-agent case__title">I built a trading system, tested four ideas for an edge, and found none.</h1>
+      <h1 class="project__title vt-trading-agent case__title">I built a trading system, tested five ideas for an edge, and found none.</h1>
       <p class="mono label">Case study · Systematic Trading System · Python</p>
-      <p class="project__lede">A trading system for my small Webull account. I tested four ideas for beating the market, including a Claude agent. None of them beat just holding the S&amp;P 500, so I hit the kill switch.</p>
+      <p class="project__lede">A trading system for my small Webull account. I tested five ideas for beating the market, including a Claude agent. None of them beat just holding the S&amp;P 500, so the kill switch stays on.</p>
       <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
       <p class="links project__links">
         <a class="pill pill--solid" href="https://github.com/evanyap7/evans-trading-agent" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -82,8 +82,8 @@
         <a class="pill" href="https://github.com/evanyap7/evans-trading-agent/blob/HEAD/docs/quant-research-report.md" target="_blank" rel="noopener">Quant research report <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
       </p>
       <dl class="stats">
-        <div><dt>Automated tests, run in CI on every push</dt><dd><span data-count>279</span></dd></div>
-        <div><dt>Ideas tested for an edge, each against holding the index</dt><dd><span data-count>4</span></dd></div>
+        <div><dt>Automated tests, run in CI on every push</dt><dd><span data-count>299</span></dd></div>
+        <div><dt>Ideas tested for an edge, each against buy and hold</dt><dd><span data-count>5</span></dd></div>
         <div><dt>Best deflated Sharpe ratio across the classic quant signals, against a bar of about 0.95</dt><dd><span data-count>0.65</span></dd></div>
       </dl>
     </header>
@@ -132,7 +132,7 @@
       <h2>The short version</h2>
       <ul class="case__list">
         <li><strong>What I built.</strong> A swing-trading system where the agent can only <em>suggest</em> a trade. Plain code then checks it, sizes it and runs the risk limits, and every step goes into a ledger.</li>
-        <li><strong>What I found.</strong> None of my four ideas had an edge. Claude didn’t beat a free rule and would have cost about $27 a year, so I took it out.</li>
+        <li><strong>What I found.</strong> None of my five ideas had an edge. Claude didn’t beat a free rule and would have cost about $27 a year, so I took it out.</li>
         <li><strong>The closest I got.</strong> My momentum rule made +66.8% against SPY’s +70.1% from 2022 to 2026, with about half the drawdown. That’s still a loss to the index, so live trading stays paused.</li>
       </ul>
 
@@ -181,12 +181,12 @@
         <li><strong>You can’t quietly edit the history.</strong> Each ledger entry is hash-chained to the last, so changing one breaks the chain. The kill switch is just a file: create <code>state/KILL</code> and new orders stop.</li>
       </ul>
 
-      <h2>Four tests for an edge</h2>
-      <p>Each idea had to beat just holding the index. None did.</p>
+      <h2>Five tests for an edge</h2>
+      <p>Each idea had to beat buy and hold. None did.</p>
 
       <div class="case__table" role="region" aria-label="Research results, scrollable" tabindex="0">
         <table>
-          <caption class="visually-hidden">Four ideas tested for an edge, and what each found</caption>
+          <caption class="visually-hidden">Five ideas tested for an edge, and what each found</caption>
           <thead>
             <tr><th scope="col">Idea</th><th scope="col">Result</th></tr>
           </thead>
@@ -195,6 +195,7 @@
             <tr><th scope="row">Momentum, reversal, low volatility and trend following</th><td>No edge out of sample. Deflated Sharpe of 0.05 to 0.65, all below the bar. Trend following cut risk, not return.</td></tr>
             <tr><th scope="row">Insider buying, from SEC Form 4 filings</th><td>No usable edge. A small raw effect, mostly survivorship and noise, gone once sizing and stops applied.</td></tr>
             <tr><th scope="row">The momentum rule the system runs</th><td>Matches SPY and does not beat it: +66.8% against +70.1% from 2022 to 2026, at about half the drawdown.</td></tr>
+            <tr><th scope="row">A slow trend filter on a fixed mix of stocks, Treasuries, gold and T-bills</th><td>No edge by its own pre-registered bar: the worst drawdown fell from 32% to 18%, but it cost 1.5 points a year since 2009, against a limit of 1.0.</td></tr>
           </tbody>
         </table>
       </div>
