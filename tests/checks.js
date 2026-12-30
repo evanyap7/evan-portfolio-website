@@ -1582,6 +1582,45 @@ async function shots(win, rows) {
   ];
 }
 
+// The way to the code (`source`, js/marks.js) stands beside the way to a
+// project's page, on its sheet and on its row: the repository that page itself
+// links as its Source, and nothing where the page links none.
+async function sources(win) {
+  const doc = win.document;
+  const { MARKS } = await import('../js/marks.js');
+  const pages = new Map();
+  const onPage = async (href) => {
+    if (!pages.has(href)) {
+      const text = await win.fetch(href, { cache: 'no-store' }).then((response) => response.text(), () => '');
+      const page = new win.DOMParser().parseFromString(text, 'text/html');
+      pages.set(href, [...page.querySelectorAll('.project__links a')].find((a) => /^Source\b/.test(a.textContent.trim()))?.href ?? '');
+    }
+    return pages.get(href);
+  };
+  const wrong = [];
+  let seen = 0;
+  const look = async () => {
+    for (const ctas of doc.querySelectorAll('#work .ctas')) {
+      const page = ctas.querySelector('.cta').href;
+      const links = [...ctas.querySelectorAll('a.pill')];
+      const want = await onPage(page);
+      const fine = want
+        ? links.length === 1 && links[0].href === want && links[0].target === '_blank' && /^Source\b.* for .+\(opens in a new tab\)/.test(links[0].textContent)
+        : links.length === 0;
+      if (!fine) wrong.push(`${page.split('/').pop()}: ${links.map((a) => a.href).join(' ') || 'none'}, its page ${want || 'none'}`);
+      seen += 1;
+    }
+  };
+  for (const i of [...STAGED.filter((mark) => mark !== FIRST_MARK), FIRST_MARK]) {
+    doc.querySelector(`#work .marks button[data-mark="${i}"]`)?.click();
+    await until(() => doc.getElementById('p-name')?.textContent.trim() === MARKS[i].name, 2000);
+    await look();
+  }
+  const linked = [...pages.values()].filter(Boolean).length;
+  return result('sources: a project\'s sheet and row link the code its own page links, and only then', wrong.length === 0 && linked > 0 && linked < pages.size,
+    wrong.join(' | ') || `${linked} of ${pages.size} pages, ${seen} looked at`);
+}
+
 // The index (js/projects.js): the projects without a stage, a row each below
 // the last stage's sheet. The picker's link lands on it; a row opens in place
 // to that project's words and a link to a page that exists, and closes the
@@ -1593,6 +1632,7 @@ export async function moreIndex(win) {
   const rows = [...doc.querySelectorAll('#more-work .more__row')].filter(shown);
   if (!index || !link || rows.length < 2) return [result('index: it follows the stages', false, `${rows.length} rows`)];
   const pictures = await shots(win, rows);
+  const toCode = await sources(win);
   // A result ("2nd place") is the first part of its project's role, set
   // apart on the row; the rest of the role follows it, and nothing is lost.
   const { MARKS } = await import('../js/marks.js');
@@ -1643,6 +1683,7 @@ export async function moreIndex(win) {
     result('index: every row is named', rows.every((row) => row.querySelector('.more__name')?.textContent.trim()), names),
     result('index: a row whose role opens with a result sets it apart, and only such a row', won.ok, won.detail),
     ...pictures,
+    toCode,
   ];
 }
 

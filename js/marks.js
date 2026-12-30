@@ -8,9 +8,10 @@
 // where there is one: its file in img/previews, a caption, what it shows and,
 // unless it is 1440 by 900, its `size` (a tall one is set narrower). `play` is the line
 // beside a "Play the game" button under the picture, which opens the market game
-// (js/market-open.js); only the Trading System has one. A Mark with a `stage` has a stage of its
-// own in the chapter, in that order (the Trading System opens it); the rest are listed in
-// the index below the last stage, which is where a new Mark goes.
+// (js/market-open.js); only the Trading System has one. `source` is the repository, where the
+// project's own page links one. A Mark with a `stage` has a stage of its own in the chapter, in
+// that order (the Trading System opens it); the rest are listed in the index below the last
+// stage, which is where a new Mark goes.
 export const MARKS = [
   { mark: 'I', stage: 1, name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
     art: { file: 'trading.svg', focus: '37% 50%' },
@@ -21,7 +22,7 @@ export const MARKS = [
     line: ['I tried five ways to beat the market. ', 'None', ' of them did.'], sub: 'No AI can size or place an order. Plain code does that, inside risk limits only I can change.',
     rows: [['299 automated tests', 'They run in CI on every push.'], ['5 ideas tested', 'Each one had to beat buy and hold.'], ['0.65 deflated Sharpe ratio', 'My best classic quant signal. It needed about 0.95 to rule out luck.']],
     stack: ['Python', 'NumPy', 'pandas', 'Pydantic', 'Claude', 'Walk-forward backtesting', 'pytest', 'Property-based testing', 'GitHub Actions CI'],
-    links: [['Read the case study', 'case-studies/trading-agent.html']] },
+    links: [['Read the case study', 'case-studies/trading-agent.html']], source: 'https://github.com/evanyap7/evans-trading-agent' },
   { mark: "II", stage: 2, name: "Chaperone", role: "Top 9 of 250+ · Full-stack · 2026", hue: 314, spec: { model: "mark-7-lite", paint: { base: 0x6f205c, accent: 0xd87064, metal: 0.6, rough: 0.45 } }, colours: ["#6f205c", "#d87064"], paint: "Magenta and red",
     art: { file: "chaperone.svg", focus: "39% 50%" },
     shot: { file: 'chaperone-briefing.webp', caption: 'The owner’s briefing, after the demo run.', alt: 'Chaperone’s briefing page in demo mode, for a fictional studio. The headline reads “4 things need your yes: SGD 10,260 in total”, above counts of 4 waiting, 6 stopped, 4 file reads stopped and 15 done without asking.' },
@@ -30,7 +31,7 @@ export const MARKS = [
     line: ['If AI agents run your business, who ', 'checks', ' them?'], sub: 'Every email, payment, upload and delete has to get past it first.',
     rows: [['100 of 107 attacks stopped', 'I got QwenWork agents to attack it. It stopped 40 at first, and 100 after I fixed what they found.'], ['19 rules', '7 allow, 8 ask the owner, and 4 nobody can override.'], ['30 of 30 files sorted correctly', 'The starter kit’s 27 files plus 3 I added.'], ['195 of 195 unit tests pass', 'CI runs them on Node 18, 20 and 22.']],
     stack: ["JavaScript", "Python", "Node.js", "HTML", "CSS", "Shell", "Server-sent events", "Playwright", "Kokoro", "faster-whisper"],
-    links: [["Read the case study", "work/chaperone.html"]] },
+    links: [["Read the case study", "work/chaperone.html"]], source: "https://github.com/evanyap7/chaperone" },
   { mark: 'III', name: 'Deck Builder', role: 'Full-stack · 2026', hue: 182, spec: { model: 'mark-7-lite', paint: { base: 0x0f6b6b, accent: 0xe3dccb, metal: 0.55, rough: 0.42 } }, colours: ['#0f6b6b', '#e3dccb'], paint: 'Teal and paper',
     art: { file: 'deck.svg', focus: '39% 50%' },
     chips: [['839', 'automated tests passing'], ['7', 'checks on every finished deck'], ['~7,900', 'lines of Python']],
@@ -47,7 +48,7 @@ export const MARKS = [
     line: ["Grandma reads Chinese. The kids read English. ", "Same", " plan."], sub: "I led a team of four and we built it in 48 hours.",
     rows: [["People’s Choice Award", "At Indigitous #HACK SG. A YouVersion product manager is now product-testing it in the US."], ["4 languages", "English, Chinese, Malay and Tamil."], ["Real Bible translations first", "It uses YouVersion’s licensed text where there is one, and labels anything machine-translated."], ["Works offline", "Bad Wi-Fi can’t kill the demo, because it can run on seeded data."]],
     stack: ["Swift", "SwiftUI", "YouVersion Platform SDK", "Supabase", "Supabase Realtime", "PostgreSQL", "TypeScript", "Gemma", "Ollama", "Cloudflare tunnel"],
-    links: [["Read the case study", "work/valley.html"]] },
+    links: [["Read the case study", "work/valley.html"]], source: "https://github.com/evanyap7/Valley" },
   { mark: 'V', name: 'Parallel Match', role: 'Team of 3 · Hackathon · 2026', hue: 356, spec: { model: 'mark-50', tone: 0xb3141a, paint: { base: 0xda291c, accent: 0x111214, metal: 0.55, rough: 0.4 }, badge: { name: 'crest-mufc', x: 0.12, y: 1.6, size: 0.13 } }, colours: ['#da291c', '#111214'], paint: 'United red and black',
     art: { file: 'match.svg', focus: '46% 50%' },
     shot: { file: 'parallel-match-viewer.webp', caption: 'The real match beside the what-if.', alt: 'The analyst view. Two pitches replay the same moment side by side, the original and the alternate timeline, above a panel naming the 56th-minute penalty. All clubs and players are synthetic.' },
@@ -56,7 +57,7 @@ export const MARKS = [
     line: ['What if that ', 'wasn’t', ' a penalty?'], sub: 'I built the simulator. It plays out the rest of the match 500 times, with and without the call.',
     rows: [['29% down to 15%', 'One team’s chance of winning, after taking away a single penalty.'], ['500 paired simulations', 'Both versions get the same random numbers, so the gap comes from the call and not from luck.'], ['18 interface languages', 'Including Arabic, laid out right to left.']],
     stack: ['Python', 'React', 'TypeScript', 'Microsoft Agent Framework', 'Azure AI Foundry', 'MCP', 'Azure Container Apps'],
-    links: [['Read the case study', 'work/parallel-match.html']] },
+    links: [['Read the case study', 'work/parallel-match.html']], source: 'https://github.com/evanyap7/Parallel-Match' },
   { mark: 'VI', stage: 3, name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
     art: { file: 'ego-ledger.svg', focus: '0% 50%' },
     shot: { file: 'ego-briefing.webp', size: [786, 897], caption: 'A morning briefing from the bot, in Telegram.', alt: 'A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.' },
@@ -65,7 +66,7 @@ export const MARKS = [
     line: ['Everything Gets ', 'Optimised', '.'], sub: 'I text it, send a voice note or snap a receipt, and it does the rest.',
     rows: [['33 of 33 sent to the right tool', 'On my own small test set, December 2026.'], ['About 17,000 lines deleted', 'Muse took over calendar, email and to-dos. Money and training stayed.'], ['No model unless it needs one', 'Commands and sets like “100 x 5” are plain code, so they’re instant and free.'], ['About 74% less sync time', 'Reading 6 receipts at once instead of one by one, mean of 3 runs.']],
     stack: ['Next.js', 'TypeScript', 'Vercel AI SDK', 'Claude', 'Gemini (voice notes)', 'Google Cloud Pub/Sub', 'Gmail and Sheets APIs', 'Zod'],
-    links: [['Read the case study', 'work/assistant-bot.html']] },
+    links: [['Read the case study', 'work/assistant-bot.html']], source: 'https://github.com/evanyap7/telegram-personal-assistant' },
   { mark: 'VII', name: 'Corporate Website Revamp Challenge', role: 'Top 5 · Frontend · 2026', hue: 268, spec: { model: 'mark-7-lite', paint: { base: 0x5b2ba3, accent: 0x9aa1ad } }, colours: ['#5b2ba3', '#9aa1ad'], paint: 'Purple and silver',
     art: { file: 'revamp.svg', focus: '39% 50%' },
     shot: { file: 'website-revamp.webp', caption: 'The homepage, branding redacted.', alt: 'A redesigned corporate homepage with a large headline beside a live operations dashboard. Company branding is redacted.' },
@@ -74,7 +75,7 @@ export const MARKS = [
     line: ['I redesigned the company website and ', 'pitched', ' it to the CEO.'], sub: 'Nine pages in plain JavaScript, with no framework.',
     rows: [['Top 5 of 100', 'Against senior solution architects worldwide.'], ['7 languages', 'I wrote the translation engine myself.'], ['3 tools for executives', 'An ROI calculator, an operations simulator and live counters.']],
     stack: ['Vanilla JavaScript', 'Three.js (WebGL)', 'CSS', 'Web Audio API', 'Vercel serverless functions'],
-    links: [['Read the case study', 'work/website-revamp.html']] },
+    links: [['Read the case study', 'work/website-revamp.html']], source: 'https://github.com/evanyap7/univers-homepage-revamp' },
   { mark: 'VIII', name: 'Decarbonisation Research Agent', role: 'Full-stack · 2026', hue: 152, spec: { model: 'mark-7-lite', paint: { base: 0x0e7a4c, accent: 0xd7a83a } }, colours: ['#0e7a4c', '#d7a83a'], paint: 'Green and gold',
     art: { file: 'research.svg', focus: '39% 50%' },
     shot: { file: 'research-agent.webp', caption: 'The tool, before a question is asked.', alt: 'The research agent’s start screen, titled Client Facility & Energy Research Engine. A switch chooses between Facility Due Diligence and ESG Claim Verification, above five practice areas and a box for the question.' },
@@ -83,7 +84,7 @@ export const MARKS = [
     line: ['If it didn’t open the page, it ', 'can’t', ' cite it.'], sub: 'I don’t trust the prompt to stop made-up citations, so code deletes them.',
     rows: [['2 modes', 'Write a research brief, or check a claim.'], ['3 verdicts', 'Verified, refuted or unverified, with a truth rating from 0 to 100.'], ['5 practice areas', 'Presets from ports to renewables.']],
     stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vercel AI SDK', 'Groq (gpt-oss-120b) with Gemini fallback', 'Zod', 'Cheerio', 'pdf-parse'],
-    links: [['Read the case study', 'work/research-agent.html']] },
+    links: [['Read the case study', 'work/research-agent.html']], source: 'https://github.com/evanyap7/ai-research-agent' },
   { mark: 'IX', name: 'Project V-Bẫy', role: '2nd place · Strategy · 2026', hue: 44, spec: { model: 'mark-50', tone: 0x2e2f35, paint: { base: 0x1d1e22, accent: 0xd3a339, metal: 0.7, rough: 0.35 } }, colours: ['#1d1e22', '#d3a339'], paint: 'Black and gold',
     art: { file: 'vbay.svg', focus: '39% 50%' },
     shot: { file: 'vbay-market.webp', caption: 'The market-sizing slide from the pitch deck.', alt: 'The deck’s market research slide. Three nested circles mark a total addressable market of USD 350 million by 2027, a serviceable available market of USD 130 million and a serviceable obtainable market of USD 7.5 million, beside the three target customers: government, banks and telcos.' },
@@ -100,7 +101,7 @@ export const MARKS = [
     line: ["An agent you can", " steer", " and leave running."], sub: "A fork of Freefall, tuned for Claude, with cost tracking, routines and a voice.",
     rows: [["Steering", "Talk mid-task to correct it, add to it or answer an approval"], ["Cost", "Shown in the menu bar after every task, with a running total for the day"], ["Never-touch apps", "Listed apps are left out of every frame and are never acted on"], ["Routines", "Save a working task by name and replay it with no model call"], ["Voice", "Speaks back on the Mac with nothing sent out"], ["Models", "Works on any model, including one on your own Mac"]],
     stack: ["Python", "Swift", "SwiftUI", "Claude API", "pytest", "Swift Testing"],
-    links: [["Read the case study", "work/airborne.html"]] },
+    links: [["Read the case study", "work/airborne.html"]], source: "https://github.com/evanyap7/airborne" },
   { mark: 'XI', name: 'KenaCheck', role: '1st place · Full-stack · 2026', hue: 243, spec: { model: 'mark-50', paint: { base: 0x312c96, accent: 0xe5533d, metal: 0.6, rough: 0.42 } }, colours: ['#312c96', '#e5533d'], paint: 'Indigo and alarm red',
     art: { file: 'kenacheck.svg', focus: '39% 50%' },
     shot: { file: 'kenacheck-first-place.webp', size: [720, 960], caption: '1st place at Daytona HackSprint Singapore, with Jia Wei.', alt: 'Evan, in a navy T-shirt, and Jia Wei, in a black polo shirt, stand side by side in front of a large screen that reads “1ST PLACE”, “JEWY” and “KenaCheck”.' },
@@ -109,7 +110,7 @@ export const MARKS = [
     line: ['Don’t click it. ', 'Detonate', ' it.'], sub: 'Jia Wei and I built it in one afternoon, as a team of two.',
     rows: [['1st place', 'At Daytona HackSprint Singapore, December 2026.'], ['Opened in a sandbox', 'Daytona fetches the link somewhere disposable, never on anyone’s phone.'], ['Two models', 'Qwen Cloud gives the verdict. A second opinion on Nosana can raise the risk, never lower it.'], ['Honest by design', 'A step lights up only if that service really ran, and a fallback is labelled as one.']],
     stack: ['JavaScript', 'Node.js', 'Daytona SDK', 'Qwen Cloud', 'Nosana', 'Alook', 'node:test'],
-    links: [['Read the case study', 'work/kenacheck.html']] },
+    links: [['Read the case study', 'work/kenacheck.html']], source: 'https://github.com/evanyap7/kenacheck' },
   { mark: 'XII', name: 'Other builds', role: 'Extension · Design engineering · 2026', hue: 218, spec: { model: 'mark-7', paint: { base: 0x1b3a78, accent: 0x8fa3bd, metal: 0.75, rough: 0.38 } }, colours: ['#1b3a78', '#8fa3bd'], paint: 'Navy and steel',
     art: { file: 'builds.svg', focus: '39% 50%' },
     shot: { file: 'dragon-tiles.webp', caption: 'Dragon Tiles on show, with the team.', alt: 'Five people pose beside the Dragon Tiles booth. A monitor and a poster board show the installation’s design, and one of them holds a plywood dragon head.' },

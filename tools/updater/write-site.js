@@ -245,7 +245,7 @@ function js(v) {
 
 const suitSpec = (s) => ({ model: s.model, paint: { base: hexLit(s.paint.base), accent: hexLit(s.paint.accent), metal: s.paint.metal, rough: s.paint.rough } });
 
-function marksEntry(numeral, d, s, slug, focus) {
+function marksEntry(numeral, d, s, slug, focus, sourceUrl) {
   const head = { mark: numeral, name: d.name, role: d.role, hue: s.hue, spec: suitSpec(s), colours: s.colours, paint: s.paintName };
   const lines = [
     `  ${js(head).slice(0, -2)},`,
@@ -255,7 +255,7 @@ function marksEntry(numeral, d, s, slug, focus) {
     `    line: ${js(d.line)}, sub: ${js(d.sub)},`,
     `    rows: ${js(d.rows)},`,
     `    stack: ${js(d.stack)},`,
-    `    links: ${js([['Read the case study', `work/${slug}.html`]])} },`,
+    `    links: ${js([['Read the case study', `work/${slug}.html`]])}${sourceUrl ? `, source: ${js(sourceUrl)}` : ''} },`,
   ];
   return lines.join('\n');
 }
@@ -615,7 +615,7 @@ export function applyNewMark(root, draft, spec, art, { sourceUrl, liveUrl, paren
   if (taken) throw new SlugExistsError(slug);
 
   const out = { ...src };
-  const entry = marksEntry(numeral, d, s, slug, focus);
+  const entry = marksEntry(numeral, d, s, slug, focus, sourceUrl);
   const suit = `  ${js({ id: slug, mark: numeral, hue: s.hue, spec: suitSpec(s) })},`;
   const slugLine = `  ${key(slug)}: ${index},`;
   let html = src['index.html'];
