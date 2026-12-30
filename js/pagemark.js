@@ -1,7 +1,7 @@
 // A project page's place among the Marks (css/project.css, css/rail.css).
 //
 // The page names its Mark on <body data-mark>. From the Marks themselves this
-// writes the line beside the way back ("Mark VIII of IX" and its paint, as
+// writes the line at the head's foot ("Mark VIII of IX" and its paint, as
 // the Projects chapter on the home page shows them) and the rail's short
 // list: each Mark with a stage of its own, then the rest as one link, with
 // the one this page belongs to lit. Each staged Mark links to its own page,
