@@ -23,8 +23,6 @@ const WIDTH = 1000;
 const HEIGHT = 400;
 const FAN_STEP = 4; // a future is drawn every fourth day, and on its last
 
-// ---- Figures ----
-
 // A Sharpe ratio to two decimals, with a true minus sign. Anything that
 // rounds to zero is 0.00, never -0.00.
 export function formatSharpe(x) {
@@ -56,8 +54,6 @@ function gridSteps(low, high) {
   return out;
 }
 
-// ---- Building ----
-
 let made = 0; // gives each game's ids their own number
 
 export function createGame({ seed }) {
@@ -76,7 +72,6 @@ export function createGame({ seed }) {
     return node;
   };
 
-  // -- The words and controls --
   const root = el('div', { class: 'market' });
 
   const title = el('h2', { class: 'market__title', id: `${id}-title` }, 'Can you beat this market?');
@@ -174,7 +169,6 @@ export function createGame({ seed }) {
 
   const lock = el('button', { class: 'pill pill--solid market__lock', type: 'button', 'data-market-lock': '' }, 'Lock in my best');
 
-  // -- The reveal --
   const reveal = el('section', { class: 'market__reveal', 'data-market-reveal': '', 'aria-labelledby': `${id}-reveal`, hidden: '' });
   const revealTitle = el('h3', { class: 'market__verdict', id: `${id}-reveal`, tabindex: '-1' },
     'These prices were random. There was nothing to find.');
@@ -188,7 +182,6 @@ export function createGame({ seed }) {
   next.append(study, again);
   reveal.append(revealTitle, revealStage, outcome, mine, next);
 
-  // -- The foot: how it works --
   const details = el('details', { class: 'market__how-it-works' });
   details.append(el('summary', {}, 'How this works'));
   [
@@ -208,7 +201,6 @@ export function createGame({ seed }) {
   // line is hidden with them, and shown again by the figures.)
   const search = [intro, how, controls, stats, lock, notes];
 
-  // -- Scrolling --
   // The game takes whatever holds it (the window it opens in) back to its
   // top, and only that: scrolling the page behind could move it while it
   // is held. With nothing scrollable around the game, nothing moves.
@@ -222,7 +214,6 @@ export function createGame({ seed }) {
     }
   }
 
-  // -- The game --
   let state;
 
   // Every setting's result on this market, worked out once: dragging only

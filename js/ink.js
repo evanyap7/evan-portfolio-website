@@ -41,8 +41,6 @@ const LEVELS = [
   { ratio: 0.75, sim: 64, dye: 128, iterations: 4 },
 ];
 
-// Shaders ------------------------------------------------------------
-
 // Every pass draws one rectangle: the whole target, or the part a splat touches.
 const VERTEX = `#version 300 es
 uniform vec4 area;
@@ -195,8 +193,6 @@ void main() {
 }`,
 };
 
-// Helpers ------------------------------------------------------------
-
 // All the shaders are handed over before any is asked about, so the driver can
 // compile them side by side.
 function buildPrograms(gl) {
@@ -279,8 +275,6 @@ function uploadPicture(gl, image) {
   return texture;
 }
 
-// The engine ---------------------------------------------------------
-
 // Null means the ink cannot run here, and the caller keeps what it had.
 export function createInk(options) {
   try {
@@ -325,8 +319,6 @@ function start({ canvas, image, onRest, onLost, params }) {
   let last = 0;
   let owed = 0; // seconds of flow not yet stepped
   let dead = false;
-
-  // Drawing ----------------------------------------------------------
 
   const use = (name, textures = {}) => {
     const { program, at } = programs[name];
@@ -474,8 +466,6 @@ function start({ canvas, image, onRest, onLost, params }) {
     draw(at, null);
   };
 
-  // Size -------------------------------------------------------------
-
   // New grids take over what the old ones held, so ink on screen survives a
   // resize or a step down in quality.
   const carry = (format, width, height, old) => {
@@ -513,8 +503,6 @@ function start({ canvas, image, onRest, onLost, params }) {
     };
     if (old) [old.curls, old.spread].forEach((grid) => freeGrid(gl, grid));
   };
-
-  // The loop ---------------------------------------------------------
 
   const governor = createGovernor(rungs, {
     level: rungs.indexOf(level),

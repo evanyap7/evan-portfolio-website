@@ -23,8 +23,6 @@ const FIRST_PRICE = 100;
 const EULER_GAMMA = 0.5772156649015329;
 const FLAT = 1e-12;      // a spread below this is rounding, not movement
 
-// ---- Market numbers ----
-
 const MAX_SEED = 999999;
 
 // The market number in an address such as "?seed=8231", or null when there is
@@ -36,8 +34,6 @@ export function parseSeed(search) {
 }
 
 export const newSeed = () => 1 + Math.floor(Math.random() * MAX_SEED);
-
-// ---- Random numbers ----
 
 // mulberry32: a small, fast generator whose stream is fixed by its seed, so a
 // market number always gives the same market. Uniform on [0, 1).
@@ -84,8 +80,6 @@ export function makeMarket(seed) {
   return { seed, returns, prices: compound(FIRST_PRICE, returns) };
 }
 
-// ---- The trading rule ----
-
 // The position held on days from .. from + count - 1. Every `hold` days the
 // rule compares the day's price with the one `lookback` days earlier: higher,
 // or the same, is long (1), lower is short (-1). Between decisions the position
@@ -102,7 +96,6 @@ export function positions(prices, lookback, hold, from, count) {
   return out;
 }
 
-// What the rule earns on each scored day.
 export function strategyReturns(market, lookback, hold) {
   const held = positions(market.prices, lookback, hold, WARMUP, SCORED);
   const out = new Float64Array(SCORED);
@@ -110,7 +103,6 @@ export function strategyReturns(market, lookback, hold) {
   return out;
 }
 
-// What simply holding the market earns on each scored day.
 export const holdReturns = (market) => market.returns.slice(WARMUP);
 
 // The compounded return to date, from 0 before the first day.
@@ -119,8 +111,6 @@ export function cumulative(returns) {
   for (let i = 0; i < returns.length; i += 1) out[i + 1] = (1 + out[i]) * (1 + returns[i]) - 1;
   return out;
 }
-
-// ---- Statistics ----
 
 function mean(values) {
   let sum = 0;
@@ -265,8 +255,6 @@ export const effectiveTries = (attempts) => attempts ** 0.6;
 
 // The beats-luck score of the best result after `attempts` settings.
 export const luckScore = (returns, attempts) => deflatedSharpe(returns, effectiveTries(attempts));
-
-// ---- The reveal ----
 
 // Runs a locked setting on 100 possible next years. Future k continues the
 // market from its last price with the next 252 moves of the market number's

@@ -220,7 +220,6 @@ function chaperone() {
   };
 }
 
-// The Marks that have a demo, by numeral.
 const DEMOS = { I: trading, II: chaperone, VI: ego };
 
 let box = null; // the demo's place on the stage
