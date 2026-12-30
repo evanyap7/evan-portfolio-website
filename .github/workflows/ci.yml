@@ -26,7 +26,7 @@ jobs:
       # it downloads is the build the suite launches. A bare `npx playwright`
       # fetched the newest Playwright, whose browser the locked one cannot find.
       - run: npx --no-install playwright-core install --with-deps chromium
-      # Full browser suite (about 9,000 checks, 15 to 20 min on the runner).
+      # Full browser suite (about 16,800 checks, 24 to 28 min on the runner).
       # Blocking: any failed check fails the job. If it fails, read the "failed
       # requests" lines tests/ci.mjs prints before assuming the page is broken;
       # earlier random failures came from the test server dropping script
