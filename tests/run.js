@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'heroDates', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -47,7 +47,7 @@ const EXTRA = [
   { width: 1280, height: 800, src: '/', names: ALL },
   // The first screen in the windows most visitors have: a laptop's screen, the
   // same less a browser's own bars, and a phone with and without them.
-  ...[[1440, 900], [1280, 593], [390, 844], [393, 659]].map(([width, height]) => ({ width, height, src: '/', names: ['overflow', 'targets', 'hero', 'briefWay', 'heroProfiles'] })),
+  ...[[1440, 900], [1280, 593], [390, 844], [393, 659]].map(([width, height]) => ({ width, height, src: '/', names: ['overflow', 'targets', 'hero', 'briefWay', 'heroProfiles', 'heroDates'] })),
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },

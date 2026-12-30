@@ -2449,6 +2449,32 @@ export async function heroProfiles(win) {
   });
 }
 
+// The pitch says when he graduates, in the summary page's words, then when he
+// is free. The lines run on beside the portrait, never up against it.
+export async function heroDates(win) {
+  const doc = win.document;
+  win.scrollTo({ top: 0, behavior: 'instant' });
+  await drawn(win);
+  const when = doc.querySelector('#top .hero__when');
+  const plain = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+  const summary = await win.fetch('/brief.html').then((response) => response.text(), () => '');
+  const graduates = [...new win.DOMParser().parseFromString(summary, 'text/html').querySelectorAll('.brief__when')]
+    .map((line) => plain(line.textContent)).find((line) => line.startsWith('Graduating')) ?? '';
+  const says = plain(when?.textContent);
+  const range = doc.createRange();
+  range.selectNodeContents(doc.querySelector('#top .hero__ask'));
+  const words = range.getBoundingClientRect();
+  const face = doc.querySelector('#top .hero__portrait').getBoundingClientRect();
+  const beside = win.innerWidth >= 1200 && win.innerWidth > win.innerHeight;
+  return [
+    result('hero: the pitch gives the graduation date, as the summary page does, before when he is free',
+      Boolean(when) && shown(when) && graduates !== '' && says.startsWith(`${graduates}. Part-time`), `“${says}”; the summary “${graduates}”`),
+    result('hero: what he is looking for is inside the screen, and 16px from the portrait beside it',
+      words.left >= 0 && words.right <= win.innerWidth && (!beside || face.left - words.right >= 16),
+      `ends ${Math.round(words.right)}, portrait from ${Math.round(face.left)}, screen ${win.innerWidth}`),
+  ];
+}
+
 // Every slide-out menu, the home page's and each project page's, ends with
 // Summary, the way to the summary page. The link is read where it leads, so a
 // relative brief.html on a /work/ page (/work/brief.html, no page) fails.
