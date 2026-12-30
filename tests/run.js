@@ -45,6 +45,9 @@ const EXTRA = [
   // takes its place.
   { width: 1280, height: 720, src: '/', names: ALL },
   { width: 1280, height: 800, src: '/', names: ALL },
+  // The first screen in the windows most visitors have: a laptop's screen, the
+  // same less a browser's own bars, and a phone with and without them.
+  ...[[1440, 900], [1280, 593], [390, 844], [393, 659]].map(([width, height]) => ({ width, height, src: '/', names: ['overflow', 'targets', 'hero'] })),
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },

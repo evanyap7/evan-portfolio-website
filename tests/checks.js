@@ -1041,10 +1041,11 @@ export async function hero(win) {
       `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
   }
   // What the work has won: four links at the foot of the hero, each to a
-  // project on the page and each naming its event (out of sight where there
-  // is no room for it). They sit between the pitch and the actions on a
-  // narrow screen; on a wide one, right of the portrait's body and above
-  // the theme switch. A phone too small for the row goes without it.
+  // project on the page and each naming its event where it can be read. They
+  // sit between the pitch and the actions on a narrow screen; on a wide one,
+  // under the name, right of the portrait's body and above the theme switch.
+  // A phone, or a tablet on its side, shows the first two, a short phone the
+  // first, and a phone too small for a line of it none.
   const proof = [...doc.querySelectorAll('#top .hero__proof a')];
   const proofOn = proof.filter(shown).map((link) => link.getBoundingClientRect());
   const lands = proof.length === 4 && proof.every((link) => {
@@ -1055,9 +1056,18 @@ export async function hero(win) {
   const row = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect().top);
   const swatch = doc.querySelector('#top .box > .theme');
   const body = a.left + a.width * 0.87;
+  const { innerWidth: across, innerHeight: down } = win;
+  const room = across >= WIDE ? 4
+    : across >= 600 ? (down >= 900 ? 4 : 2)
+      : across < 350 || down < 600 ? 0 : down < 700 ? 1 : 2;
+  const events = proof.filter(shown).filter((link) => {
+    const event = link.querySelector('.hero__where');
+    const box = event?.getBoundingClientRect();
+    return box?.width > 100 && box.height > 10 && win.getComputedStyle(event).clipPath === 'none' && box.left >= 0 && box.right <= across;
+  });
   const placed3 = win.innerWidth < WIDE
     ? proofOn.every((box) => box.top >= lede.bottom - 1 && box.bottom <= Math.min(...row) + 1 && box.height >= 44)
-    : proofOn.length === 4 && proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body)
+    : proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body) && box.top >= name.bottom
       && (!swatch || !shown(swatch) || box.bottom <= swatch.getBoundingClientRect().top));
   // The mask is closed: the suit's picture is solid over the brow, the nose and
   // the mouth of the portrait under it, so no ink there leaves the face showing.
@@ -1079,7 +1089,8 @@ export async function hero(win) {
     ...phone,
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
     result('hero: four results, each a link to its project that names its event', lands, proof.map((link) => link.getAttribute('href')).join(' ')),
-    result('hero: the results stand clear of the portrait, the pitch and the switches', placed3,
+    result('hero: every result shown has its event beside it, as many as the screen has room for', proofOn.length === room && events.length === room, `${proofOn.length} shown, ${events.length} with an event, room for ${room}`),
+    result('hero: the results stand clear of the name, the portrait, the pitch and the switches', placed3,
       `${proofOn.length} shown, from ${Math.round(Math.min(...proofOn.map((box) => box.left)))}, body to ${Math.round(body)}`),
     result('hero is ready within 6 s', ready && root.classList.contains('lab')),
     result('hero: no scene behind it', !doc.querySelector('.scene, .scene__video, [data-scene-pause]')),
