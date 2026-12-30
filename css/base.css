@@ -35,7 +35,6 @@
   size-adjust: 100.5%;
 }
 
-/* Tokens ------------------------------------------------------------ */
 /* One hue, --h, tints the whole site: a ramp of near-blacks and greys, all
    leaning a little toward it, with the same lightness steps as a plain
    greyscale ramp. The accent is the same hue at full strength, for the
@@ -86,7 +85,6 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Type */
   --t-body: 19px;
   --t-lede: 24px;
   --t-card: 26px;     /* a clear step (1.37x) above the body text */
@@ -108,7 +106,6 @@
   }
 }
 
-/* Reset ------------------------------------------------------------- */
 *,
 *::before,
 *::after {
@@ -223,7 +220,6 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Utilities --------------------------------------------------------- */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -287,7 +283,6 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Scroll reveal ----------------------------------------------------- */
 /* The hidden state is scoped to .js, so nothing hides if scripts fail. */
 @media all {
   .js [data-reveal] {

@@ -130,7 +130,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 }
 
 
-/* Sheets --------------------------------------------------------------- */
 .slab, .chapter { position: relative; z-index: 1; border-radius: var(--sheet) var(--sheet) 0 0; }
 .slab + .slab, .slab + .chapter, .chapter + .slab { margin-top: calc(-1 * var(--sheet)); }
 .slab--ink, .chapter { background: var(--ink); color: var(--text-2); }
@@ -376,7 +375,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .paper__shot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-2); }
 .paper__shot--tall { max-width: 340px; }
 .paper__shot figcaption { margin-top: 10px; font-size: var(--t-small); line-height: 1.4; color: var(--muted); }
-/* Every project as a plain link, for a browser without the picker. */
 /* The index (projects.js): a row per project on the last stage's sheet. A
    row opens in place to the words a sheet carries. On the track the projects
    with a stage have a sheet each, so their rows step out. */
@@ -425,7 +423,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 /* The footer is the last sheet. */
 .footer { position: relative; z-index: 1; width: auto; max-width: none; margin: calc(-1 * var(--sheet)) 0 0; padding: 28px var(--pad) 36px; border-top: 0; border-radius: var(--sheet) var(--sheet) 0 0; background: var(--ink); }
 
-/* Motion --------------------------------------------------------------- */
 @media not all {
   .box, .opener__stage { scale: none; }
 }
@@ -599,7 +596,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 }
 
 
-/* Motion --------------------------------------------------------------- */
 /* Section titles rise out of a mask as their sheet comes up. */
 @supports (animation-timeline: view()) {
   .slab .title { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
@@ -622,7 +618,6 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   }
 }
 
-/* About me -------------------------------------------------------------- */
 /* Who Evan is, in his words, each part with a drawing that moves (js/about.js):
    a statement that inks in as it is scrolled to, the arc reactor (js/reactor.js),
    guitar strings to run a finger across. The floorball team has a photograph

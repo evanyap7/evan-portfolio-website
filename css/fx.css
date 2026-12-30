@@ -19,7 +19,6 @@
   pointer-events: none;
 }
 
-/* The click pulse ----------------------------------------------------- */
 .fx-pulse { display: none; }
 
 @media (hover: hover) and (pointer: fine) {

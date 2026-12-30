@@ -23,7 +23,6 @@
 .market__intro { color: var(--text); font-weight: 500; }
 .market__how { max-width: 60ch; }
 
-/* The chart --------------------------------------------------------- */
 .market__picture { display: grid; gap: 6px; margin: 0; }
 .market__plot { position: relative; padding-left: 44px; }
 /* Short enough that the chart, the sliders and the figures fit on a laptop's screen together. */
@@ -72,7 +71,6 @@
   to { clip-path: inset(-2% 0 -2% 0); }
 }
 
-/* The sliders ------------------------------------------------------- */
 .market__controls { display: grid; gap: 10px; }
 .market__fresh { color: var(--text); font-weight: 500; }
 .market__sliders { display: grid; gap: 8px 28px; }
@@ -107,7 +105,6 @@
 .market__range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--focus); }
 .market__range:active:not(:disabled)::-webkit-slider-thumb { scale: 1.12; }
 
-/* The figures ------------------------------------------------------- */
 /* One row: the two scores, then the attempts, lighter. Each figure is a
    column of the row's grid (subgrid), so names, numbers and the notes
    beside them line up, and a note's line is kept even while it is empty,
@@ -139,13 +136,11 @@
 .market__pass { max-width: 52ch; padding-left: 14px; border-left: 2px solid var(--accent); color: var(--text); }
 .market__lock { justify-self: start; }
 
-/* The reveal -------------------------------------------------------- */
 .market__reveal { display: grid; gap: 18px; }
 .market__verdict { font: 600 clamp(22px, 5.4cqi, 30px)/1.15 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
 .market__reveal p { max-width: 56ch; }
 .market__next { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 4px; }
 
-/* The foot ---------------------------------------------------------- */
 .market__foot { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
 .market__how-it-works summary { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); font-weight: 500; cursor: pointer; list-style: none; }
 .market__how-it-works summary::-webkit-details-marker { display: none; }

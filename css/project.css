@@ -568,7 +568,6 @@
   margin-top: 64px;
 }
 
-/* The write-up sections ---------------------------------------------- */
 /* Plain prose at a readable measure, short lists, and a facts list that
    stacks on a phone instead of squeezing a table. */
 .prose {
@@ -654,7 +653,6 @@
   .project__body.rows > div { row-gap: 20px; padding: 36px 0; }
 }
 
-/* Motion --------------------------------------------------------------- */
 /* The write-up rises a little as each row scrolls into view. */
 @supports (animation-timeline: view()) {
   .project__body.rows > div > :not(h2) { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
