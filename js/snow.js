@@ -643,12 +643,15 @@ function create() {
       gone = true;
       hint.classList.remove('is-in');
     }, { passive: true });
+    // On a page that has just opened, the ink's own sweep over the portrait
+    // (helmet.js) comes first, and is gone about ten seconds in.
+    const wait = performance.now() < 10500 ? 10500 : 2600;
     timers.push(setTimeout(() => {
       if (balls.length || gone) return;
       clear();
       hint.classList.add('is-in');
-    }, 2600));
-    timers.push(setTimeout(() => hint.classList.remove('is-in'), 6800));
+    }, wait));
+    timers.push(setTimeout(() => hint.classList.remove('is-in'), wait + 4200));
   }
 
   return () => {
