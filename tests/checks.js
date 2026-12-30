@@ -439,6 +439,7 @@ export async function opener(win) {
   const due = expected - (doc.documentElement.classList.contains('marks-track') ? STAGED.length : 1);
   const stage = doc.querySelector('#work .opener__stage');
   const name = doc.getElementById('p-name');
+  const role = doc.getElementById('p-role');
   const cta = doc.querySelector('#work .paper .cta');
   const code = cta ? await win.fetch(cta.href, { cache: 'no-store' }).then((response) => response.status, () => 0) : 0;
   const s = stage?.getBoundingClientRect();
@@ -457,6 +458,10 @@ export async function opener(win) {
     result('Projects: the Mark\'s name sits whole on its stage', Boolean(s && n) && n.left >= s.left - 1 && n.right <= s.right + 1 && name.scrollWidth <= name.clientWidth + 1,
       n ? `name ${Math.round(n.left)}–${Math.round(n.right)} in stage ${Math.round(s.left)}–${Math.round(s.right)}` : 'missing'),
     result('Projects: the sheet links to a project page that exists', code === 200, cta?.getAttribute('href')),
+    result('Projects: what the Mark won, or Evan\'s part in it, is on its stage in bold and full ink',
+      Boolean(role && name) && shown(role) && role.textContent.trim() !== '' && role.scrollWidth <= role.clientWidth + 1
+        && Number(win.getComputedStyle(role).fontWeight) >= 600 && win.getComputedStyle(role).color === win.getComputedStyle(name).color,
+      role ? `${role.textContent}; weight ${win.getComputedStyle(role).fontWeight}, ${win.getComputedStyle(role).color}` : 'missing'),
   ];
 }
 
@@ -1492,6 +1497,7 @@ export async function stageDemo(win) {
 
   const out = [];
   let typed = '';
+  const pickerAt = new Set();
   // The Trading System last, so the chapter is left on the Mark the other checks expect.
   for (const [i, title, says] of [[5, 'E.G.O', 'log lunch $14 and split $60 dinner with Sam'], [1, 'Chaperone', 'it comes back BLOCK'], [FIRST_MARK, 'Systematic Trading System', 'state/KILL stops orders']]) {
     pick(i).click();
@@ -1513,6 +1519,7 @@ export async function stageDemo(win) {
     // Narrow, the suit has its own place beside or below the demo.
     const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
     const apart = inStage && (beside ? name.right <= demo.left : name.bottom <= demo.top + 1 && clear(demo, suit));
+    pickerAt.add(Math.round(doc.querySelector('#work .marks').getBoundingClientRect().top - doc.querySelector('#work .opener').getBoundingClientRect().top));
     if (title === 'E.G.O') typed = box.querySelector('.demo__typed')?.textContent ?? '';
     if (plays) out.push(result(`demo: ${title} plays through`, played && steps.length >= 4 && waiting === 0, `played ${played}, ${waiting} of ${steps.length} steps waiting`));
     out.push(
@@ -1521,6 +1528,7 @@ export async function stageDemo(win) {
       result(`demo: ${title}, a screen reader is given it as one picture`, figure?.getAttribute('role') === 'img' && label.includes(says) && figure.querySelector('.demo__run')?.getAttribute('aria-hidden') === 'true', label),
     );
   }
+  out.push(result('demo: the picker stays where it is when another project is chosen', pickerAt.size === 1, `${[...pickerAt].join(', ')}px down the stage`));
   if (plays) out.push(result('demo: E.G.O\'s message is typed out whole', typed === 'log lunch $14 and split $60 dinner with Sam', typed));
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
