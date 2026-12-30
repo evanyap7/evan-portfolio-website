@@ -2023,8 +2023,9 @@ export async function contactSuit(win) {
 }
 
 // The hero's entrance (editions.css): the name rises a word at a time, the
-// portrait settles in front of it and the pitch follows, once, within two
-// seconds, and leaves nothing on them. The row of links above is never part
+// portrait settles in front of it and the pitch fades in, once, within two
+// seconds, and leaves nothing on them. The pitch says what he builds, so it is
+// whole in the first half second and starts no lower than the 8px of its fade. The row of links above is never part
 // of it, so it works from the first frame. The name still reads "Evan Yap".
 export async function heroEntrance(win) {
   const doc = win.document;
@@ -2037,10 +2038,15 @@ export async function heroEntrance(win) {
     const style = win.getComputedStyle(part);
     return style.opacity === '1' && style.clipPath === 'none' && (style.translate === 'none' || style.translate === '0px') && style.filter === 'none';
   });
+  const pitch = win.getComputedStyle(doc.querySelector('#top .hero__lede'));
+  const pitchIn = parseFloat(pitch.animationDelay) + parseFloat(pitch.animationDuration);
+  const fade = [...doc.styleSheets].flatMap((sheet) => [...sheet.cssRules]).find((rule) => rule instanceof win.CSSKeyframesRule && rule.name === pitch.animationName);
+  const from = fade?.findRule('0%')?.style.translate ?? 'none';
   const links = [...doc.querySelectorAll('#top .box__nav a, #top .hero__actions a')];
   const still = links.length > 0 && links.every((link) => [link, ...doc.querySelectorAll('#top .box__nav, #top .hero__actions, #top .box__role')].every((node) => node.getAnimations().length === 0));
   return [
     result('hero entrance: over within two seconds, nothing left on it', over && clean, `over ${over}, clean ${clean}`),
+    result('hero entrance: the pitch is whole within half a second, from 8px away', pitchIn <= 0.5 && /^0px 8px$/.test(from), `${pitchIn}s, from ${from}`),
     result('hero entrance: the links above are never part of it', still),
     result('hero entrance: the name still reads Evan Yap', title.textContent === 'Evan Yap' && doc.querySelectorAll('#top .hero__word').length === 2, title.textContent),
   ];
