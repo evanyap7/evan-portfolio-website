@@ -60,8 +60,9 @@
 @media (max-width: 599px) {
   .nav.rail .motion-toggle { margin-right: 0; }
 }
-@media (max-width: 349px) {
+@media (max-width: 359px) {
   .nav.rail .theme-cycle { display: none; }
+  .nav.rail .nav__menu { grid-column: 4 / 6; } /* the theme switch's column too, so its gap is not left open */
 }
 /* In the hero the row of three stands in the empty corner across from the
    pitch; on a phone's first screen, where it would crowd, one button stands
