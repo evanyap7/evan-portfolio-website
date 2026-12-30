@@ -14,8 +14,8 @@ import { basename, extname } from 'node:path';
 const SLUG_RE = /^[a-z0-9-]+$/;
 const SCREENSHOT_BRANCH = 'updater-screenshots';
 const BROWSER_TIMEOUT_MS = 20 * 60 * 1000;
-// The reduced scope runs about 480 checks (about 45 seconds locally) where the full suite runs ~6,500
-// (about 8 minutes). GitHub's runner managed ~780 full-suite checks in 1200s (~0.65 a second), so
+// The reduced scope runs about 480 checks (about 45 seconds locally) where the full suite runs about 16,800
+// (about 20 minutes). GitHub's runner managed ~780 full-suite checks in 1200s (~0.65 a second), so
 // 480 checks is an estimated 12 minutes there; 15 minutes covers that with a little headroom.
 const REDUCED_BROWSER_TIMEOUT_MS = 15 * 60 * 1000;
 /** The note a reduced gate puts in the PR body and the step summary. */
