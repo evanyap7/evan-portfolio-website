@@ -93,6 +93,16 @@ export function initProjects() {
       a.append(arrow);
       return a;
     }));
+    if (p.source) {
+      const a = el('a', 'Source ', 'pill');
+      a.href = p.source;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const arrow = el('span', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      a.append(arrow, el('span', ` for ${p.name} (opens in a new tab)`, 'visually-hidden'));
+      sheet.querySelector('.ctas').append(a);
+    }
     // The project itself, where there is a picture of it (`shot`, js/marks.js):
     // under the links, in the column that otherwise ends there. It is looked
     // for beside the links, not in the whole sheet: off the track the index's

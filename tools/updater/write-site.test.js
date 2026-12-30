@@ -130,6 +130,7 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.deepEqual(m.chips, draft().chips);
     assert.deepEqual(m.line, draft().line);
     assert.deepEqual(m.links, [['Read the case study', 'work/tiny-queue.html']]);
+    assert.equal(m.source, 'https://github.com/evanyap7/tiny-queue');
     assert.equal(marks.at(-1).name, 'Other builds');
     assert.equal(marks.at(-1).mark, 'VIII');
 
