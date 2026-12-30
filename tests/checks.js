@@ -2539,8 +2539,9 @@ const folded = (text) => text.replace(/\s+/g, ' ');
 
 // The page's facts are the home page's; it fits one laptop screen and reads
 // at 4.5:1 in every look, with colours only in Christmas; the resume, the
-// email and the full site are one press away, with or without its script;
-// search engines leave it out; and on a narrow screen it stacks in order.
+// email and the full site are one press away, with or without its script, and
+// so is every project an award names; search engines leave it out; and on a
+// narrow screen it stacks in order.
 export async function brief(win) {
   const doc = win.document;
   const root = doc.documentElement;
@@ -2637,6 +2638,19 @@ export async function brief(win) {
     resume?.target === '_blank' && mailed && nameLink?.getAttribute('href') === '/' && site?.getAttribute('href') === '/',
     `resume ${resume?.getAttribute('href')} ${resume?.target}, email ${email?.getAttribute('href')}, name ${nameLink?.getAttribute('href')}, full site ${site?.getAttribute('href')}`));
 
+  // Each award leads to its project's page and says its name as that page does;
+  // the code and the profile are the ones the home page's first screen links.
+  const awards = [...doc.querySelectorAll('.brief__list--awards li')].map((item) => item.querySelector('a[href^="/work/"]'));
+  const names = await Promise.all(awards.map(async (a) => a && folded(parse(await read(a.getAttribute('href'))).querySelector('h1')?.textContent ?? '').trim()));
+  const named = awards.length === 5 && awards.every((a, i) => names[i] && folded(a.querySelector('u')?.textContent ?? '') === names[i]);
+  const profiles = [...doc.querySelectorAll('.brief__links a')];
+  const homes = [...home.querySelectorAll('#top .box__nav a[target="_blank"]')].map((a) => a.getAttribute('href'));
+  const linked = profiles.length === 2 && profiles.every((a) => homes.includes(a.getAttribute('href')) && a.target === '_blank' && a.rel.includes('noopener') && shown(a));
+  out.push(result('brief: each award names and links its project, and the code and the profile are linked', named && linked,
+    `${names.join(' | ')}; ${profiles.map((a) => a.getAttribute('href')).join(' ')}`));
+  const apart = Math.min(...profiles.map((a) => email.getBoundingClientRect().left - a.getBoundingClientRect().right));
+  if (win.matchMedia('(min-width: 1024px) and (orientation: landscape)').matches) out.push(result('brief: the profile links stand clear of the buttons', apart >= 24, `${Math.round(apart)}px`));
+
   const bare = parse(await read('/brief.html')).querySelector('a[data-contact-link]');
   out.push(result('brief: without its script, Email me goes to the home page’s Contact', bare?.getAttribute('href') === '/#contact', bare?.getAttribute('href') ?? 'no link'));
 
@@ -2665,9 +2679,13 @@ export async function brief(win) {
     const rects = boxes.map((box) => box.getBoundingClientRect());
     const stacked = rects.length === 3 && rects.every((rect, i) => i === 0 || rect.top >= rects[i - 1].bottom - 0.5);
     const buttons = [email, resume].map((el) => el?.getBoundingClientRect().bottom ?? Infinity);
-    const above = rects.length > 0 && Math.max(...buttons) <= rects[0].top;
-    out.push(result('brief: on a narrow screen the boxes stack in order under the buttons', stacked && above,
-      `boxes ${rects.map((rect) => `${Math.round(rect.top)}-${Math.round(rect.bottom)}`).join(', ')}; buttons end ${buttons.map(Math.round).join(', ')}`));
+    const ask = doc.querySelector('.brief__ask').getBoundingClientRect();
+    const above = rects.length > 0 && Math.max(...buttons) <= ask.top && ask.bottom <= rects[0].top;
+    out.push(result('brief: on a narrow screen what he is looking for comes under the buttons, then the boxes in order', stacked && above,
+      `boxes ${rects.map((rect) => `${Math.round(rect.top)}-${Math.round(rect.bottom)}`).join(', ')}; asked at ${Math.round(ask.top)}-${Math.round(ask.bottom)}; buttons end ${buttons.map(Math.round).join(', ')}`));
+    const taps = [...awards, ...profiles, site].map((a) => ({ a, height: a?.getBoundingClientRect().height ?? 0 }));
+    const short = taps.filter(({ height }) => height < 43.5);
+    out.push(result('brief: on a narrow screen every link in it is 44px tall', short.length === 0, short.map(({ a, height }) => `${folded(a?.textContent ?? '')} ${height}`).join(' | ') || `${taps.length} links`));
   }
   return out;
 }

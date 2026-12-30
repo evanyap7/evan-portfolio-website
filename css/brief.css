@@ -1,8 +1,8 @@
 /* The 60-second summary page (brief.html) -------------------------------
    Experience, education and awards in three boxes, under the name and the
-   two buttons, with the availability line at the foot. On a laptop, wide
-   and on its side, it is one screen; on a phone or an upright tablet the
-   boxes stack and the page scrolls. It follows the look the visitor chose,
+   two buttons. On a laptop, wide and on its side, it is one screen, with the
+   availability line at the foot; on a phone or an upright tablet that line
+   comes before the boxes, which stack, and the page scrolls. It follows the look the visitor chose,
    in colours only: themes.css's tokens, and none of Christmas's lights. */
 
 .brief {
@@ -72,6 +72,25 @@
 /* The line breaks at its dot, not inside a role. */
 .brief__role span {
   white-space: nowrap;
+}
+
+/* The code and the profile, on a row of their own on a narrow screen, each
+   tall enough to tap. */
+.brief__links {
+  display: flex;
+  gap: 24px;
+  margin-bottom: -10px;
+}
+
+.brief__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .brief__actions {
@@ -155,17 +174,25 @@
   line-height: 1.4;
 }
 
-.brief :is(.brief__list, .brief__more, .brief__foot) b {
+.brief__list--awards a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brief__list--awards u {
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.brief :is(.brief__list, .brief__more, .brief__ask) b {
   color: var(--text);
   font-weight: 600;
 }
 
 /* What I am looking for, and the way to the rest. */
-.brief__foot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+.brief__ask {
   color: var(--muted);
   font-size: 18px;
   line-height: 1.45;
@@ -173,12 +200,14 @@
 
 .brief__site {
   display: inline-flex;
-  flex: none;
+  justify-self: start;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   color: var(--accent);
+  font-size: 18px;
   font-weight: 500;
+  line-height: 1.45;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -186,12 +215,14 @@
 }
 
 @media (hover: hover) {
-  .brief__site:hover { text-decoration-thickness: 2px; }
+  :is(.brief__site, .brief__links a):hover { text-decoration-thickness: 2px; }
+  .brief__list--awards a:hover u { text-decoration-color: currentColor; }
 }
 
 /* A laptop: one screen, the boxes side by side in the mockup's proportions. */
 @media (min-width: 1024px) and (orientation: landscape) {
   .brief__page {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
     gap: clamp(20px, 3.6vh, 32px);
     min-height: 100svh;
@@ -199,13 +230,21 @@
     padding: clamp(24px, 4.6vh, 40px) clamp(40px, 4.4vw, 64px);
   }
 
+  .brief__top, .brief__boxes { grid-column: 1 / -1; }
+  .brief__ask { grid-area: 3 / 1; }
+  .brief__site { grid-area: 3 / 2; }
+  .brief__ask, .brief__site { align-self: baseline; }
+
   .brief__top { display: flex; gap: 22px; }
   .brief__face { flex: none; width: 76px; height: 76px; }
   .brief__who { display: block; flex: 1 1 0; min-width: 0; }
   .brief__name { font-size: 54px; }
   .brief__role { margin-top: 6px; font-size: 18px; }
+  .brief__role span:not(:first-child, .brief__links) { margin-right: 12px; }
+  .brief__links { display: inline; margin: 0 0 0 -4px; }
+  .brief__links a { display: inline; padding: 10px 4px; }
   .brief__actions { flex: none; }
-  .brief__actions .pill { flex: none; min-height: 46px; padding: 0 24px; }
+  .brief__actions .pill { flex: none; min-height: 46px; padding: 0 20px; }
 
   /* Awards is the longest list, so it takes the width Education does not need. */
   .brief__boxes { grid-template-columns: 1.25fr 0.75fr 1.25fr; gap: 20px; }
@@ -214,8 +253,6 @@
   .brief__title { font-size: 21px; }
   .brief__list { gap: 11px; font-size: 18.5px; line-height: 1.38; }
   .brief__more { line-height: 1.38; }
-
-  .brief__foot { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 24px; }
 }
 
 /* Christmas here is colours only: the string of lights that themes.css
