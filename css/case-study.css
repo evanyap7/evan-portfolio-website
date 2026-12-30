@@ -10,11 +10,6 @@
   margin-top: clamp(56px, 7vw, 104px);
 }
 
-/* The label under the headline keeps clear of its descenders. */
-.case__title + .label {
-  margin-top: 24px;
-}
-
 .case__body > * {
   max-width: 40rem;
 }

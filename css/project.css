@@ -62,8 +62,7 @@
   padding-top: clamp(48px, 7vw, 96px);
 }
 
-/* The row above the head: the way back, the page's Mark and its paint as
-   the Projects chapter names them, and the resume. The head's field is
+/* The row above the head: the way back and the resume. The head's field is
    painted behind it, so nothing in the row is positioned. */
 .project__top {
   display: flex;
@@ -72,12 +71,14 @@
   gap: 4px 28px;
 }
 
+/* The page's Mark and its paint, as the Projects chapter names them: the
+   last line of the head, after what the project is and what it did. */
 .project__mark {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 18px;
-  margin: 0 auto 0 0;
+  margin-top: 28px;
   color: var(--muted);
   font-size: 17px;
 }
@@ -108,7 +109,7 @@
 }
 
 @media (max-width: 599px) {
-  .project__mark { flex-basis: 100%; font-size: var(--t-small); }
+  .project__mark { font-size: var(--t-small); }
 }
 
 .back {
@@ -215,9 +216,6 @@
 
   .project__head--face > * { grid-column: 1; }
 
-  /* In a grid the title's margin no longer joins the head's own. */
-  .project__head--face > .project__title { margin-top: 0; }
-
   .project__head--face > .stats { grid-column: 1 / -1; }
 
   .project__head--face > .face {
@@ -247,7 +245,7 @@
 
 .project__title {
   max-width: 14em;
-  margin-top: 20px;
+  margin-top: 16px;
   font-size: clamp(36px, 8.6vw, 96px);
   font-weight: 600;
   line-height: 1.02;
@@ -258,12 +256,13 @@
   hyphens: auto;
 }
 
-/* Who, what and when, in plain sentence case under the title. */
+/* Where it was, what it won and when, in plain sentence case: the first
+   thing read, over the title. */
 .project__head .label {
-  margin-top: 24px;
-  color: var(--muted);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--t-small);
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
 }

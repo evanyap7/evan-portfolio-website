@@ -529,9 +529,20 @@ export async function projectPage(win) {
     result('page: the rail lights Projects', rail?.querySelector('.nav__links a[aria-current="true"]')?.getAttribute('href') === '/#work'),
     result('page: the rail lists the Marks, this page’s lit, each a page that exists', marks.length >= 2 && lit.length === 1 && codes.every((code) => code === 200),
       `${marks.map((a) => a.textContent).join(' ')}; lit ${lit.map((a) => a.textContent).join(' ')}; ${codes.join(' ')}`),
-    result('page: beside the way back, its Mark and its paint', Boolean(line) && shown(line) && new RegExp(`^Mark ${mark} of [IVX]+`).test(line.textContent) && line.querySelectorAll('.project__paint i').length >= 1 && flat,
+    result('page: nothing in the row above the head is positioned', flat),
+    result('page: the head ends with its Mark and its paint', Boolean(line) && shown(line) && line === doc.querySelector('.project__head')?.lastElementChild && new RegExp(`^Mark ${mark} of [IVX]+`).test(line.textContent) && line.querySelectorAll('.project__paint i').length >= 1,
       line?.textContent),
   );
+  // The first line of the head is where it was, what it won and when: over the
+  // title, bold, in the page's full ink.
+  const lead = doc.querySelector('.project__head > .label');
+  const name = doc.querySelector('.project__head > h1');
+  const ink = lead && win.getComputedStyle(lead);
+  out.push(result('page: over the title, in full ink, where it was and what it won',
+    Boolean(lead && name) && shown(lead) && lead === lead.parentElement.firstElementChild
+      && lead.getBoundingClientRect().bottom <= name.getBoundingClientRect().top
+      && Number(ink.fontWeight) >= 600 && ink.color === win.getComputedStyle(name).color,
+    lead ? `${lead.textContent}; weight ${ink.fontWeight}, ${ink.color}` : 'missing'));
   // css/project.css keeps the paints by numeral, so a reordered Mark can leave
   // a page in another project's colour: compare it with the Mark's own swatch.
   const paintOf = (value) => {
