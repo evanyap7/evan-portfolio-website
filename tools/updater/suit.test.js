@@ -37,8 +37,6 @@ test('base and accent contrast is at least 3, colours are hex', () => {
   }
 });
 
-// ---------------------------------------------------------------- existing Marks and names (T6)
-
 // The site's suits when Valley was drafted (js/hall.js), as [model, hue].
 const SITE = [['mark-1', 32], ['mark-7', 4], ['mark-7-lite', 152], ['mark-50', 356], ['mark-7-lite', 268], ['mark-50', 44], ['mark-7-lite', 314], ['mark-7', 218]]
   .map(([model, hue]) => ({ model, hue }));

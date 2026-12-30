@@ -43,8 +43,6 @@ export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 }
 
-// ---------------------------------------------------------------- anchored blocks
-
 const BLOCKS = {
   marks: { file: 'js/marks.js', open: 'export const MARKS = [', close: '\n];' },
   suits: { file: 'js/hall.js', open: 'const SUITS = [', close: '\n];' },
@@ -91,8 +89,6 @@ function append(src, spec, entry) {
 
 const read = (root, file) => readFileSync(join(root, file), 'utf8');
 
-// ---------------------------------------------------------------- numerals
-
 const ROMAN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 function toRoman(n) {
   let out = '';
@@ -133,8 +129,6 @@ export function existingSuits(root) {
     .map((s) => ({ model: s?.spec?.model, hue: s?.hue }))
     .filter((s) => typeof s.model === 'string' && Number.isFinite(s.hue));
 }
-
-// ---------------------------------------------------------------- validation
 
 /** Collapses whitespace and replaces em dashes, which the site allows nowhere. */
 const clean = (s) => String(s).replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim();
@@ -229,8 +223,6 @@ export function linkLabel(u) {
   return 'Live site';
 }
 
-// ---------------------------------------------------------------- JS writers
-
 const IDENT = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const RAW = Symbol('raw');
 /** A hex literal such as 0x1b3a78, written as code. */
@@ -267,8 +259,6 @@ function marksEntry(numeral, d, s, slug, focus) {
   ];
   return lines.join('\n');
 }
-
-// ---------------------------------------------------------------- HTML writers
 
 const NEW_TAB = '<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span>';
 
@@ -468,8 +458,6 @@ function insertCard(src, entry) {
   return src.slice(0, lineStart) + entry + '\n' + src.slice(lineStart);
 }
 
-// ---------------------------------------------------------------- inserting before the tail
-
 const reEsc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Slugs are [a-z0-9-] already; one with a dash is quoted, as the site writes them.
 const key = (slug) => (IDENT.test(slug) ? slug : `'${slug}'`);
@@ -533,8 +521,6 @@ function insertCardBefore(src, before, entry) {
 
 const NEXT_TITLE = '(">\\s*<span class="next__title"><span><span class="next__pre">Next</span> )([^<]*)(</span>)';
 
-// ---------------------------------------------------------------- paths
-
 function guard(root) {
   const real = realpathSync(root);
   return (rel) => {
@@ -548,8 +534,6 @@ function guard(root) {
     return abs;
   };
 }
-
-// ---------------------------------------------------------------- applyNewMark
 
 // The existing files a new Mark edits; it also creates work/<slug>.html and img/art/<slug>.svg.
 // Going in before the tail Mark also edits css/project.css and the pages whose Next link moves.

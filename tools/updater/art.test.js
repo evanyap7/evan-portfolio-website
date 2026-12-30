@@ -164,8 +164,6 @@ test('a pathological transform value is rejected in linear time', () => {
   assert.doesNotThrow(() => sanitizeSvg(wrap('<rect transform=" translate(1 2)  rotate(-7) scale(1.5e-1) "/>')));
 });
 
-// ---------------------------------------------------------------- plate rules (T4, T7)
-
 test('the prompt and schema ask for a 2400 by 1500 plate and nothing else', () => {
   assert.match(ART_SYSTEM, /viewBox="0 0 2400 1500"/);
   assert.doesNotMatch(ART_SYSTEM, /caption/);

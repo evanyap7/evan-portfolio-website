@@ -56,7 +56,6 @@ for (let p = 0; p < 130; p += 1) {
   add(`<path d="${path([...before, ...after(real)])}" fill="none" stroke="${C.ink}" stroke-opacity="0.17" stroke-width="2"/>`);
   add(`<path d="${path(after(what))}" fill="none" stroke="${C.hi}" stroke-opacity="0.26" stroke-width="2"/>`);
 }
-// The call.
 add(`<line x1="${M(CALL)}" x2="${M(CALL)}" y1="390" y2="1330" stroke="${C.hi}" stroke-width="3" stroke-dasharray="14 10"/>`);
 // Labelled on its left, so a phone's crop that ends just past the line keeps it.
 add(text(M(CALL) - 14, 418, '56′', { size: 30, mono: true, fill: C.hi, weight: 700, anchor: 'end' }));
