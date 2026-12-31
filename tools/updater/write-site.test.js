@@ -165,7 +165,7 @@ test('applyNewMark puts a new Mark before Other builds, which moves up to VIII',
     assert.ok(page.includes('<title>Tiny Queue | Evan Yap</title>'));
     assert.ok(page.includes('<body data-mark="vii">'), 'no inline --suit: the colour is the css rule');
     assert.doesNotMatch(page, /style="--suit/);
-    assert.ok(page.includes('<p class="mono label">Open source library · Developer</p>'), 'the page label, not the card role');
+    assert.ok(page.includes('<p class="mono label"><span>Open source library</span> <span>Developer</span></p>'), 'the page label, not the card role');
     assert.ok(page.includes('<figure class="card reel project__figure" data-reel="steps">'), 'the animated diagram, as on the hand-made pages');
     assert.ok(page.includes('<span class="reel__name">Tiny Queue, step by step</span>'));
     assert.ok(page.includes('data-reel-clock') && page.includes('data-reel-toggle'));
