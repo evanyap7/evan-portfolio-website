@@ -523,7 +523,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .hero__proof a:hover { background: none; }
   .hero__won { font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-2); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   .hero__proof a:hover .hero__won { text-decoration-color: currentColor; }
-  #top .hero__actions { grid-area: 7 / 1 / 8 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; padding-top: 12px; }
+  #top .hero__actions { grid-area: 7 / 1 / 8 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; reading-flow: flex-visual; padding-top: 12px; }
 }
 /* Just over a phone's width, the four links close up a little, so the role
    beside them keeps to two lines. */
