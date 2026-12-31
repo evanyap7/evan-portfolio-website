@@ -1175,6 +1175,12 @@ export async function hero(win) {
     const box = event?.getBoundingClientRect();
     return box?.width > 100 && box.height > 10 && win.getComputedStyle(event).clipPath === 'none' && box.left >= 0 && box.right <= across;
   });
+  const texts = proof.filter(shown).map((link) => {
+    const range = doc.createRange();
+    range.selectNodeContents(link);
+    return range.getBoundingClientRect();
+  });
+  const between = texts.slice(1).map((box, i) => box.top - texts[i].bottom);
   const placed3 = win.innerWidth < WIDE
     ? proofOn.every((box) => box.top >= lede.bottom - 1 && box.bottom <= Math.min(...row) + 1 && box.height >= 44)
     : proofOn.every((box) => (win.innerHeight > win.innerWidth || box.left >= body) && box.top >= name.bottom
@@ -1200,6 +1206,7 @@ export async function hero(win) {
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
     result('hero: four results, each a link to its project that names its event, the first two their project', lands, proof.map((link) => `${link.getAttribute('href')} ${link.textContent}`).join(' | ')),
     result('hero: every result shown has its event beside it, as many as the screen has room for', proofOn.length === room && events.length === room, `${proofOn.length} shown, ${events.length} with an event, room for ${room}`),
+    result('hero: the results stand evenly, one under the other', Math.max(0, ...between) - Math.min(...between, Infinity) <= 5, between.map((gap) => gap.toFixed(1)).join(' ')),
     result('hero: the first two results say what the project is in its own page\'s words, where there is room', own.every(Boolean) && said.length === lines
       && said.every((el) => { const box = el.getBoundingClientRect(); return box.left >= 0 && box.right <= across; }),
       `${what.filter(Boolean).join(' | ')}: ${said.length} shown, room for ${lines}`),
