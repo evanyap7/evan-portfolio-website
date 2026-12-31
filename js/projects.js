@@ -187,7 +187,8 @@ export function initProjects() {
 
   const render = (p) => {
     $('p-mark').textContent = `Mark ${p.mark} of ${LAST}`;
-    $('p-role').textContent = p.role;
+    const [won, rest] = award(p.role);
+    $('p-role').replaceChildren(...(won ? [el('b', won), ' · '] : []), rest);
     name.textContent = p.name;
     stats.forEach((stat, i) => {
       const chip = p.chips[i];
