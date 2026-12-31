@@ -2746,6 +2746,12 @@ export async function brief(win) {
   const apart = Math.min(...profiles.map((a) => email.getBoundingClientRect().left - a.getBoundingClientRect().right));
   if (win.matchMedia('(min-width: 1024px) and (orientation: landscape)').matches) out.push(result('brief: the profile links stand clear of the buttons', apart >= 24, `${Math.round(apart)}px`));
 
+  if (win.matchMedia('(min-width: 1024px) and (max-height: 700px) and (orientation: landscape)').matches) {
+    const ask = doc.querySelector('.brief__ask')?.getBoundingClientRect();
+    out.push(result('brief: a short window has what he is looking for above the boxes', Boolean(ask) && ask.bottom <= doc.querySelector('.brief__boxes').getBoundingClientRect().top && ask.bottom <= win.innerHeight,
+      ask ? `${Math.round(ask.top)}–${Math.round(ask.bottom)} of ${win.innerHeight}` : 'missing'));
+  }
+
   const bare = parse(await read('/brief.html')).querySelector('a[data-contact-link]');
   out.push(result('brief: without its script, Email me goes to the home page’s Contact', bare?.getAttribute('href') === '/#contact', bare?.getAttribute('href') ?? 'no link'));
 
