@@ -1153,7 +1153,8 @@ export async function hero(win) {
   const room = across >= WIDE ? 4
     : across >= 600 ? (down >= 900 ? 4 : 2)
       : across < 350 || down < 600 ? 0 : down < 700 ? 1 : 2;
-  const lines = across >= WIDE ? (across >= 1100 && down >= 700 && across > down ? 2 : 0)
+  const short = across >= 1280 && down >= 580 && down < (across >= 1360 ? 700 : 620);
+  const lines = across >= WIDE ? (short || (across >= 1100 && down >= 700 && across > down) ? 2 : 0)
     : across >= 600 ? (down >= 900 ? 2 : 0)
       : across >= 350 && down >= 840 ? 2
         : across >= 360 && down >= 650 && (down < 700 || down >= 760) ? 1 : 0;
