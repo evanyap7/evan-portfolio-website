@@ -398,6 +398,10 @@ export function initProjects() {
       const r = sheet.getBoundingClientRect();
       return r.top <= (vh - r.height) / 2;
     }).length], { instant: true });
+    // The rail keeps the Mark of the sheet being read until the next stage
+    // has half the screen.
+    const read = ORDER[sheets.slice(0, -1).filter((sheet) => sheet.getBoundingClientRect().bottom <= vh / 2).length];
+    railMarks.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.mark) === read)));
   };
   // While the index is read (it starts above the middle of the screen and
   // still fills its top quarter: closed, it is shorter than a tall screen),
@@ -454,7 +458,8 @@ export function initProjects() {
     if (button) choose(Number(button.dataset.mark));
   });
   const rail = document.querySelector('[data-rail-marks]');
-  rail?.append(...ORDER.map((i) => picker(MARKS[i], i, false)));
+  const railMarks = rail ? ORDER.map((i) => picker(MARKS[i], i, false)) : [];
+  rail?.append(...railMarks);
   if (more) rail?.append(toMore(false));
   rail?.addEventListener('click', (event) => {
     const button = event.target.closest('button');
