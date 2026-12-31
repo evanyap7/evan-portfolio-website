@@ -560,6 +560,15 @@ export async function projectPage(win) {
       && lead.getBoundingClientRect().bottom <= name.getBoundingClientRect().top
       && Number(ink.fontWeight) >= 600 && ink.color === win.getComputedStyle(name).color,
     lead ? `${lead.textContent}; weight ${ink.fontWeight}, ${ink.color}` : 'missing'));
+  // The dots between its parts are drawn to the left of each part and cut at
+  // the label's edge, so no line of it starts or ends with one.
+  const parts = [...(lead?.children ?? [])];
+  const opening = parts.filter((part, i) => i > 0 && part.getBoundingClientRect().top > parts[i - 1].getBoundingClientRect().top + 4);
+  out.push(result('page: a dot stands only between two parts on one line of that label',
+    parts.length > 1 && !lead.textContent.includes('·') && ink.overflowX === 'clip'
+      && parts.slice(1).every((part) => win.getComputedStyle(part, '::before').content.includes('·'))
+      && opening.every((part) => Math.abs(part.getBoundingClientRect().left - lead.getBoundingClientRect().left) < 1),
+    `${parts.length} parts, ${opening.length + 1} lines, overflow ${ink?.overflowX}`));
   // css/project.css keeps the paints by numeral, so a reordered Mark can leave
   // a page in another project's colour: compare it with the Mark's own swatch.
   const paintOf = (value) => {

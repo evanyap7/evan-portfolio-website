@@ -253,6 +253,24 @@
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.8em;
+  overflow-x: clip;
+}
+
+/* The dot hangs in the gap before its part, so one that would open a line
+   falls outside the label and is clipped. */
+.project__head .label span + span {
+  position: relative;
+}
+
+.project__head .label span + span::before {
+  content: "·";
+  position: absolute;
+  right: 100%;
+  width: 0.8em;
+  text-align: center;
 }
 
 .project__lede {

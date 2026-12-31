@@ -410,7 +410,7 @@ function page(template, { slug, numeral, d, next, sourceUrl, liveUrl, parentUrl 
   // The same links again in the head, where the page opens: the first one solid.
   const headLinks = pills.length ? `      <p class="links project__links">\n${pills.join('\n').replaceAll('          <a', '        <a').replace('class="pill"', 'class="pill pill--solid"')}\n      </p>\n` : '';
   const values = {
-    name: e(d.name), blurb: e(d.blurb), label: e(d.label), sub: e(d.sub), overview: e(d.overview),
+    name: e(d.name), blurb: e(d.blurb), label: d.label.split(' · ').map((part) => `<span>${e(part)}</span>`).join(' '), sub: e(d.sub), overview: e(d.overview),
     slug, markId: numeral.toLowerCase(), reel: reelFigure(d),
     stats, facts, ...sections(d), stack, links, headLinks,
     nextMark: next.mark, nextHref: next.href, nextName: next.name,
