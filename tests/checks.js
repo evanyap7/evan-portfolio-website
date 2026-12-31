@@ -275,6 +275,12 @@ export async function aboutSelf(win) {
   const atRest = () => [...strings.querySelectorAll('path')].every((path) => !path.getAttribute('d').includes('Q'));
   await wait(200);
   await until(atRest, 6000);
+  // Tapped with the sound off: a pluck that could not sound is kept, and any
+  // later press plays it once the page has had a real gesture (each progress
+  // read by tests/ci.mjs counts as one). The note under the strings then takes
+  // a second line on a 320px screen, and moves a page being measured by then.
+  strings.parentElement.querySelector('[data-strings-sound]')?.click();
+  win.localStorage.removeItem('strings-sound');
   const box = strings.getBoundingClientRect();
   strings.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
   const rang = await until(() => !atRest(), 1000);
