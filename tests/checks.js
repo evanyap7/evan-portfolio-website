@@ -1126,6 +1126,11 @@ export async function hero(win) {
     phone.push(result('hero: on a phone it is one screen tall, with both actions on one row',
       pills.length === 2 && tall <= win.innerHeight + 1 && Math.abs(pills[0].top - pills[1].top) <= 1 && pills.every((pill) => pill.height >= 44),
       `${Math.round(tall)} of ${win.innerHeight}, actions at ${pills.map((pill) => Math.round(pill.top)).join(' and ')}`));
+    // Resume is drawn first there, and the Tab key follows where the browser can.
+    const { readingFlow } = win.getComputedStyle(doc.querySelector('#top .hero__actions'));
+    phone.push(result('hero: on a phone the Tab key takes the actions in the order they are drawn',
+      pills[1].left < pills[0].left && (readingFlow === undefined || readingFlow === 'flex-visual'),
+      `reading-flow ${readingFlow}`));
   }
   // What the work has won: four links at the foot of the hero, each to a
   // project on the page and each naming its event where it can be read, the
