@@ -247,8 +247,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .opener__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 18px var(--pad); color: var(--muted); }
 .opener__where > * { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 .opener__where h2, #p-mark { color: var(--text); }
-/* What the project won, or what Evan did on it. */
-#p-role { color: var(--text); font-weight: 600; }
+#p-role b { color: var(--text); font-weight: 600; }
 /* The Marks: one project each, in one row of equal columns however many
    there are. projects.js fills the picker and marks the page `marks-on`;
    without it the chapter shows Mark I and the list of every project below. */
