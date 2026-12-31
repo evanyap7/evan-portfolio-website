@@ -35,7 +35,7 @@ export function initReveal() {
       show(entry.target);
       observer.unobserve(entry.target);
     });
-  }, { rootMargin: '0px 0px -8% 0px' });
+  });
 
   targets.forEach((target) => observer.observe(target));
 }
