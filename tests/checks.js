@@ -1324,8 +1324,22 @@ export async function picker(win) {
   const named = await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Chaperone', 2000);
   const status = doc.getElementById('p-status')?.textContent.trim();
   const rail = [...doc.querySelectorAll('[data-rail-marks] button')];
-  const railPressed = rail.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mark).join(',');
+  const railNow = () => rail.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.mark).join(',');
+  const railPressed = railNow();
   const pressed = [...doc.querySelectorAll('#work .marks button[aria-pressed="true"]')].map((b) => b.dataset.mark).join(',');
+  // On the track the stage changes behind Chaperone's sheet; the rail waits
+  // until that sheet has left half the screen.
+  const sheet = doc.documentElement.classList.contains('marks-track') && rail.length ? doc.querySelectorAll('#work .paper')[1] : null;
+  const leave = (foot) => win.scrollBy({ top: sheet.getBoundingClientRect().bottom - win.innerHeight * foot, behavior: 'instant' });
+  const reading = [];
+  if (sheet) {
+    leave(0.7);
+    await until(() => doc.getElementById('p-name').textContent.trim() === 'E.G.O', 2000);
+    reading.push(railNow());
+    leave(0.3);
+    await until(() => railNow() === '5', 2000);
+    reading.push(railNow());
+  }
   doc.querySelector(`#work .marks button[data-mark="${FIRST_MARK}"]`)?.click();
   await until(() => doc.getElementById('p-name')?.textContent.trim() === 'Systematic Trading System', 2000);
   return [
@@ -1333,6 +1347,7 @@ export async function picker(win) {
     result('picker: choosing Mark II names it', named && pressed === '1', `${doc.getElementById('p-name')?.textContent.trim()} (pressed ${pressed})`),
     result('picker: a screen reader is told which Mark', status === 'Mark II, Chaperone', status),
     result('picker: the rail presses the same Mark', rail.length === 0 || railPressed === '1', railPressed),
+    ...(sheet ? [result('picker: down the track the rail marks the project being read', reading.join(' then ') === '1 then 5', reading.join(' then '))] : []),
   ];
 }
 
