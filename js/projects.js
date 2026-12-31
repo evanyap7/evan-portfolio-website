@@ -359,7 +359,7 @@ export function initProjects() {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
       seen.unobserve(entry.target);
-    }), { rootMargin: '0px 0px -8% 0px' });
+    }));
     parts.forEach((part) => seen.observe(part));
   };
   const build = () => {
