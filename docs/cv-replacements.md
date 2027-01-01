@@ -7,7 +7,8 @@ fits one page. Differences from the list below:
 - The open [EVAN] questions were left unanswered, so the claims were cut: the
   "$4k monthly revenue" phrase is gone, "halved" became "cut", and the research
   agent bullet has no usage figure. The HVAC bullet keeps its wording, plus
-  "effort".
+  "effort". Its "2–3 percentage points" figure was dropped on 2 Jan 2027 (see
+  2b).
 - The trading test count is 263 (master after the property-based tests were
   merged), written as "263 tests in CI" to keep the line short. Parallel Match
   now has 197 Python tests, up from 137.
@@ -53,14 +54,13 @@ unchanged; whether it stays is up to you.
 - Before: Modelled a client's HVAC energy consumption with a regression model,
   and scored AI and energy-management use cases on impact, telemetry
   availability and feasibility for the Senior Director and client stakeholders.
-- After, only if you confirm the claim: Built a regression model of a client's
-  HVAC energy consumption that estimated within 2–3 percentage points of
-  observed consumption; scored AI and energy-management use cases on impact,
+- After, without the error figure: Modelled a client's HVAC energy consumption
+  with a regression model; scored AI and energy-management use cases on impact,
   telemetry availability, feasibility and effort for the Senior Director and
   client stakeholders.
-- Before using the "2–3 percentage points" figure, know three things: the
-  target variable, the error metric and the validation data. If you cannot
-  answer them, keep the bullet as it is.
+- The "2–3 percentage points" figure was dropped on 2 Jan 2027: what it measures
+  could not be confirmed. Do not use it. The site says "Modelled a client's HVAC
+  energy consumption with a regression model."
 
 ### 3. EGO, bullet 1 (tool count and routing eval)
 
