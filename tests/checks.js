@@ -2476,8 +2476,10 @@ export async function themes(win) {
 }
 
 // The gap from the foot of the name to the top of the pitch's words before the
-// ways to the summary were added, measured in Dark (see briefWay).
-const PITCH_ROOM = { '1280x650': 94.41, '1440x800': 134.05, '1024x700': 156.19 };
+// ways to the summary were added, measured in Dark (see briefWay). The first
+// two were measured again when the pitch grew by a line: it takes four lines
+// at 1280x650 and five at 1440x800, so its words start one line higher.
+const PITCH_ROOM = { '1280x650': 69.23, '1440x800': 99.59, '1024x700': 156.19 };
 
 // The ways to the summary page from the hero, read from the top of the page.
 // Where "Play the game" shows and the screen is wide for its height, a pill
