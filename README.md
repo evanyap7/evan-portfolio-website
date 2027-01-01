@@ -28,7 +28,7 @@ An Iron Man themed portfolio, built as **Editions**: the home page is a deck of 
 
 ## How it was built
 
-I designed and directed this site and built it with AI coding assistants, mainly Claude Code. The browser checks in [`/tests/`](tests/) are how I check what they write. The working notes, plans and specs from that process are kept in [`docs/superpowers/`](docs/superpowers/).
+I designed and directed this site and built it with AI coding assistants, mainly Claude Code. The browser checks in [`/tests/`](tests/) are how I check what they write.
 
 ## Run it
 
