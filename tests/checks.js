@@ -2659,12 +2659,11 @@ const BRIEF_FACTS = [
   'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
   'STEP Scholarship', '1 of 6',
   '1st place', 'Daytona HackSprint Singapore',
-  'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100 entries',
+  'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+',
+  'QwenWork x Hashmeta AI One-Person Company Hackathon', 'Top 5 of 100 entries',
   'Corporate Website Revamp Challenge', '2nd place', 'Vietnam’s Grand Challenge Hackathon',
   'Looking for AI, software and quant internships.', 'Part-time or remote from Feb 2027, full-time from Aug 2027.',
 ];
-// The one event name the page may shorten (see the spec).
-const BRIEF_QWEN = ['QwenWork x Hashmeta AI One-Person Company Hackathon', 'QwenWork x Hashmeta AI Hackathon'];
 // Every run of white space, &nbsp; included, as one space.
 const folded = (text) => text.replace(/\s+/g, ' ');
 
@@ -2693,9 +2692,8 @@ export async function brief(win) {
 
   const offPage = BRIEF_FACTS.filter((fact) => !pageText.includes(fact));
   const offHome = BRIEF_FACTS.filter((fact) => !homeText.includes(fact));
-  const qwen = BRIEF_QWEN.some((name) => pageText.includes(name)) && homeText.includes(BRIEF_QWEN[0]);
-  out.push(result('brief: every fact is on the page and on the home page', offPage.length === 0 && offHome.length === 0 && qwen,
-    `not on the page: ${offPage.join(' | ') || 'none'}; not on the home page: ${offHome.join(' | ') || 'none'}; QwenWork ${qwen}`));
+  out.push(result('brief: every fact is on the page and on the home page', offPage.length === 0 && offHome.length === 0,
+    `not on the page: ${offPage.join(' | ') || 'none'}; not on the home page: ${offHome.join(' | ') || 'none'}`));
 
   // A figure that ends a sentence is read without its full stop.
   const figures = [...new Set([...folded(main?.textContent ?? '').matchAll(/\d[\d,.]*\+?/g)].map(([found]) => found.replace(/[.,]+$/, '')))];
