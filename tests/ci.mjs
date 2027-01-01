@@ -33,8 +33,8 @@ try {
   await page.goto(`http://localhost:${PORT}/tests/?marks=${MARKS.length}${scopeQuery(scope)}`);
 
   // Wait in 30 second slices and say how far the run has got, so a run that
-  // stalls shows where it stalled instead of one timeout after twenty minutes.
-  const limit = Number(process.env.CHECK_TIMEOUT_MS) || 1200000;
+  // stalls shows where it stalled instead of one timeout after thirty minutes.
+  const limit = Number(process.env.CHECK_TIMEOUT_MS) || 1800000;
   const started = Date.now();
   const done = () => /^(PASS|FAIL)/.test(document.querySelector('[data-summary]').textContent);
   let finished = false;

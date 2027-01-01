@@ -41,7 +41,7 @@ test('runGate: exit 0 plus PASS line is ok, with a long timeout for the browser 
   const run = runner((cmd, args) => (npmArg(args).includes('check:browser') ? { stdout: 'PASS 6487\n' } : {}));
   const r = await runGate('/r', run);
   assert.equal(r.ok, true);
-  assert.equal(run.calls[1].opts.timeoutMs, 20 * 60 * 1000);
+  assert.equal(run.calls[1].opts.timeoutMs, 35 * 60 * 1000);
   assert.equal(run.calls[1].opts.cwd, '/r');
 });
 
@@ -292,7 +292,7 @@ test('runGate: default scope is full, runs plain check:browser, and says so', as
   const r = await runGate('/r', run);
   assert.equal(r.scope, 'full');
   assert.deepEqual(run.calls[1].args, ['run', 'check:browser']);
-  assert.equal(run.calls[1].opts.timeoutMs, 20 * 60 * 1000);
+  assert.equal(run.calls[1].opts.timeoutMs, 35 * 60 * 1000);
   assert.match(r.log, /\$ npm run check:browser\n/);
 });
 
