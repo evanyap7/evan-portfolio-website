@@ -24,7 +24,8 @@ const WIDE = window.matchMedia('(min-width: 720px)');
 const FINE = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 // A stack entry, as marks.js words it, and the Toolkit tool it means. Entries
-// that read the same in both need no line here.
+// that read the same in both need no line here. An entry that names a teammate
+// (Parallel Match's MCP server) is theirs, so it is left unmatched on purpose.
 const SAME_AS = {
   'Claude': 'Claude API',
   'Gemini (voice notes)': 'Google Gemini',
