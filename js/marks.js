@@ -14,7 +14,7 @@
 // stage, which is where a new Mark goes.
 export const MARKS = [
   { mark: 'I', stage: 1, name: 'Systematic Trading System', role: 'Developer · 2026', hue: 32, spec: { model: 'mark-1', tone: 0x6b5034 }, colours: ['#6b5034'], paint: 'Raw iron',
-    art: { file: 'trading.svg', focus: '37% 50%' },
+    art: { file: 'trading-2026.svg', focus: '37% 50%' },
     shot: { file: 'trading-returns.svg', size: [640, 230], caption: 'The 2024 backtest: no edge over buying the index.', alt: 'A bar chart of 2024 backtest returns. Buying the index, SPY, returned 25.6%. The momentum baseline returned 24.7% and the LLM agent, since removed, 20.3%.' },
     play: 'Can you beat the market? A quick game about luck. No finance knowledge needed.',
     chips: [['299', 'automated tests, run in CI on every push'], ['5', 'ideas tested for an edge'], ['0.65', 'best deflated Sharpe ratio, against a bar of about 0.95']],

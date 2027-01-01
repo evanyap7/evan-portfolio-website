@@ -1,4 +1,4 @@
-// Draws img/art/trading.svg for Mark I. Behind the name, the momentum rule
+// Draws img/art/trading-2026.svg for Mark I. Behind the name, the momentum rule
 // against holding the S&P 500 from January 2022 to October 2026: +66.8%
 // against +70.1%, at about half the drawdown. Around it, the 2024 test that
 // removed Claude, the hash-chained ledger that ends in the kill switch, and
@@ -53,6 +53,9 @@ for (let year = 2023; year <= 2026; year += 1) {
   // Set inside the year that ends at the line, clear of the ledger to the right.
   add(text(Number(x) - 12, 1236, String(year - 1), { size: 22, mono: true, fill: C.ink, op: 0.45, anchor: 'end' }));
 }
+// 2026, the year the study stops in, ends where the curves do. The ledger
+// stands on that stretch, so its label goes under the axis.
+add(text(XR - 12, 1284, '2026', { size: 22, mono: true, fill: C.ink, op: 0.45, anchor: 'end' }));
 add(`<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.iron}" stop-opacity="0.55"/><stop offset="1" stop-color="${C.iron}" stop-opacity="0"/></linearGradient></defs>`);
 add(`<path d="${path(mom)} L ${XR} 1250 L 0 1250 Z" fill="url(#f)"/>`);
 add(`<path d="${path(spy)}" fill="none" stroke="${C.spy}" stroke-opacity="0.75" stroke-width="4" stroke-linejoin="round"/>`);
@@ -107,4 +110,4 @@ add(`<circle cx="${T0}" cy="${TY}" r="10" fill="${C.hi}"/><rect x="${T1 - 10}" y
 add(text(T0, TY - 24, '23 Sep · first real order, one share', { size: 22, fill: C.ink }));
 add(text(T1, TY - 24, '1 Oct · paused', { size: 22, fill: C.ink, anchor: 'end' }));
 
-plate('trading.svg', ['#2d2117', '#17110b', '#0a0806'], out);
+plate('trading-2026.svg', ['#2d2117', '#17110b', '#0a0806'], out);

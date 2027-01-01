@@ -92,7 +92,7 @@ function ego() {
 const SVG = 'http://www.w3.org/2000/svg';
 
 // The trading system: holding the index against the momentum rule, 2022 to
-// 2025 (the two curves are the plate's own, at a third of their points),
+// 2026 (the two curves are the plate's own, at a third of their points),
 // then the checks every order passes into the ledger, and the kill switch.
 function trading() {
   const HELD = 'M0 77.1L4.2 82.5L8.4 82.2L12.6 87.2L16.8 92.7L21.1 93.4L25.3 99.6L29.5 97L33.7 99.8L37.9 102.5L42.1 103.5L46.3 101.6L50.5 100.5L54.7 101L58.9 92.9L63.2 94.6L67.4 89.7L71.6 91.8L75.8 89.7L80 85.8L84.2 83.7L88.4 82.6L92.6 79.7L96.8 78.9L101.1 84.2L105.3 84L109.5 81.5L113.7 80.6L117.9 77.2L122.1 72.5L126.3 69.6L130.5 69.6L134.7 71.2L138.9 68.3L143.2 68.7L147.4 64.2L151.6 59.4L155.8 60.2L160 56.8L164.2 58.1L168.4 59.3L172.6 59.9L176.8 56.3L181.1 50.9L185.3 49.6L189.5 50.8L193.7 48.6L197.9 48.8L202.1 49.5L206.3 55.2L210.5 60.9L214.7 64.9L218.9 63.6L223.2 56.1L227.4 49L231.6 45.3L235.8 44L240 40.9L244.2 37.3L248.4 34.9L252.6 31.4L256.8 27.4L261.1 28.1L265.3 25.4L269.5 25.7L273.7 25.5L277.9 20.2L282.1 18.9L286.3 17L290.5 14.7L294.7 15.2L298.9 15L303.2 11.8L307.4 10.6L311.6 7.4L315.8 4.8L320 4';
