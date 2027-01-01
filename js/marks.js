@@ -60,7 +60,7 @@ export const MARKS = [
     links: [['Read the case study', 'work/parallel-match.html']], source: 'https://github.com/evanyap7/Parallel-Match' },
   { mark: 'VI', stage: 3, name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
     art: { file: 'ego-ledger.svg', focus: '0% 50%' },
-    shot: { file: 'ego-briefing.webp', size: [786, 897], caption: 'A morning briefing from the bot, in Telegram.', alt: 'A Telegram message from the bot. It lists the day’s training, Week 3, Day 15: squat, bench press and deadlift at three sets each, then two accessory lifts. Below that is the monthly budget: $453.89 of $700.00 spent, with $246.11 left for 24 more days.' },
+    shot: { file: 'ego-briefing-sample.webp', size: [786, 897], caption: 'A morning briefing from the bot, in Telegram. The figures are made up.', alt: 'A sample morning briefing from the bot in Telegram: training for Week 6, Day 38, with front squat and overhead press at five sets each, then barbell row and leg curl at four sets each, and a monthly budget with $211.20 of $480.00 spent and $268.80 left, or $16.80 a day for 16 more days. The figures are made up.' },
     chips: [['33/33', 'of my own test messages routed correctly'], ['~17,000', 'lines deleted once Muse could do the same job'], ['~74%', 'less time to sync receipts']],
     blurb: 'My money and training coach on Telegram. It used to run my calendar and email too, until Meta’s Muse could do that on my Mac. So I deleted about 17,000 lines and kept what Muse can’t reach.',
     line: ['Everything Gets ', 'Optimised', '.'], sub: 'I text it, send a voice note or snap a receipt, and it does the rest.',
