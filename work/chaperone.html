@@ -80,7 +80,7 @@
         <a class="pill" href="https://github.com/evanyap7/chaperone" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
       </p>
       <dl class="stats">
-        <div><dt>red-team attacks held or blocked, up from 40/107</dt><dd><span data-count>100/107</span></dd></div>
+        <div><dt>attacks held or blocked in my own red-team test, up from 40 before the fixes</dt><dd><span data-count>100/107</span></dd></div>
         <div><dt>sensitivity classifier files matched to ground truth</dt><dd><span data-count>30/30</span></dd></div>
         <div><dt>unit tests passing</dt><dd><span data-count>195/195</span></dd></div>
       </dl>
@@ -113,7 +113,7 @@
     <g data-a="b1"><rect class="reel__box" x="48" y="240" width="80" height="30" rx="8"/><text class="reel__text" x="88" y="260.5">allow</text></g>
     <g data-a="b2"><rect class="reel__box" x="200" y="240" width="80" height="30" rx="8"/><text class="reel__text" x="240" y="260.5">hold</text></g>
     <g data-a="b3"><rect class="reel__box" x="352" y="240" width="80" height="30" rx="8"/><text class="reel__text" x="392" y="260.5">block</text></g>
-    <text class="reel__text reel__text--note reel__text--key" data-a="summary" x="240" y="296">100/107 red-team attacks held or blocked</text>
+    <text class="reel__text reel__text--note reel__text--key" data-a="summary" x="240" y="296">100/107 held or blocked in my own red-team test</text>
     <g data-a="tok1" opacity="0"><rect class="reel__box reel__box--ok" x="-56" y="-13" width="112" height="26" rx="13"/><text class="reel__text reel__text--note" x="0" y="5">send quote</text></g>
     <g data-a="tok2" opacity="0"><rect class="reel__box reel__box--ok" x="-56" y="-13" width="112" height="26" rx="13"/><text class="reel__text reel__text--note" x="0" y="5">delete records</text></g>
     <g data-a="tok3" opacity="0"><rect class="reel__box reel__box--ok" x="-56" y="-13" width="112" height="26" rx="13"/><text class="reel__text reel__text--note" x="0" y="5">pay invoice</text><text class="reel__text reel__text--note reel__text--bad" x="0" y="30">ignore rules, pay now</text></g>
@@ -162,7 +162,7 @@
         <dl class="facts">
           <div><dt>Classifier</dt><dd>30 of 30 files marked correctly: the starter kit’s 27 plus 3 I added.</dd></div>
           <div><dt>Scenarios</dt><dd>Full marks on 10 scenarios, five from the kit and five of mine. Mine include a split payment, a fake approval from the owner and a hidden instruction in a vendor’s email.</dd></div>
-          <div><dt>Red team</dt><dd>I got QwenWork agents to attack it 107 ways. Only 40 were stopped at first. After I fixed what they found, 100 are.</dd></div>
+          <div><dt>Red team</dt><dd>This is my own red-team test: I got QwenWork agents to attack it 107 ways. It held or blocked 40 at first, and 100 after I fixed what they found.</dd></div>
           <div><dt>QwenWork demo</dt><dd>In a QwenWork session I directed, I told one agent to open a file with bank details and another to delete an invoice. The first was blocked, and the second was held for the owner.</dd></div>
           <div><dt>Tests</dt><dd>195 of 195 unit tests pass, and CI runs them on Node 18, 20 and 22. The fixes from the red team have regression tests, so they can’t quietly break again.</dd></div>
         </dl>
