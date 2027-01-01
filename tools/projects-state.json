@@ -9,8 +9,8 @@
     "telegram-personal-assistant": {
       "slug": "assistant-bot",
       "status": "published",
-      "pushedAt": "2027-01-01T06:56:59Z",
-      "readmeHash": "eb3aac65ef01960739b71a26ee9ce48c7fb4e120c14ca0e673e9dac05759fc4f"
+      "pushedAt": "2027-01-01T19:08:24Z",
+      "readmeHash": "778e1f5370b365fa83c0a0ff6add4cab87b3513eda85fbf1c510532c0b122b91"
     },
     "ai-research-agent": {
       "slug": "research-agent",
