@@ -115,7 +115,7 @@ export const MARKS = [
     art: { file: 'builds.svg', focus: '39% 50%' },
     shot: { file: 'dragon-tiles.webp', caption: 'Dragon Tiles on show, with the team.', alt: 'Five people pose beside the Dragon Tiles booth. A monitor and a poster board show the installation’s design, and one of them holds a plywood dragon head.' },
     chips: [['3', 'controls kept in lockstep: play, pause and seek'], ['3', 'extension scripts, each with one job'], ['0', 'video streams touched']],
-    blurb: 'WatchPartyyy is a Chrome extension for watching Netflix with friends who aren’t in the room. Dragon Tiles is an outdoor piano sculpture you can play, at Sports@Buona Vista.',
+    blurb: 'WatchPartyyy is a Chrome extension for watching Netflix with friends who aren’t in the room. Dragon Tiles is an outdoor piano sculpture for Sports@Buona Vista, taken from CAD to a physical prototype.',
     line: ['Pause Netflix and it pauses for your ', 'friends', ' too.'], sub: 'And an outdoor piano sculpture, from CAD to physical prototype.',
     rows: [['WatchPartyyy', 'It never touches the video, so everyone still needs their own Netflix.'], ['Dragon Tiles', 'I led the design engineering, from CAD model to physical prototype.']],
     stack: ['JavaScript', 'Chrome extension (Manifest)', 'Node', 'WebSocket (ws)', 'Docker', 'Fly.io', 'Grasshopper', 'Python', 'Blender', 'CAD'],
