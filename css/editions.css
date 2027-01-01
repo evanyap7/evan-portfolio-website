@@ -121,6 +121,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 @keyframes hero-settle { from { opacity: 0; translate: 0 5%; filter: blur(14px); } 30% { opacity: 1; } }
 
 #top .hero__lede { grid-area: 4 / 1; align-self: end; max-width: 18ch; margin: 0; padding-bottom: clamp(4px, 1vw, 14px); font: 500 clamp(20px, 2.1vw, 32px)/1.14 var(--font-sans); letter-spacing: -0.02em; color: var(--text); }
+/* A wide window under 650 tall, such as a laptop with the browser's bars
+   showing: the name's foot is close above, so the pitch runs to a wider
+   measure there and takes one line fewer. */
+@media (min-width: 1024px) and (orientation: landscape) and (max-height: 649px) { #top .hero__lede { max-width: 24ch; } }
 /* What he is looking for and when, under the pitch and quieter than it. */
 .hero__ask { display: block; max-width: 34ch; margin-top: 0.9em; font-size: 17px; line-height: 1.4; letter-spacing: -0.005em; color: var(--text-2); }
 /* Beside a portrait that leaves the room it runs past the pitch's own measure,
