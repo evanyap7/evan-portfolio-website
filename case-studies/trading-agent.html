@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>I built a trading system to find an edge. It found none. | Evan Yap</title>
-  <meta name="description" content="Case study: a trading system where no model can place or size an order. I tested five ideas for an edge, including a Claude agent, out of sample and corrected for luck. None beat holding the index.">
+  <meta name="description" content="Case study: a trading system where no model can place or size an order. I tested five ideas for an edge, including a Claude agent, out of sample and corrected for luck. None showed an edge over buying and holding.">
   <meta name="theme-color" content="#04070a">
   <meta property="og:title" content="I built a trading system to find an edge. It found none.">
   <meta property="og:description" content="How I built a trading system with hard risk limits, tested five ideas for an edge on it, and found none.">
@@ -73,7 +73,7 @@
     <header class="project__head">
       <p class="mono label"><span>Case study</span> <span>Systematic Trading System</span> <span>Python</span></p>
       <h1 class="project__title vt-trading-agent case__title">I built a trading system, tested five ideas for an edge, and found none.</h1>
-      <p class="project__lede">A trading system for my small Webull account. I tested five ideas for beating the market, including a Claude agent. None of them beat just holding the S&amp;P 500, so the kill switch stays on.</p>
+      <p class="project__lede">A trading system for my small Webull account. I tested five ideas for beating the market, including a Claude agent. None of them showed an edge over buying and holding, so the kill switch stays on.</p>
       <p class="project__by">I’m <a class="text-link" href="/#about">Evan Yap</a>, an engineering student at SUTD.</p>
       <p class="links project__links">
         <a class="pill pill--solid" href="https://github.com/evanyap7/evans-trading-agent" target="_blank" rel="noopener">Source on GitHub <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
@@ -82,7 +82,7 @@
       </p>
       <dl class="stats">
         <div><dt>Automated tests, run in CI on every push</dt><dd><span data-count>299</span></dd></div>
-        <div><dt>Ideas tested for an edge, each against buy and hold</dt><dd><span data-count>5</span></dd></div>
+        <div><dt>Ideas tested for an edge over buying and holding</dt><dd><span data-count>5</span></dd></div>
         <div><dt>Best deflated Sharpe ratio across the classic quant signals, against a bar of about 0.95</dt><dd><span data-count>0.65</span></dd></div>
       </dl>
       <p class="project__mark" data-page-mark></p>
@@ -182,7 +182,7 @@
       </ul>
 
       <h2>Five tests for an edge</h2>
-      <p>Each idea had to beat buy and hold. None did.</p>
+      <p>Each idea had to show an edge over buying and holding. None did. The last one was compared with holding the same fixed mix, not the index.</p>
 
       <div class="case__table" role="region" aria-label="Research results, scrollable" tabindex="0">
         <table>
