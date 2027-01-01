@@ -148,10 +148,6 @@
             <p class="item__text">Replays a match up to one moment, changes the call and plays the rest hundreds of times. Sharing random numbers within each pair keeps luck out of the comparison.</p>
           </li>
           <li>
-            <h3 class="item__name">Agent desk</h3>
-            <p class="item__text">Agents write the commentary and explain the Law. They never come up with a number: those come from code, and a fact-checker verifies each one.</p>
-          </li>
-          <li>
             <h3 class="item__name">API and 18-language interface</h3>
             <p class="item__text">The API behind the viewer, and 18 interface languages. The agents reply in the fan’s language too.</p>
           </li>
@@ -175,15 +171,15 @@
         <p>All the data is made up, so this is a simulation and not a prediction about real football. It works with events, not physics. The season comparison looks at different matches, so other things could explain the gap, and the paired simulation is the one I trust more. The agents never say a referee or a player got it wrong.</p>
       </div></div>
       <div><h2 class="mono">The team and my part</h2><div class="prose">
-        <p>There were three of us. The line counts are from git blame, so they’re lines still in the code today.</p>
+        <p>There were three of us. I built the simulator and most of the interface. Jia Wei built the agents that phrase its numbers. The line counts are from git blame, so they’re lines still in the code today.</p>
         <ul>
-          <li><strong>Me:</strong> the simulator and fork engine (about 2,500 lines of Python), the Match Desk, translation, and most of the front end as it stands (about 10,400 of 12,500 lines), built on Uwais's viewer.</li>
+          <li><strong>Me:</strong> the simulator and fork engine (about 2,500 lines of Python), the Match Desk that runs and checks those agents, translation, and most of the front end as it stands (about 10,400 of 12,500 lines), built on Uwais's viewer.</li>
           <li><strong>Jia Wei:</strong> the phrasing agents, the guardrails, the Foundry and Agent Framework provider, the MCP history server and the Azure deployment.</li>
           <li><strong>Uwais:</strong> the first React match viewer, its API adapter and the demo handoff.</li>
         </ul>
       </div></div>
       <div><h2 class="mono">The Microsoft stack</h2><dl class="facts">
-        <div><dt>Agent Framework and Azure AI Foundry</dt><dd>The four agents, with managed identity, guardrails and a template fallback. Deployed for the submission.</dd></div>
+        <div><dt>Agent Framework and Azure AI Foundry</dt><dd>The agents, with managed identity, guardrails and a template fallback. Deployed for the submission.</dd></div>
         <div><dt>MCP</dt><dd>Season precedent served as tools. Deployed for the submission.</dd></div>
         <div><dt>Azure Container Apps</dt><dd>Four apps: front end, simulator API, agents API and the MCP server, in Japan East. Deployed for the submission.</dd></div>
         <div><dt>Microsoft Fabric</dt><dd>Season tables and the precedent query in SQL. Ready, but not loaded for this submission.</dd></div>
