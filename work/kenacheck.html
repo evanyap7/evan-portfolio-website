@@ -148,31 +148,32 @@
       <div><h2 class="mono">How it works</h2><div class="prose">
         <ol>
           <li><strong>Pull out the link.</strong> Plain rules find the link in the message and flag the usual signs: a brand’s name on a domain that isn’t the brand’s, a risky domain ending, a link shortener, urgent wording and a request for an OTP.</li>
-          <li><strong>Open it in a Daytona sandbox.</strong> The link is fetched inside a throwaway Daytona sandbox, never on the machine running the app. The sandbox sends back the redirect chain, the page title, the form fields and the visible text as evidence, and is then deleted.</li>
+          <li><strong>Open it in a Daytona sandbox.</strong> In the version we demoed, the link is fetched inside a throwaway Daytona sandbox, never on the machine running the app. The sandbox sends back the redirect chain, the page title, the form fields and the visible text as evidence, and is then deleted.</li>
           <li><strong>Verdict from Qwen Cloud.</strong> Qwen Cloud reads the message, the evidence and the flags. It returns a risk level, a score out of 100, short reasons, and a warning to forward in English and Simplified Chinese.</li>
           <li><strong>Second opinion on Nosana.</strong> At the same time, an open model on Nosana’s decentralised GPUs gives its own verdict. If it rates the link riskier, the verdict goes up. It can never bring it down.</li>
           <li><strong>Alert the family on Alook.</strong> The verdict is posted through a webhook trigger into a family safety room on Alook, where the family sees it together.</li>
         </ol>
+        <p>At the hackathon every link opened in a Daytona sandbox. Since then I have added urlscan.io and an E2B browser as options. The E2B option needs Node 22.19 or newer.</p>
       </div></div>
       <div><h2 class="mono">Honest by design</h2><div class="prose"><ul>
         <li><strong>A step lights up only if it really ran.</strong> Each sponsor’s step on the page lights up only when that service answered. A missing key or a failed call shows the step as skipped, with the reason.</li>
         <li><strong>A fallback says it is one.</strong> Without a Qwen key, the verdict comes from the rules alone and is labelled “Rule-based fallback”. It is never shown as a model’s answer.</li>
-        <li><strong>No sandbox, no fetch.</strong> Without a Daytona key, the app refuses to open a suspicious link at all. It only fetches a short allow-list on its own machine: gov.sg, singpost.com and the machine itself.</li>
+        <li><strong>No sandbox, no fetch.</strong> Without a key for Daytona, urlscan.io or E2B, the app refuses to open a suspicious link at all. It only fetches a short allow-list on its own machine: gov.sg, singpost.com and the machine itself.</li>
         <li><strong>It never calls a link safe.</strong> A low score reads “No red flags found.”</li>
       </ul></div></div>
       <div><h2 class="mono">Evidence</h2><div class="prose">
         <dl class="facts">
           <div><dt>Tests</dt><dd>106 tests, all passing, on Node’s built-in test runner. There were 18 on the hackathon weekend.</dd></div>
-          <div><dt>Size</dt><dd>Two runtime dependencies, the Daytona and E2B SDKs. Plain JavaScript on Node 20 or newer, with no build step.</dd></div>
+          <div><dt>Size</dt><dd>Two runtime dependencies, the Daytona and E2B SDKs. Plain JavaScript with no build step. It runs on Node 20 or newer, and the E2B option needs 22.19 or newer.</dd></div>
           <div><dt>Before the demo</dt><dd>All four sponsor integrations ran live end to end at 4pm, before we demoed.</dd></div>
           <div><dt>Demo messages</dt><dd>Two are built into the page: a fake SingPost redelivery text, which comes back high risk, and a real CPF reminder, which comes back low.</dd></div>
         </dl>
         <details class="more"><summary>Limits of these numbers</summary>
-          <p>The two demo messages are the only test of the verdicts, so there is no accuracy figure. The verdict is a model’s judgement, with the rules’ flags as its input. Our Daytona tier only let the sandbox reach an allow-list of sites, so some links could not be fetched during the event; the app reports that as a limit of the sandbox, not as a verdict. There is no hosted version: it runs on a laptop with our own sponsor keys.</p>
+          <p>The two demo messages are the only test of the verdicts, so there is no accuracy figure. The verdict is a model’s judgement, with the rules’ flags as its input. Our Daytona tier only let the sandbox reach an allow-list of sites, so some links could not be fetched during the event; the app reports that as a limit of the sandbox, not as a verdict. I have tested the urlscan.io and E2B options only with stand-ins, not on a real link yet. There is no hosted version: it runs on a laptop with our own sponsor keys.</p>
         </details>
       </div></div>
       <div><h2 class="mono">How I built it</h2><div class="prose">
-        <p>We were a team of two: Han Jia Wei and me. Every commit in the public repo is mine, written with AI coding assistants. It was plain JavaScript with one dependency, so there was nothing to set up but the sponsor keys.</p>
+        <p>We were a team of two: Han Jia Wei and me. Every commit in the public repo is mine, written with AI coding assistants. On the hackathon day it was plain JavaScript with one dependency, so there was nothing to set up but the sponsor keys.</p>
         <figure class="project__photo project__photo--wide">
           <img src="/img/kenacheck-build.webp" srcset="/img/kenacheck-build-720.webp 720w, /img/kenacheck-build.webp 1440w" sizes="(min-width: 720px) 640px, calc(100vw - 40px)" width="1440" height="810" loading="lazy" decoding="async" alt="Evan, with a name tag reading “Evan”, smiles across a table during the build, beside an open laptop.">
           <figcaption>During the build.</figcaption>
