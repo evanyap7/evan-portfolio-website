@@ -55,10 +55,16 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 #top .hero__actions .pill:not(.pill--solid):hover { background: hsl(0 0% 100% / 0.1); }
 /* Summary, the fourth link, shows wherever the summary's pill does not
    (css/market.css). On the narrowest wide screens the four, centred, would
-   run into Email me, so they close up there. */
-@media (min-width: 1024px) and (max-width: 1099px) {
+   run into Email me and break the role beside them over a third line, so
+   they close up there, and narrower still the role is a size smaller. */
+@media (min-width: 1024px) and (max-width: 1159px) {
   .box__nav { gap: 6px; }
   .box__nav a { padding: 0 6px; }
+}
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .box { column-gap: 16px; }
+  .box__role { font-size: 15px; }
+  .box__nav { gap: 2px; }
 }
 /* Up to 1279 wide the third column keeps room for Email me and the resume
    (320px on a Mac, and GitHub's runner draws this row 10px wider), so the
@@ -531,11 +537,12 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   .hero__proof a:hover .hero__won { text-decoration-color: currentColor; }
   #top .hero__actions { grid-area: 7 / 1 / 8 / -1; justify-self: start; flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-end; reading-flow: flex-visual; padding-top: 12px; }
 }
-/* Just over a phone's width, the four links close up a little, so the role
-   beside them keeps to two lines. */
-@media (min-width: 600px) and (max-width: 639px) {
-  .box__nav { gap: 2px; margin-right: -7px; }
-  .box__nav a { padding: 0 7px; }
+/* Just over a phone's width, the four links close up and both are set a
+   size smaller, so the role beside them keeps to two lines. */
+@media (min-width: 600px) and (max-width: 699px) {
+  .box__role { font-size: 15px; }
+  .box__nav { gap: 0; margin-right: -5px; }
+  .box__nav a { padding: 0 5px; font-size: 16px; }
 }
 /* A phone, or a tablet on its side, shows the first two, a short phone the
    first alone, and one too narrow for a line of it, or too short for any, goes

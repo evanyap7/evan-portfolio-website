@@ -2653,7 +2653,7 @@ export function briefLink(win) {
 // copies of the home page's, so the home page is read too, and a fact that is
 // on one and not the other fails. Each must be on both, white space folded.
 const BRIEF_FACTS = [
-  'Engineering student, SUTD', 'AI consultant intern, Univers',
+  'Engineering student, SUTD', 'AI Business Consultant Intern, Univers',
   'AI Business Consultant Intern', 'Aug 2026', 'three teammates', 'Senior Director', 'C-level executive',
   'EvanYapFitness', '30 paying clients', 'Sept 2024', 'Jan 2026',
   'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
