@@ -69,9 +69,37 @@
   line-height: 1.4;
 }
 
-/* The line breaks at its dot, not inside a role. */
+/* The line breaks at its dot, not inside a role. The dot sits in the second
+   role's left padding, and the line is shifted and clipped by that much, so a
+   role that starts a line shows no dot, and none is left behind (the home
+   page's first screen does the same). */
 .brief__role span {
   white-space: nowrap;
+}
+
+.brief__roles {
+  --dot: 0.9em;
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(var(--dot) * -1);
+  clip-path: inset(0 0 0 var(--dot));
+}
+
+.brief__roles > span {
+  position: relative;
+  padding-left: var(--dot);
+}
+
+.brief__dot {
+  position: absolute;
+  left: 0;
+  width: var(--dot);
+  text-align: center;
+}
+
+/* The narrowest phones: a size smaller, so the longer role keeps to a line. */
+@media (max-width: 359px) {
+  .brief__role { font-size: 16px; }
 }
 
 /* The code and the profile, on a row of their own on a narrow screen, each
@@ -239,10 +267,10 @@
   .brief__face { flex: none; width: 76px; height: 76px; }
   .brief__who { display: block; flex: 1 1 0; min-width: 0; }
   .brief__name { font-size: 54px; }
-  .brief__role { margin-top: 6px; font-size: 18px; }
-  .brief__role span:not(:first-child, .brief__links) { margin-right: 12px; }
+  .brief__role { margin-top: 6px; }
+  .brief__roles { display: inline-flex; margin-right: 12px; }
   .brief__links { display: inline; margin: 0 0 0 -4px; }
-  .brief__links a { display: inline; padding: 10px 4px; }
+  .brief__links a { display: inline; padding: 11px 4px; }
   .brief__actions { flex: none; }
   .brief__actions .pill { flex: none; min-height: 46px; padding: 0 20px; }
 
