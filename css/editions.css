@@ -274,9 +274,8 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
 .marks a { text-decoration: none; }
 .marks button:focus-visible, .marks a:focus-visible { outline-offset: -3px; }
 .marks b { font: 600 15px/1 var(--font-sans); }
-/* `anywhere`, not `break-word`: a long word ("Decarbonisation") then breaks
-   inside its button rather than widening the column past it when the row is
-   crowded. */
+/* `anywhere`, not `break-word`: a long word then breaks inside its button
+   rather than widening the column past it when the row is crowded. */
 .marks span { font: 500 15px/1.15 var(--font-sans); letter-spacing: -0.01em; overflow-wrap: anywhere; hyphens: auto; }
 .marks button:hover, .marks a:hover { color: var(--text); background: hsl(var(--h) 60% 85% / 0.07); }
 .marks button[aria-pressed="true"] { color: var(--bg); background: var(--text); }
