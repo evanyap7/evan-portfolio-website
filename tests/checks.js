@@ -2659,7 +2659,7 @@ const BRIEF_FACTS = [
   'B.Eng. Engineering Systems and Design', 'M.Sc. Technology Entrepreneurship', 'May 2030',
   'STEP Scholarship', '1 of 6',
   '1st place', 'Daytona HackSprint Singapore',
-  'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100',
+  'People’s Choice', 'Indigitous #HACK SG', 'Top 9 of 250+', 'Top 5 of 100 entries',
   'Corporate Website Revamp Challenge', '2nd place', 'Vietnam’s Grand Challenge Hackathon',
   'Looking for AI, software and quant internships.', 'Part-time or remote from Feb 2027, full-time from Aug 2027.',
 ];
