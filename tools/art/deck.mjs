@@ -1,4 +1,4 @@
-// Draws img/art/deck.svg for Mark III, the Deck Builder. Behind the
+// Draws img/art/deck-checks.svg for Mark III, the Deck Builder. Behind the
 // name, a deck's slides laid out as a contact sheet: the master pages it
 // copies in faint, the pages it draws fresh each time lit. LEFT, the
 // storyline: numbered pages, each with its switch. RIGHT, the quality gate
@@ -60,7 +60,7 @@ add(text(1986, 722, 'Quality gate', { size: 20, mono: true, fill: C.ink, op: 0.6
   add(text(2002, y - 2, name, { size: 19, mono: true, fill: ok ? C.ink : C.bad, op: ok ? 0.8 : 1 }));
   add(text(2290, y - 2, ok ? 'pass' : 'fail', { size: 18, mono: true, fill: ok ? C.ok : C.bad, anchor: 'end', weight: 700 }));
 });
-add(text(1986, 1128, 'One fails, and it is never saved.', { size: 19, fill: C.ink, op: 0.65 }));
+add(text(1986, 1128, 'A barred name stops the save.', { size: 19, fill: C.ink, op: 0.65 }));
 
 // FOOT: the finished file.
 add(card(1520, 1364, 810, 92, C.card, C.teal));
@@ -68,4 +68,4 @@ add(`<rect x="1546" y="1384" width="40" height="52" rx="6" fill="${C.paper}" fil
 add(text(1604, 1408, 'Intro deck, final.pptx', { size: 20, fill: C.ink, op: 0.85 }));
 add(text(1604, 1436, 'Checks: pass · Download', { size: 18, mono: true, fill: C.hi, op: 0.8 }));
 
-plate('deck.svg', ['#0f4a49', '#082c2b', '#031312'], out);
+plate('deck-checks.svg', ['#0f4a49', '#082c2b', '#031312'], out);
