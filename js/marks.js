@@ -56,7 +56,7 @@ export const MARKS = [
     blurb: 'Tap a call you don’t agree with, such as a penalty. The screen splits into the real match and a what-if one, and shows how the win chance changed. All the clubs and players are made up.',
     line: ['What if that ', 'wasn’t', ' a penalty?'], sub: 'I built the simulator. It plays out the rest of the match 500 times, with and without the call.',
     rows: [['29% down to 15%', 'One team’s chance of winning, after taking away a single penalty.'], ['500 paired simulations', 'Both versions get the same random numbers, so the gap comes from the call and not from luck.'], ['18 interface languages', 'Including Arabic, laid out right to left.']],
-    stack: ['Python', 'React', 'TypeScript', 'Microsoft Agent Framework', 'Azure AI Foundry', 'MCP', 'Azure Container Apps'],
+    stack: ['Python', 'React', 'TypeScript', 'Microsoft Agent Framework', 'Azure AI Foundry', 'MCP (Jia Wei’s server)', 'Azure Container Apps'],
     links: [['Read the case study', 'work/parallel-match.html']], source: 'https://github.com/evanyap7/Parallel-Match' },
   { mark: 'VI', stage: 3, name: 'E.G.O', role: 'Full-stack · 2026', hue: 4, spec: { model: 'mark-7', tone: 0x9c2219 }, colours: ['#9c2219', 'hsl(42 62% 55%)'], paint: 'Crimson and gold', still: true,
     art: { file: 'ego-ledger.svg', focus: '0% 50%' },
