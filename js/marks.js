@@ -89,7 +89,7 @@ export const MARKS = [
     art: { file: 'vbay.svg', focus: '39% 50%' },
     shot: { file: 'vbay-market.webp', caption: 'The market-sizing slide from the pitch deck.', alt: 'The deck’s market research slide. Three nested circles mark a total addressable market of USD 350 million by 2027, a serviceable available market of USD 130 million and a serviceable obtainable market of USD 7.5 million, beside the three target customers: government, banks and telcos.' },
     chips: [['$350M', 'total addressable market by 2027'], ['$7.5M', 'serviceable obtainable market'], ['24–36', 'months to projected break-even']],
-    blurb: 'An AI that picks up scam calls and exposes the networks behind them. I sized the market, built the financial model and pitched it to four investors. We came 2nd at Vietnam’s Grand Challenge Hackathon.',
+    blurb: 'An AI that picks up scam calls and exposes the networks behind them. I sized the market, built the financial model and pitched it to four investors. We came 2nd at Vietnam’s Grand Challenge Hackathon (VinUniversity).',
     line: ['Let the scammers call an ', 'AI', ' instead.'], sub: 'I was the business side: the market, the money and the pitch.',
     rows: [['$350M', 'Total addressable market by 2027.'], ['$7.5M', 'What we could realistically win.'], ['24–36 months', 'To break even, in my model.']],
     stack: ['Market sizing', 'Stakeholder interviews', 'Financial modelling in Excel', 'B2G and B2B go-to-market'],
