@@ -602,6 +602,8 @@ function start({ canvas, image, onRest, onLost, params }) {
       Object.values(programs).forEach(({ program }) => gl.deleteProgram(program));
       gl.deleteTexture(picture);
       dead = true;
+      // A browser keeps only so many contexts, and this canvas is not used again.
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
     get running() {
       return frame !== 0;

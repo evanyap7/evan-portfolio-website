@@ -22,6 +22,7 @@ const LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789@.';
 const WIDE = window.matchMedia('(min-width: 1024px) and (min-height: 700px)'); // the portrait of blocks, as in index.html
 const LEAST = 5; // px: the smallest block that still reads as one
 const SUIT_TIME = 1800; // ms the blocks take to build the suit, as the mask does in css/editions.css
+const STALL = 4000; // ms the suit waits for blocks still on their way, before the picture has it instead
 
 export function initFinale() {
   const section = document.getElementById('contact');
@@ -88,8 +89,9 @@ export function initFinale() {
   near.observe(section);
 }
 
-// The suit, held back until the figure is mostly on screen, then let out.
-// Already on screen (a link to #contact), it stands suited as written. The
+// The suit, held back until the figure is mostly on screen, then let out. A
+// figure on screen as this runs stands suited as written. A link to #contact is
+// not that case: the browser goes there later, so the suit is built. The
 // classes have the picture do it; live blocks do it in their own canvas, and
 // the picture under them is suited with them, so that it is right whenever
 // they go.
@@ -101,6 +103,7 @@ function suitUp(figure) {
   let blocks = null;
   let whole = false;
   let inView = false;
+  let stall = 0;
 
   // They draw only while the suit is being built in plain sight.
   const attend = () => {
@@ -117,12 +120,16 @@ function suitUp(figure) {
   const suit = () => {
     due = true;
     if (!canvas) figure.classList.add('is-suited');
-    if (!blocks || whole) return; // still on their way, they see that it is due
+    // Still on their way, the blocks see that it is due. A download that never
+    // ends must not keep the suit for good, so they are waited for only so long.
+    if (canvas && !blocks) stall = setTimeout(drop, STALL);
+    if (!blocks || whole) return;
     blocks.arm(SUIT_TIME).then(finish);
     attend();
   };
   // Back to the pictures, for good.
   const drop = () => {
+    clearTimeout(stall);
     blocks?.destroy();
     canvas?.remove();
     blocks = null;
@@ -160,6 +167,7 @@ function suitUp(figure) {
         drop();
         return;
       }
+      clearTimeout(stall);
       blocks = made;
       figure.blocks = made;
       figure.classList.add('is-blocks');
