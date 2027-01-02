@@ -191,8 +191,9 @@ try {
 
   // The portrait's blocks on a page of their own: they must all be there at the
   // right size, turn to armour under a pointer, turn back once it has gone, and
-  // hold still when paused. This page asks nothing of the graphics card first,
-  // so it is the run that draws the blocks' shaders in CI.
+  // hold still when paused. The idle wave must outlive whole armour, and a canvas
+  // whose context is lost must give no scene. This page asks nothing of the
+  // graphics card first, so it is the run that draws the blocks' shaders in CI.
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
@@ -226,10 +227,38 @@ try {
     const empty = !state || await blank(tab, await tab.screenshot({
       clip: { x: state.head.left, y: state.head.top, width: state.head.width, height: state.head.height },
     }));
+    const later = state && await tab.evaluate(async () => {
+      const b = window.blocks;
+      // Looks once a frame, and gives up after some milliseconds.
+      const until = async (check, ms) => {
+        const end = performance.now() + ms;
+        while (!check() && performance.now() < end) await new Promise(requestAnimationFrame);
+        return check();
+      };
+      // Whole armour is asked for while a wave is crossing, then let go. Frames
+      // that come once it has all receded are the next wave, starting by itself.
+      b.pause(false);
+      await until(() => !b.running, 5000);
+      const before = b.frames;
+      const crossing = await until(() => b.frames > before + 2, 9000);
+      b.armed();
+      b.leave();
+      const receded = await until(() => !b.running, 5000);
+      const still = b.frames;
+      const waves = crossing && receded && await until(() => b.frames > still, 9000);
+      // destroy() gives the context up, and the canvas keeps the lost one.
+      b.destroy();
+      const { createBlocks } = await import('/js/blocks.js');
+      const canvas = document.getElementById('c');
+      const lost = await createBlocks({ canvas, box: () => canvas.getBoundingClientRect(), ground: () => '#020409' })
+        .then((scene) => (scene === null ? 'none' : 'one'), (error) => `an error (${error.message})`);
+      return { crossing, receded, waves, lost };
+    });
     const pass = !errors.length && state && state.count >= 9000 && state.count <= 12000
       && Math.abs(state.pitch - 5) < 0.2 && Math.abs(state.head.width - 330.7) < 2
-      && state.rest === 0 && state.laid >= 0.9 && state.after <= 0.05 && state.moved === 0 && !empty;
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} blocks at work, on their own page: ${state ? `${state.count} blocks of ${state.pitch.toFixed(2)} px, head ${state.head.width.toFixed(1)} px wide, armour ${state.rest} at rest, ${state.laid.toFixed(2)} under the pointer, ${state.after.toFixed(2)} once it had gone, ${state.moved} frames while paused, head blank ${empty}` : 'no blocks'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+      && state.rest === 0 && state.laid >= 0.9 && state.after <= 0.05 && state.moved === 0 && !empty
+      && later.waves && later.lost === 'none';
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} blocks at work, on their own page: ${state ? `${state.count} blocks of ${state.pitch.toFixed(2)} px, head ${state.head.width.toFixed(1)} px wide, armour ${state.rest} at rest, ${state.laid.toFixed(2)} under the pointer, ${state.after.toFixed(2)} once it had gone, ${state.moved} frames while paused, head blank ${empty}, wave crossing ${later.crossing}, whole armour receded ${later.receded}, waves again after it ${later.waves}, scene on a lost canvas: ${later.lost}` : 'no blocks'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
