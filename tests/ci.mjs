@@ -244,16 +244,24 @@ try {
   // real mouse resting on the first award, where the suit's circle then shows
   // armour. The ink is kept away, as it drains by itself under a resting mouse
   // and would leave no armour to measure, and motion is paused, so the suit's
-  // own sweep cannot come in the middle of the measure at rest.
-  for (const [width, height] of [[1440, 900], [1024, 700]]) {
+  // own sweep cannot come in the middle of the measure at rest. The last one is
+  // a window made narrower once the page is there: its words move, and neither
+  // they nor the portrait change size.
+  for (const [width, height, narrowed] of [[1440, 900], [1024, 700], [1920, 900, 1600]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     await context.addInitScript(() => { localStorage.setItem('theme', 'dark'); localStorage.setItem('motion', 'paused'); });
     const tab = await context.newPage();
     await tab.route('**/js/ink.js', (route) => route.abort());
     await tab.goto(`http://localhost:${PORT}/?blocks=off`);
     const hero = (test) => tab.waitForFunction(test, null, { timeout: 30000 }).then(() => true, () => false);
-    const landed = await hero(() => ['.hero__portrait', '.hero__helmet', '.hero__lede'].map((part) => document.querySelector(`#top ${part}`))
-      .every((el) => el.complete !== false && el.getAnimations().length === 0));
+    // All of it: the words also move with the box they are in, and a word that
+    // moves between its place being read and photographed gives a false reading.
+    const landed = await hero(() => [...document.querySelectorAll('#top :is(.hero__portrait, .hero__helmet)')].every((img) => img.complete)
+      && document.querySelector('#top').getAnimations({ subtree: true }).every((one) => one.playState !== 'running'));
+    if (narrowed) {
+      await tab.setViewportSize({ width: narrowed, height });
+      await tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }));
+    }
     const stills = await tab.evaluate(() => [...document.querySelectorAll('#top :is(.hero__portrait, .hero__helmet)')].map((img) => img.currentSrc.split('/').pop()));
     const rest = await wordsOverPortrait(tab);
     const award = await tab.locator('#top .hero__proof a').first().boundingBox();
@@ -264,7 +272,7 @@ try {
     const open = await hero(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.99);
     const armour = await wordsOverPortrait(tab);
     const pass = landed && open && stills.length === 2 && stills.every((name) => name.startsWith('evan-blocks-')) && rest.ratio >= 4.5 && armour.ratio >= 4.5;
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero words over the block stills, ${width}×${height}: lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} with the mouse on the first award (${armour.at}), circle open ${open}, entrance over ${landed}, pictures ${stills.join(' and ')}`);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero words over the block stills, ${width}×${height}${narrowed ? ` made ${narrowed} wide` : ''}: lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} with the mouse on the first award (${armour.at}), circle open ${open}, entrance over ${landed}, pictures ${stills.join(' and ')}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
