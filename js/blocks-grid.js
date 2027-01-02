@@ -21,9 +21,9 @@ export const GRID = {
 export const CUT = 0.3;
 
 // The dark tiles behind the gaps: the Dark look's ground, hsl(205 45% 2.6%) in
-// css/base.css. They keep it in every look, so one set of stills serves all three
-// and a still does not change when the live scene takes over. It is written as hex
-// because three.js's Color reads that hsl as white.
+// css/base.css, as the hex js/theme.js has for it too. They keep it in every look,
+// so one set of stills serves all three and a still does not change when the live
+// scene takes over.
 export const TILE = '#04070a';
 
 // One pixel per cell. The colour layers carry coverage in their alpha: a cell is
