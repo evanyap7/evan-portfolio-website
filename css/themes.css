@@ -191,6 +191,9 @@
 :root[data-theme="light"] .reel__track { stroke: hsl(var(--h) 30% 10% / 0.16); }
 :root[data-theme="light"] .is-doc { stroke: hsl(var(--h) 30% 10% / 0.3); }
 :root[data-theme="light"] { scrollbar-color: hsl(var(--h) 10% 62%) hsl(var(--h) 14% 91%); }
+/* On a wide screen the shoulders fade out over a shorter way. On the light
+   ground a long fade washes the blocks and the dark between them to one grey. */
+:root[data-theme="light"] .hero__figure { --soft-left: calc(var(--wide) * 0.04); --soft-right: var(--soft-left); }
 /* The sheet that covers the hero still throws a shadow on it, not a mist. */
 :root[data-theme="light"] #top::after { background: hsl(var(--h) 30% 14%); opacity: calc(var(--cover, 0) * 0.3); }
 

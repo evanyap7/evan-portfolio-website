@@ -397,6 +397,9 @@ export function initHelmet() {
     attend();
   }).observe(hero);
   new MutationObserver(attend).observe(document.documentElement, { attributeFilter: ['class'] }); // hero-covered, from js/deck.js
+  // A new look, from js/theme.js: drawn again at once, paused or not, so that the
+  // picture the look opens with has the blocks as they are in it.
+  new MutationObserver(() => blocks?.redraw()).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', attend);
   onMotion(() => {
     if (!blocks) return;
