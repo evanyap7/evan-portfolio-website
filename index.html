@@ -37,7 +37,7 @@
   <link rel="modulepreload" href="js/projects.js">
   <link rel="modulepreload" href="js/marks.js">
   <!-- The hero's portrait: the picture, or on a wide screen the picture of it in blocks. -->
-  <link rel="preload" as="image" href="img/evan-holo.webp" media="not ((min-width: 1024px) and (min-height: 700px))" fetchpriority="high">
+  <link rel="preload" as="image" href="img/evan-holo.webp" media="(max-width: 1023.98px), (max-height: 699.98px)" fetchpriority="high">
   <link rel="preload" as="image" type="image/webp" media="(min-width: 1024px) and (min-height: 700px)" imagesrcset="img/evan-blocks-v1-1100.webp 1100w, img/evan-blocks-v1-2200.webp 2200w" imagesizes="min(100vw, 111vh)" fetchpriority="high">
 
   <link rel="stylesheet" href="css/base.css">
@@ -770,11 +770,11 @@
            both are of blocks, as at the top. -->
       <div class="contact__figure" aria-hidden="true">
         <picture>
-          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-v1-1100.webp 1100w, img/evan-blocks-v1-2200.webp 2200w" sizes="27vw">
+          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-v1-1100.webp 1100w, img/evan-blocks-v1-2200.webp 2200w" sizes="min(27vw, 520px)">
           <img class="contact__portrait" src="img/evan-holo.webp" alt="" width="880" height="1000" loading="lazy" decoding="async">
         </picture>
         <picture>
-          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-suit-v1-1540.webp 1540w, img/evan-blocks-suit-v1-3080.webp 3080w" sizes="38vw">
+          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-suit-v1-1540.webp 1540w, img/evan-blocks-suit-v1-3080.webp 3080w" sizes="min(38vw, 728px)">
           <img class="contact__suit" src="img/evan-suit-mk7-mask.webp" srcset="img/evan-suit-mk7-mask.webp 1232w, img/evan-suit-mk7-mask-2x.webp 2464w" sizes="(min-width: 1024px) 38vw, 448px" alt="" width="1232" height="1120" loading="lazy" decoding="async">
         </picture>
       </div>
