@@ -10,8 +10,9 @@ const SIZES = [
   [852, 393], [640, 400],
 ];
 
-// Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroStays', 'heroHead', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'heroDates', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
+// Checks run on the main page at every size, in this order. contactSuit is before
+// hero, which makes the window narrow: Contact's live blocks go then, for good.
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'contactSuit', 'hero', 'heroStays', 'heroHead', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'heroDates', 'heroEntrance', 'themes', 'pauseMotion'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [

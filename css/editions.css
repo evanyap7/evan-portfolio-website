@@ -264,7 +264,9 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    spreads out from the arc reactor as Contact arrives; without the script it
    simply stands suited. The footer's edge comes over its foot, as the
    screen's edge does in the hero. The suit picture is the portrait's and
-   more (see .hero__helmet): 15% wider on the left, 25% on the right, 12% taller. */
+   more (see .hero__helmet): 15% wider on the left, 25% on the right, 12% taller.
+   Live blocks (js/blocks.js) are drawn over that same box, and while they are
+   there the pictures under them are not. */
 @property --suit-k { syntax: '<number>'; inherits: false; initial-value: 1; }
 .slab.contact { overflow-x: clip; }
 .contact__figure { --w: min(320px, 78vw); position: relative; width: var(--w); aspect-ratio: 880 / 1000; margin: 0 auto; container-type: inline-size; pointer-events: none; }
@@ -276,6 +278,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   mask: radial-gradient(circle calc(var(--suit-k) * 160cqw) at 48.5% 81.4%, #000 82%, transparent); }
 .contact__figure.is-armed .contact__suit { --suit-k: 0; }
 .contact__figure.is-armed.is-suited .contact__suit { --suit-k: 1; }
+.contact__figure > picture { display: contents; }
+.contact__blocks { position: absolute; left: -15%; top: -12%; width: 140%; height: 112%; opacity: 0; transition: opacity 0.3s ease; }
+.contact__figure.is-blocks .contact__blocks { opacity: 1; }
+.contact__figure.is-blocks :is(.contact__portrait, .contact__suit) { opacity: 0; transition: opacity 0s 0.3s; }
 @media (min-width: 1024px) {
   .slab.contact { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   /* Beside the words, standing on the sheet's foot, its shoulder clear of the edge. */

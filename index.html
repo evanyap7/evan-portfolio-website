@@ -762,10 +762,17 @@
       </div>
       <!-- The ending: the portrait from the top of the page, and the suit the
            hero only shows through ink, here whole, mask and all. js/finale.js has it
-           spread out from the arc reactor as Contact arrives. -->
+           spread out from the arc reactor as Contact arrives. On the wide layout
+           both are of blocks, as at the top. -->
       <div class="contact__figure" aria-hidden="true">
-        <img class="contact__portrait" src="img/evan-holo.webp" alt="" width="880" height="1000" loading="lazy" decoding="async">
-        <img class="contact__suit" src="img/evan-suit-mk7-mask.webp" srcset="img/evan-suit-mk7-mask.webp 1232w, img/evan-suit-mk7-mask-2x.webp 2464w" sizes="(min-width: 1024px) 38vw, 448px" alt="" width="1232" height="1120" loading="lazy" decoding="async">
+        <picture>
+          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-v1-1100.webp 1100w, img/evan-blocks-v1-2200.webp 2200w" sizes="27vw">
+          <img class="contact__portrait" src="img/evan-holo.webp" alt="" width="880" height="1000" loading="lazy" decoding="async">
+        </picture>
+        <picture>
+          <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-suit-v1-1540.webp 1540w, img/evan-blocks-suit-v1-3080.webp 3080w" sizes="38vw">
+          <img class="contact__suit" src="img/evan-suit-mk7-mask.webp" srcset="img/evan-suit-mk7-mask.webp 1232w, img/evan-suit-mk7-mask-2x.webp 2464w" sizes="(min-width: 1024px) 38vw, 448px" alt="" width="1232" height="1120" loading="lazy" decoding="async">
+        </picture>
       </div>
     </section>
   </main>

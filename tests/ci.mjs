@@ -244,6 +244,42 @@ try {
     if (!pass && code === 0) code = 1;
     await context.close();
   }
+  // And for Contact's: no canvas is left behind, and the suit closes over the
+  // still of blocks as it does without them. The page is watched for the canvas
+  // from the start, or a Contact that never asked for its blocks would pass.
+  for (const [part, files] of [['blocks', '**/js/blocks.js'], ['layers', '**/img/blocks/*']]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => {
+      localStorage.setItem('theme', 'dark');
+      new MutationObserver((changes) => {
+        if (changes.some((change) => [...change.addedNodes].some((node) => node.classList?.contains('contact__blocks')))) window.contactAsked = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    await tab.route(files, (route) => route.abort());
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    await tab.evaluate(() => document.querySelector('#contact .contact__figure').scrollIntoView({ behavior: 'instant', block: 'end' }));
+    const look = () => {
+      const figure = document.querySelector('#contact .contact__figure');
+      const pictures = [...figure.querySelectorAll('img')];
+      const suit = getComputedStyle(figure.querySelector('.contact__suit'));
+      return {
+        asked: Boolean(window.contactAsked),
+        canvases: figure.querySelectorAll('canvas').length,
+        classes: figure.className.split(' ').slice(1).sort().join(' '),
+        still: pictures.every((img) => /evan-blocks/.test(img.currentSrc) && img.complete && img.naturalWidth > 0 && getComputedStyle(img).opacity === '1') && suit.getPropertyValue('--suit-k').trim() === '1',
+      };
+    };
+    const fine = (state) => state.asked && state.canvases === 0 && state.classes === 'is-armed is-suited' && state.still;
+    await tab.waitForFunction(`(${fine})((${look})())`, null, { timeout: 30000 }).catch(() => {});
+    const state = await tab.evaluate(look);
+    const pass = fine(state) && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, contact ${part} blocked: asked for them ${state.asked}, canvases left ${state.canvases}, figure ${state.classes}, still of blocks shows suited ${state.still}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
   // The hero's ink at work: where the browser can draw to a float buffer the
   // engine must start, lay ink under a real mouse and drain by itself. The
   // checks in the page accept the circle wherever the ink did not start, so a
@@ -330,6 +366,82 @@ try {
     }
     const pass = !errors.length && started && laid > 0.5 && rested && rest.ratio >= 4.5 && armour.ratio >= 4.5;
     (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks at work: started ${started}, armour under the mouse ${laid}, back to rest by itself ${rested}, lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} in whole armour (${armour.at}), in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // Contact's suit in blocks, whatever draws them: it builds itself once, holds
+  // while Contact is off the screen, and draws nothing more once it is whole,
+  // whatever the mouse does. A window too short for the wide layout gives the
+  // stills back: the figure keeps its size there, so only the layout can be why.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    const began = Date.now();
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const figure = '#contact .contact__figure';
+    const missed = [];
+    const inPage = (what, test, timeout = 60000) => tab.waitForFunction(`(${test})(document.querySelector('${figure}'))`, null, { timeout }).then(() => true, () => { missed.push(what); return false; });
+    const show = () => tab.evaluate((selector) => document.querySelector(selector).scrollIntoView({ behavior: 'instant', block: 'end' }), figure);
+    // The armour at the reactor, where it starts, and on the face, which it comes
+    // to last: whichever has less. And how many frames were drawn.
+    const read = () => tab.evaluate((selector) => {
+      const { blocks } = document.querySelector(selector);
+      const box = document.querySelector(`${selector} .contact__blocks`)?.getBoundingClientRect();
+      const at = ([u, v]) => (box && blocks ? blocks.at(box.left + box.width * u, box.top + box.height * v) : 0);
+      return { frames: blocks?.frames ?? -1, pitch: blocks?.pitch ?? 0, armour: Math.min(...[[0.485, 0.814], [0.48, 0.2]].map(at)) };
+    }, figure);
+    // Frames drawn over `ms`, from when the page has had two of its own to act in.
+    const drawnOver = async (ms) => {
+      await tab.evaluate(() => Promise.race([
+        new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))); }),
+        new Promise((done) => { setTimeout(done, 20000); }),
+      ]));
+      const from = (await read()).frames;
+      await tab.waitForTimeout(ms);
+      return (await read()).frames - from;
+    };
+    await show();
+    const started = await inPage('the blocks', (el) => el.classList.contains('is-blocks') && el.querySelectorAll('canvas.contact__blocks[aria-hidden="true"]').length === 1);
+    let away = -1;
+    let after = -1;
+    let drew = false;
+    let whole = { frames: -1, pitch: 0, armour: 0 };
+    let short = false;
+    let back = false;
+    if (started) {
+      await inPage('the first armour', (el) => {
+        const box = el.querySelector('.contact__blocks')?.getBoundingClientRect();
+        return box && el.blocks?.at(box.left + box.width * 0.485, box.top + box.height * 0.814) > 0;
+      });
+      await tab.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      away = await drawnOver(1000);
+      if (await tab.evaluate((selector) => document.querySelector(selector).classList.contains('is-suited'), figure)) missed.push('the scroll away before it was whole');
+      await show();
+      await inPage('the whole suit', (el) => el.classList.contains('is-suited'));
+      whole = await read();
+      const box = await tab.locator(`${figure} .contact__blocks`).boundingBox().catch(() => null);
+      if (box) {
+        await tab.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.4);
+        await tab.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.6, { steps: 12 });
+        after = await drawnOver(3000);
+        // The canvas alone: the still behind it would hide that it drew nothing.
+        const alone = await tab.addStyleTag({ content: `body, body * { visibility: hidden !important; } ${figure} .contact__blocks { visibility: visible !important; }` });
+        drew = !await blank(tab, await tab.screenshot({ clip: box }));
+        await alone.evaluate((style) => style.remove());
+      }
+      await tab.setViewportSize({ width: 1440, height: 690 });
+      short = await inPage('the stills in a short window', (el) => !el.querySelector('canvas') && !el.blocks && !el.classList.contains('is-blocks')
+        && ['is-armed', 'is-suited'].every((name) => el.classList.contains(name)) && [...el.querySelectorAll('img')].every((img) => !/evan-blocks/.test(img.currentSrc)), 20000);
+      await tab.setViewportSize({ width: 1440, height: 900 });
+      back = await inPage('one picture of it in a wide window again', (el) => el.querySelectorAll('canvas').length <= 1 && el.classList.contains('is-suited')
+        && [...el.querySelectorAll('img')].every((img) => /evan-blocks/.test(img.currentSrc)), 20000);
+    }
+    const pass = !errors.length && !missed.length && started && away === 0 && whole.armour === 1 && whole.pitch >= 5 && after === 0 && drew && short && back;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} contact blocks at work: started ${started}, frames drawn off screen ${away}, least armour once whole ${whole.armour}, blocks of ${whole.pitch.toFixed(1)}px, canvas drawn ${drew}, frames in 3s once whole ${after}, stills in a short window ${short}, back in a wide one ${back}, never came: ${missed.join(', ') || 'none'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
