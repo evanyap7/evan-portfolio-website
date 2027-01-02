@@ -84,7 +84,7 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    head over the foot of the letters. Its own edges cut the suit off at the
    sides, so those fade into the ground. */
 .hero__figure { grid-area: 3 / 1 / 5 / -1; z-index: 2; align-self: stretch; justify-self: center; height: auto; min-height: min(300px, 70svh); aspect-ratio: 880 / 1000; margin: calc(var(--name) * -0.3) 0 calc(-1 * var(--pad)); }
-.hero__portrait, .hero__helmet, .hero__ink { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.hero__portrait, .hero__helmet, .hero__ink, .hero__blocks { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; user-select: none; pointer-events: none; }
 .hero__portrait { --side: 13%; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent); }
 /* On the light ground a long fade reads as a smear, so only the cut edge softens. */
 :root[data-theme="light"] .hero__portrait { --side: 4%; }
@@ -94,13 +94,20 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
    in the same box (helmet.js adds it, with is-ink on the figure) draws that
    picture through liquid ink that follows the pointer, and the picture itself
    then stays out of sight. Where the ink cannot run, the picture shows
-   through a circle instead (helmet.js sets where and how wide). */
-.hero__helmet, .hero__ink { left: -15%; width: 140%; top: -12%; height: 112%; }
+   through a circle instead (helmet.js sets where and how wide). On a wide
+   screen with a graphics card the canvas there draws the portrait and the suit
+   both, as live blocks (is-blocks on the figure). It fades in over the two
+   pictures, which step out of sight once it is whole and are back at once when
+   it goes. */
+.hero__helmet, .hero__ink, .hero__blocks { left: -15%; width: 140%; top: -12%; height: 112%; }
 .hero__helmet { opacity: 0; transition: opacity 0.35s ease;
   -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent);
   mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent); }
 .hero__figure.is-revealing .hero__helmet { opacity: 1; transition-duration: 0.15s; }
 .hero__figure.is-ink .hero__helmet { opacity: 0; }
+.hero__blocks { opacity: 0; transition: opacity 0.3s ease; }
+.hero__figure.is-blocks .hero__blocks { opacity: 1; }
+.hero__figure.is-blocks :is(.hero__portrait, .hero__helmet) { opacity: 0; transition: opacity 0s 0.3s; }
 /* Each of the two pictures has a second source, for a wide screen. */
 .hero__figure > picture { display: contents; }
 
@@ -127,10 +134,10 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   /* One mask for every layer. --x and --y are how far a layer's box starts
      outside the figure's. The foot's fade holds everywhere; the sides' holds
      only under the band above those words. */
-  html:not(.blocks-off) :is(.hero__portrait, .hero__helmet, .hero__ink) { --x: 0px; --y: 0px;
+  html:not(.blocks-off) :is(.hero__portrait, .hero__helmet, .hero__ink, .hero__blocks) { --x: 0px; --y: 0px;
     --fade: linear-gradient(#000 calc(var(--y) + var(--sink)), rgb(0 0 0 / 0.45) calc(var(--y) + var(--low)), transparent calc(var(--y) + var(--gone))), linear-gradient(#000 calc(var(--y) + var(--fade-top) - 90px), transparent calc(var(--y) + var(--fade-top) + 10px)), linear-gradient(90deg, transparent calc(var(--x) + var(--fade-left)), #000 calc(var(--x) + min(var(--fade-left) + 130px, var(--wide) * 0.3557)), #000 calc(var(--x) + max(var(--fade-right) - 104px, var(--wide) * 0.6864)), transparent calc(var(--x) + var(--fade-right)));
     -webkit-mask: var(--fade); -webkit-mask-composite: source-in, source-over, source-over; mask: var(--fade); mask-composite: intersect, add, add; }
-  html:not(.blocks-off) :is(.hero__helmet, .hero__ink) { --x: calc(var(--wide) * 0.15); --y: calc(var(--tall) * 0.12); }
+  html:not(.blocks-off) :is(.hero__helmet, .hero__ink, .hero__blocks) { --x: calc(var(--wide) * 0.15); --y: calc(var(--tall) * 0.12); }
   html:not(.blocks-off) .hero__helmet {
     -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), var(--fade); -webkit-mask-composite: source-in, source-in, source-over, source-over;
     mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), var(--fade); mask-composite: intersect, intersect, add, add; }

@@ -76,6 +76,16 @@ const canInk = (win) => {
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
   return able;
 };
+// Whether the hero shows its live blocks here: the wide layout, and a graphics
+// card to draw them (the same test as js/capable.js makes).
+const canBlocks = (win) => {
+  if (win.innerWidth < WIDE || win.innerHeight < 700) return false;
+  const gl = win.document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  const drawer = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'software';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(drawer);
+};
 // The game's window has shut and the page is let go. Chrome sends a dialog's
 // `close` on the next frame, and the hero brings itself into view a frame
 // after it has focus (js/deck.js), so this waits for frames too.
@@ -1000,9 +1010,11 @@ export async function discovery(win) {
 // of sight until a pointer is over the hero or a finger taps the portrait.
 // Then it shows only where there is ink: a liquid trail behind the pointer,
 // drawn in a canvas over the suit (js/ink.js), which drains by itself. Where
-// the ink cannot run, it shows through a circle at that spot instead. Both are
-// right, so the checks hold whichever one this browser got, and say which.
-export async function hero(win) {
+// the ink cannot run, it shows through a circle at that spot instead. On the wide
+// layout, with a graphics card for it, the portrait is live blocks (js/blocks.js)
+// and those under the pointer turn to armour. All three are right, each in its
+// place, so the checks hold whichever one this browser got, and say which.
+export async function hero(win, frame) {
   const doc = win.document;
   const root = doc.documentElement;
   const ready = await until(() => root.classList.contains('lab-ready'), 6000);
@@ -1016,11 +1028,19 @@ export async function hero(win) {
   const opacity = () => Number(win.getComputedStyle(helmet).opacity);
   const leave = () => top.dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
   const inked = () => figure.classList.contains('is-ink');
+  const blocky = () => figure.classList.contains('is-blocks');
+  const mode = () => (blocky() ? 'blocks' : inked() ? 'ink' : 'circle');
   const inkAt = (px, py) => figure.inkAt?.(px, py) ?? NaN;
   // The ink's script is fetched once the page has settled, so it gets its
-  // chance first, unless this browser has nothing to run it on.
+  // chance first, unless this browser has nothing to run it on. So do the blocks.
+  const solid = canBlocks(win);
   const able = inked() || canInk(win);
-  if (able) await untilDrawn(win, inked, 8000, 60, 30000);
+  if (solid) await untilDrawn(win, blocky, 20000, 60, 30000);
+  else if (able) await untilDrawn(win, inked, 8000, 60, 30000);
+  const count = (kind) => figure.querySelectorAll(`canvas.hero__${kind}`).length;
+  const through = (detail) => result('hero: the suit shows through blocks, through ink, or through a circle where neither can run',
+    solid ? blocky() && count('blocks') === 1 && count('ink') === 0 && figure.querySelector('canvas.hero__blocks').getAttribute('aria-hidden') === 'true' : !blocky(),
+    solid ? `${detail}, where there is a graphics card for the blocks: ${count('blocks')} canvases of blocks, ${count('ink')} of ink` : detail);
   // The ink takes about 2.5 s to drain, and this check waits for that three
   // or four times at every size. It drains the same way here, only sooner.
   const tuning = figure.inkParams;
@@ -1061,7 +1081,7 @@ export async function hero(win) {
     const tapped = revealing();
     const tapClosed = await until(() => !revealing(), 2500);
     return [
-      result('hero: the suit shows through ink, or a circle where ink cannot run', true, able ? 'circle: the ink did not start' : 'circle: no WebGL2 float buffer here'),
+      through(able ? 'circle: the ink did not start' : 'circle: no WebGL2 float buffer here'),
       result('hero: the suit is out of sight at rest', rest, `opacity ${restOpacity}`),
       result('hero: the suit only shows through a circle', masked),
       result('hero: a pointer over the hero uncovers it there', opened && placed, `opened ${opened}, at ${at()} of ${Math.round(x - b.left)}`),
@@ -1069,11 +1089,12 @@ export async function hero(win) {
       result('hero: a tap on the portrait uncovers it for a moment', tapped && tapClosed, `opened ${tapped}, closed ${tapClosed}`),
     ];
   };
-  const inInk = async () => {
+  // Ink and blocks each draw the suit in a canvas of their own over its box.
+  const inCanvas = async (kind) => {
     // What shows is read at the collar under the chin, where the suit is solid.
     const collar = a.top + a.height * 0.47;
     const drains = () => untilDrawn(win, () => !revealing(), 6000, 120);
-    const canvas = figure.querySelector('canvas.hero__ink');
+    const canvas = figure.querySelector(`canvas.hero__${kind}`);
     const c = canvas?.getBoundingClientRect();
     const over = Boolean(c) && ['left', 'right', 'top', 'bottom'].every((side) => Math.abs(c[side] - b[side]) <= 1);
     // On a page just opened the one sweep after load may still be to come. A
@@ -1113,24 +1134,24 @@ export async function hero(win) {
     const tapDrained = await drains();
     if (tuning) tuning.fade = fade;
     return [
-      result('hero: the suit shows through ink, or a circle where ink cannot run', true, 'ink'),
-      result('hero: the ink lies over the suit, hidden from readers and out of the way',
+      through(kind),
+      result(`hero: the ${kind === 'ink' ? 'ink lies' : 'blocks lie'} over the suit, hidden from readers and out of the way`,
         over && canvas.getAttribute('aria-hidden') === 'true' && win.getComputedStyle(canvas).pointerEvents === 'none',
-        c ? `ink ${Math.round(c.left)}–${Math.round(c.right)} by ${Math.round(c.top)}–${Math.round(c.bottom)}` : 'no canvas'),
-      result('hero: the suit is out of sight at rest', !rest.shows && rest.opacity === 0 && rest.ink === 0, `revealing ${rest.shows}, opacity ${rest.opacity}, ink ${rest.ink}`),
-      result('hero: the suit only shows through the ink', seen.every((value) => value === 0), `opacity ${Math.max(...seen)} under the ink`),
+        c ? `${kind} ${Math.round(c.left)}–${Math.round(c.right)} by ${Math.round(c.top)}–${Math.round(c.bottom)}` : 'no canvas'),
+      result('hero: the suit is out of sight at rest', !rest.shows && rest.opacity === 0 && rest.ink === 0, `revealing ${rest.shows}, opacity ${rest.opacity}, ${kind} ${rest.ink}`),
+      ...(kind === 'ink' ? [result('hero: the suit only shows through the ink', seen.every((value) => value === 0), `opacity ${Math.max(...seen)} under the ink`)] : []),
       result('hero: a pointer over the hero uncovers it there', opened && end > 0.5 && corner === 0 && chest === 0,
-        `opened ${opened}, ink ${end} at the pointer, ${corner} at the corner, ${chest} on the chest`),
-      result('hero: it hides again by itself when the pointer leaves', drained && after === 0, `drained ${drained}, ink ${after}`),
-      result('hero: a tap on the portrait uncovers it for a moment', tapped && blot > 0.5 && tapDrained, `opened ${tapped}, ink ${blot}, drained ${tapDrained}`),
+        `opened ${opened}, ${kind} ${end} at the pointer, ${corner} at the corner, ${chest} on the chest`),
+      result('hero: it hides again by itself when the pointer leaves', drained && after === 0, `drained ${drained}, ${kind} ${after}`),
+      result('hero: a tap on the portrait uncovers it for a moment', tapped && blot > 0.5 && tapDrained, `opened ${tapped}, ${kind} ${blot}, drained ${tapDrained}`),
     ];
   };
   // The ink may start late, or lose its context and hand back to the circle,
   // part way through; what was read then belongs to neither, so read it again.
   let suit;
-  for (let tries = 0, was = null; tries < 3 && was !== inked(); tries += 1) {
-    was = inked();
-    suit = was ? await inInk() : await inCircle();
+  for (let tries = 0, was = null; tries < 3 && was !== mode(); tries += 1) {
+    was = mode();
+    suit = was === 'circle' ? await inCircle() : await inCanvas(was);
   }
   // On a phone the hero is one screen: the pitch and both actions are there
   // without a scroll, and the two actions share a row down to 320 wide.
@@ -1217,6 +1238,8 @@ export async function hero(win) {
       return ctx.getImageData(Math.floor(u * size), Math.floor(v * size), 1, 1).data[3];
     });
   })();
+  // These change the page, so they come last.
+  const changes = blocky() ? await changeBlocks(win, frame) : [];
   return [
     ...phone,
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
@@ -1245,6 +1268,75 @@ export async function hero(win) {
     result('hero: the suit lies over the portrait, hidden from readers', same && helmet.getAttribute('aria-hidden') === 'true' && helmet.alt === '',
       `portrait ${Math.round(a.left)}–${Math.round(a.right)} by ${Math.round(a.top)}–${Math.round(a.bottom)}, suit ${Math.round(b.left)}–${Math.round(b.right)} by ${Math.round(b.top)}–${Math.round(b.bottom)}`),
     ...suit,
+    ...changes,
+  ];
+}
+
+// The live blocks when the page changes under them: the window made narrow and
+// wide again, then their graphics context lost. Made narrow and wide once more at
+// the end, so the checks after this one have live blocks too.
+async function changeBlocks(win, frame) {
+  const figure = win.document.querySelector('#top [data-helmet]');
+  const portrait = figure.querySelector('.hero__portrait');
+  const canvases = () => figure.querySelectorAll('canvas.hero__blocks');
+  const has = (name) => figure.classList.contains(name);
+  const state = () => ({ blocks: has('is-blocks'), canvases: canvases().length });
+  const bare = () => win.getComputedStyle(portrait).opacity === '1';
+  const { width, height } = frame;
+  const resize = (w, h) => {
+    frame.width = w;
+    frame.height = h;
+    return drawn(win);
+  };
+
+  const box = figure.getBoundingClientRect();
+  const live = figure.blocks.headRect();
+  const head = headOf(box);
+  const near = Math.max(3, box.width * 0.003);
+  const hidden = !bare() && win.getComputedStyle(figure.querySelector('.hero__helmet')).opacity === '0';
+
+  // The ink keeps the suit's picture it is given when it starts, and the two
+  // layouts have one each.
+  const inks = canInk(win);
+  const gl = win.WebGL2RenderingContext.prototype;
+  const { texImage2D } = gl;
+  let given = '';
+  gl.texImage2D = function note(...args) {
+    if (args.at(-1) instanceof win.HTMLImageElement) given = args.at(-1).currentSrc;
+    return texImage2D.apply(this, args);
+  };
+  await resize('900', '800');
+  await until(() => !has('is-blocks') && (!inks || has('is-ink')), 20000);
+  gl.texImage2D = texImage2D;
+  const narrow = { ...state(), photo: bare() && /evan-holo/.test(portrait.currentSrc), ink: inks ? given.split('/').pop() : 'cannot run' };
+
+  await resize(width, height);
+  await until(() => has('is-blocks'), 20000);
+  const wide = state();
+
+  let errors = 0;
+  const count = () => { errors += 1; };
+  for (const kind of ['error', 'unhandledrejection']) win.addEventListener(kind, count);
+  canvases()[0]?.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+  await until(() => !has('is-blocks'), 5000);
+  await drawn(win);
+  const spot = { bubbles: true, pointerType: 'mouse', clientX: head.left + head.width / 2, clientY: head.top + head.height / 2 };
+  figure.dispatchEvent(new win.PointerEvent('pointermove', spot));
+  await drawn(win);
+  const lost = { ...state(), still: bare(), revealing: has('is-revealing'), errors };
+  for (const kind of ['error', 'unhandledrejection']) win.removeEventListener(kind, count);
+  figure.closest('.hero').dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
+
+  await resize('900', '800');
+  await resize(width, height);
+  await until(() => has('is-blocks'), 20000);
+  return [
+    result('hero: the blocks draw where the still was', Math.abs(live.left - head.left) <= near && Math.abs(live.top - head.top) <= near && Math.abs(live.width - head.width) <= near, `${Math.round(live.left)}, ${Math.round(live.top)} against ${Math.round(head.left)}, ${Math.round(head.top)}`),
+    result('hero: while the blocks are live, both stills are out of sight', hidden),
+    result('hero: narrowed, the blocks give way to the photo and the ink', !narrow.blocks && narrow.canvases === 0, `is-blocks ${narrow.blocks}, ${narrow.canvases} canvases`),
+    result('hero: narrowed, the photo is back, and the ink has the suit that goes with it', narrow.photo && (!inks || /evan-suit-mk7-mask/.test(narrow.ink)), `photo ${narrow.photo}, ink ${narrow.ink}`),
+    result('hero: widened again, the blocks come back, once', wide.blocks && wide.canvases === 1, `is-blocks ${wide.blocks}, ${wide.canvases} canvases`),
+    result('hero: the graphics context lost, the still and the circle carry on', lost.still && !lost.blocks && lost.revealing && lost.errors === 0, `still ${lost.still}, is-blocks ${lost.blocks}, circle ${lost.revealing}, errors ${lost.errors}`),
   ];
 }
 
@@ -1268,7 +1360,7 @@ export async function heroStays(win) {
 // the higher of the two). `cut`: how far the fades reach into the head's width,
 // read from the masks as the browser draws them.
 const fadesOf = (win) => {
-  const [figure, pitch, awards, ...layers] = ['figure', 'lede', 'proof', 'portrait', 'helmet'].map((part) => win.document.querySelector(`#top .hero__${part}`));
+  const [figure, pitch, awards, ...layers] = ['figure', 'lede', 'proof', 'portrait', 'helmet', 'blocks'].map((part) => win.document.querySelector(`#top .hero__${part}`)).filter(Boolean);
   const [f, p, a] = [figure, pitch, awards].map((el) => el.getBoundingClientRect());
   const want = { left: p.right + 8 - f.left, right: a.left - 8 - f.left, top: Math.min(p.top, a.top) - f.top };
   const off = Object.entries(want).map(([side, px]) => Math.round(parseFloat(win.getComputedStyle(figure).getPropertyValue(`--fade-${side}`)) - px));
@@ -2315,7 +2407,8 @@ export async function heroEntrance(win) {
   const over = await until(() => !running(), 2500);
   const clean = parts.every((part) => {
     const style = win.getComputedStyle(part);
-    return style.opacity === '1' && style.clipPath === 'none' && (style.translate === 'none' || style.translate === '0px') && style.filter === 'none';
+    // Live blocks stand in for the portrait, which waits out of sight behind them.
+    return style.opacity === (part.closest('.is-blocks') ? '0' : '1') && style.clipPath === 'none' && (style.translate === 'none' || style.translate === '0px') && style.filter === 'none';
   });
   const pitch = win.getComputedStyle(doc.querySelector('#top .hero__lede'));
   const pitchIn = parseFloat(pitch.animationDelay) + parseFloat(pitch.animationDuration);
@@ -2343,7 +2436,8 @@ export function pageMorph(win) {
 // The pause motion button (js/pause.js): one beside every theme switch, each
 // at least 44px and clear of it. Pressed, it is remembered, every button says
 // so, and the loops stop; pressed again, they run. The snow is in Christmas,
-// so it is asked for here at the sizes `themes` uses too.
+// so it is asked for here at the sizes `themes` uses too. The hero's live blocks
+// stand still as well, but still turn where the pointer is.
 export async function pauseMotion(win) {
   const doc = win.document;
   const root = doc.documentElement;
@@ -2367,18 +2461,45 @@ export async function pauseMotion(win) {
   const looping = () => doc.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length;
   const snow = () => doc.querySelector('canvas.snow');
   const said = (value) => buttons.every((button) => button.getAttribute('aria-pressed') === value);
+  const figure = canBlocks(win) ? doc.querySelector('#top [data-helmet]') : null;
+  const frames = () => figure.blocks?.frames ?? NaN;
+  const resting = () => untilDrawn(win, () => !figure.classList.contains('is-revealing'), 6000, 120);
   try {
     if (full) {
       await pick('xmas');
       await until(snow, 6000);
     }
+    // Between two idle waves the blocks stand still anyway, so the button is
+    // pressed while one is crossing.
+    if (figure) await until(() => figure.blocks?.running && !figure.classList.contains('is-revealing'), 8000);
     inMenu.click();
     await wait(100);
     out.push(result('pause: pressed, it is remembered and every button says so', said('true') && win.localStorage.getItem('motion') === 'paused' && root.classList.contains('motion-paused'), String(win.localStorage.getItem('motion'))));
     out.push(result('pause: nothing on the page loops, and no snow falls', looping() === 0 && !snow(), `${looping()} looping, snow ${Boolean(snow())}`));
+    if (figure) {
+      const head = headOf(figure.getBoundingClientRect());
+      const [x, y] = [head.left + head.width / 2, head.top + head.height / 2];
+      const leave = () => doc.getElementById('top').dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      leave();
+      await resting();
+      const before = frames();
+      await wait(400);
+      const after = frames();
+      figure.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y }));
+      await drawn(win);
+      const turned = figure.inkAt?.(x, y) ?? NaN;
+      leave();
+      await resting();
+      out.push(result('pause: the blocks in the hero stand still, and turn only under the pointer', after === before && turned > 0.5, `${after - before} frames in 400 ms, ${turned} under the pointer`));
+    }
     inMenu.click();
     const again = !full || await until(() => snow() && looping() > 0, 6000);
     out.push(result('pause: pressed again, motion is back', again && said('false') && win.localStorage.getItem('motion') === null && !root.classList.contains('motion-paused'), `${looping()} looping`));
+    if (figure) {
+      await wait(300); // the frame drawn for the button itself
+      const before = frames();
+      out.push(result('pause: pressed again, the blocks move by themselves', await until(() => frames() > before, 8000), `from ${before} frames to ${frames()}`));
+    }
   } finally {
     win.localStorage.removeItem('motion');
     if (full) await pick('dark');

@@ -99,7 +99,7 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
   const turn = { yaw: 0, pitch: 0 };
   let spread = null;    // the armour spreading by itself, from arm()
   let whole = false;    // whole armour, held until leave()
-  let showing = false;  // any armour at all
+  let showing = false;  // any armour at all, or a pointer come that may form some
   let wave = -1;
   let paused = false;
   let stopped = false;
@@ -328,9 +328,11 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
   waitForWave();
 
   return {
-    // The pointer is here: armour forms around it. `size` widens the circle.
+    // The pointer is here: armour forms around it. `size` widens the circle. Where
+    // it is near no block, nothing forms, and that is told through onRest as well.
     point(x, y, size = 1) {
       Object.assign(pointer, { on: true, x, y, size });
+      showing = true;
       wake();
     },
     // The pointer has gone: all armour recedes, whole or not.

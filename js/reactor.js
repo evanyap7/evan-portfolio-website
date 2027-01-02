@@ -7,6 +7,7 @@
 // to fire a pulse; drag it to spin it; with a mouse it also turns to face
 // the pointer.
 
+import { capable } from './capable.js';
 import { isPaused, onMotion } from './pause.js';
 import { quiet } from './quiet.js';
 
@@ -21,29 +22,6 @@ const NUDGES = 2;
 const NUDGE_MS = 7000;
 
 const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
-
-// Whether this browser would draw the model on a graphics card. In software,
-// building the model stalls the page for seconds and it then draws a few
-// frames a second, which starves everything else on the page; the still is
-// the better reactor there. Two questions, because browsers differ: a
-// context asked for "without a major performance caveat" is refused by some
-// when they could only draw in software, and the rest name a software
-// renderer when asked what is drawing.
-const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-
-function capable() {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    // The probe's context is handed straight back: a page gets only so many.
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return !SOFTWARE.test(renderer);
-  } catch {
-    return false;
-  }
-}
 
 export function initReactor() {
   const root = document.querySelector('[data-reactor]');

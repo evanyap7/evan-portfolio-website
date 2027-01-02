@@ -160,7 +160,8 @@ try {
   // The hero's ink failing to load: a real mouse on the portrait shows the
   // suit through the CSS circle, with no canvas over it and no error on the
   // page. The page asks for the ink in an idle moment after load, so wait for
-  // that; it must have asked and been refused, or this proves nothing.
+  // that; it must have asked and been refused, or this proves nothing. At this
+  // size the portrait's blocks would come instead of the ink, so they are off.
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
@@ -173,7 +174,7 @@ try {
       return route.abort();
     });
     const refused = tab.waitForEvent('requestfailed', { predicate: (request) => request.url().endsWith('/js/ink.js'), timeout: 25000 }).catch(() => {});
-    await tab.goto(`http://localhost:${PORT}/`);
+    await tab.goto(`http://localhost:${PORT}/?blocks=off`);
     await refused;
     const face = await tab.locator('#top .hero__portrait').boundingBox();
     const x = face.x + face.width * 0.5;
@@ -201,17 +202,59 @@ try {
     if (!pass && code === 0) code = 1;
     await context.close();
   }
+  // The same for the portrait's blocks: their script refused, then the pictures
+  // they are made from. The still stays, and the suit shows through the circle.
+  for (const [part, files] of [['blocks', '**/js/blocks.js'], ['layers', '**/img/blocks/*']]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    let blocked = false;
+    await tab.route(files, (route) => {
+      blocked = true;
+      return route.abort();
+    });
+    const refused = tab.waitForEvent('requestfailed', { predicate: (request) => /\/js\/blocks\.js$|\/img\/blocks\//.test(request.url()), timeout: 25000 }).then(() => true, () => false);
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const failed = await refused;
+    const face = await tab.locator('#top .hero__portrait').boundingBox();
+    const x = face.x + face.width * 0.5;
+    const y = face.y + face.height * 0.25;
+    await tab.mouse.move(x - 60, y + 40);
+    await tab.mouse.move(x, y, { steps: 4 });
+    await tab.waitForFunction(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.9, null, { timeout: 10000 }).catch(() => {});
+    const state = await tab.evaluate(() => {
+      const figure = document.querySelector('#top [data-helmet]');
+      const suit = getComputedStyle(figure.querySelector('.hero__helmet'));
+      return {
+        revealing: figure.classList.contains('is-revealing'),
+        blocks: figure.classList.contains('is-blocks'),
+        canvas: [...document.querySelectorAll('.hero__blocks')].some((el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+        }),
+        opacity: Number(suit.opacity),
+        circle: (suit.maskImage || suit.webkitMaskImage || '').startsWith('radial-gradient('),
+      };
+    });
+    const pass = blocked && failed && state.revealing && !state.blocks && !state.canvas && state.opacity > 0.9 && state.circle && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero ${part} blocked, mouse on the portrait: asked for ${blocked}, refused ${failed}, revealing ${state.revealing}, in blocks ${state.blocks}, canvas shows ${state.canvas}, suit opacity ${state.opacity}, through the circle ${state.circle}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
   // The hero's ink at work: where the browser can draw to a float buffer the
   // engine must start, lay ink under a real mouse and drain by itself. The
   // checks in the page accept the circle wherever the ink did not start, so a
-  // broken engine passes them; this is the run that fails for it.
+  // broken engine passes them; this is the run that fails for it. The blocks are
+  // off, as they would come instead of the ink at this size.
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
     const tab = await context.newPage();
     const errors = [];
     tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
-    await tab.goto(`http://localhost:${PORT}/`);
+    await tab.goto(`http://localhost:${PORT}/?blocks=off`);
     const able = await tab.evaluate(() => {
       const gl = document.createElement('canvas').getContext('webgl2');
       return Boolean(gl && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')));
@@ -236,6 +279,94 @@ try {
     }
     const pass = !errors.length && (!able || (started && laid > 0.5 && rested));
     (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero ink at work: float buffer ${able}, engine started ${started}, ink under the mouse ${laid}, drained by itself ${rested}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // The portrait's blocks at work in the hero, whatever draws them: they must take
+  // over from the still, turn to armour under a real mouse and turn back by
+  // themselves once it is elsewhere. The words over them are measured then, and
+  // again in whole armour. CI has no graphics card, where the page's own checks
+  // accept the ink in place of the blocks, so this is the run that fails for them.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    const began = Date.now();
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const figure = '#top [data-helmet]';
+    const atRest = (selector) => !document.querySelector(selector).classList.contains('is-revealing');
+    const started = await tab.waitForSelector(`${figure}.is-blocks`, { timeout: 60000 }).then(() => true, () => false);
+    let laid = 0;
+    let rested = false;
+    let rest = { ratio: 0, at: 'not measured' };
+    let armour = rest;
+    if (started) {
+      const face = await tab.locator('#top .hero__portrait').boundingBox();
+      const x = face.x + face.width * 0.5;
+      const y = face.y + face.height * 0.25;
+      await tab.mouse.move(x - 120, y);
+      await tab.mouse.move(x, y, { steps: 8 });
+      // Armour forms on the next frame, which a software renderer takes its time over.
+      laid = await tab.waitForFunction(([selector, px, py]) => {
+        const at = document.querySelector(selector).inkAt?.(px, py) ?? 0;
+        return at > 0.5 && at;
+      }, [figure, x, y], { timeout: 10000 }).then((at) => at.jsonValue(), () => 0);
+      // Armour stays under a resting mouse, so the mouse goes to a top corner: the
+      // shoulders come within its reach at the bottom ones. Moving about there, it
+      // is near no block, and the portrait must still be said to be at rest.
+      const comesToRest = () => tab.waitForFunction(atRest, figure, { timeout: 30000 }).then(() => true, () => false);
+      await tab.mouse.move(1436, 4);
+      rested = await comesToRest();
+      await tab.mouse.move(1400, 12, { steps: 4 });
+      rested = (await comesToRest()) && rested;
+      await tab.waitForFunction(() => document.querySelector('#top').getAnimations({ subtree: true }).every((one) => one.playState !== 'running'), null, { timeout: 30000 }).catch(() => {});
+      rest = await wordsOverPortrait(tab);
+      await tab.evaluate((selector) => document.querySelector(selector).blocks.armed(), figure);
+      armour = await wordsOverPortrait(tab);
+    }
+    const pass = !errors.length && started && laid > 0.5 && rested && rest.ratio >= 4.5 && armour.ratio >= 4.5;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks at work: started ${started}, armour under the mouse ${laid}, back to rest by itself ${rested}, lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} in whole armour (${armour.at}), in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // A window made narrow, from the blocks and from the ink: the ink must be made
+  // anew there, from the suit's picture for that layout. That picture arrives late
+  // here, so an ink that does not wait for it is found out; in the page's own check
+  // it is at hand at once.
+  for (const [flag, before] of [['force', 'is-blocks'], ['off', 'is-ink']]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => {
+      localStorage.setItem('theme', 'dark');
+      const gl = WebGL2RenderingContext.prototype;
+      const { texImage2D } = gl;
+      window.given = [];
+      gl.texImage2D = function note(...args) {
+        if (args.at(-1) instanceof HTMLImageElement) window.given.push(args.at(-1).currentSrc.split('/').pop());
+        return texImage2D.apply(this, args);
+      };
+    });
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    let late = 0;
+    await tab.route('**/evan-suit-mk7-mask.webp', async (route) => {
+      late += 1;
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+      await route.continue().catch(() => {}); // the page may be gone by then
+    });
+    await tab.goto(`http://localhost:${PORT}/?blocks=${flag}`);
+    const figure = '#top [data-helmet]';
+    const started = await tab.waitForSelector(`${figure}.${before}`, { timeout: 60000 }).then(() => true, () => false);
+    await tab.evaluate(() => { window.given = []; });
+    await tab.setViewportSize({ width: 900, height: 800 });
+    const inked = await tab.waitForFunction((selector) => window.given.length && document.querySelector(selector).classList.contains('is-ink'), figure, { timeout: 30000 }).then(() => true, () => false);
+    const given = await tab.evaluate(() => window.given);
+    const pass = !errors.length && started && late > 0 && inked && given.length > 0 && given.every((name) => name === 'evan-suit-mk7-mask.webp');
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero narrowed, its picture late: ${before} first ${started}, picture held back ${late} time(s), ink made anew ${inked}, drawn from ${given.join(', ') || 'nothing'}, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
