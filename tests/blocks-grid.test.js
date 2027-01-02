@@ -1,6 +1,6 @@
 // The portrait's blocks (js/blocks-grid.js): which cells make a block and how
-// large it is, the blue of each brightness, how far the armour reaches, and the
-// four small layers the page loads.
+// large it is, the blue of each brightness, how far the armour reaches, the four
+// small layers the page loads, and the four still pictures of the result.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,6 +19,18 @@ const centre = (c) => ring(c.i + c.m / 2, c.j + c.m / 2);
 const pngSize = (file) => {
   const header = readFileSync(file);
   return { width: header.readUInt32BE(16), height: header.readUInt32BE(20) };
+};
+
+// A WebP says its size in its first chunk, in one of three ways: VP8X is a picture
+// with extras such as alpha, 'VP8 ' a plain lossy one and VP8L a lossless one.
+const webpSize = (file) => {
+  const bytes = readFileSync(file);
+  const kind = bytes.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
+  if (kind === 'VP8 ') return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
+  assert.equal(kind, 'VP8L', `${file} is not a WebP`);
+  const bits = bytes.readUInt32LE(21);
+  return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
 };
 
 test('no cell belongs to two blocks, and nearly every covered cell belongs to one', () => {
@@ -65,4 +77,13 @@ test('the shipped layers are 280 by 254 and weigh under 150 KB together', () => 
   const sizes = Object.values(LAYER_FILES).map((f) => ({ ...pngSize(f), bytes: statSync(f).size }));
   assert.ok(sizes.every((s) => s.width === 280 && s.height === 254));
   assert.ok(sizes.reduce((sum, s) => sum + s.bytes, 0) <= 150 * 1024);
+});
+
+test('the stills exist, keep their shape and stay within budget', () => {
+  const want = [['img/evan-blocks-v1-1100.webp', 1100, 1250, 120], ['img/evan-blocks-v1-2200.webp', 2200, 2500, 350],
+    ['img/evan-blocks-suit-v1-1540.webp', 1540, 1400, 150], ['img/evan-blocks-suit-v1-3080.webp', 3080, 2800, 450]];
+  for (const [file, width, height, kb] of want) {
+    assert.deepEqual(webpSize(file), { width, height }, file);
+    assert.ok(statSync(file).size <= kb * 1024, `${file} is over ${kb} KB`);
+  }
 });
