@@ -421,8 +421,10 @@ try {
   // The portrait's blocks at work in the hero, whatever draws them: they must take
   // over from the still, turn to armour under a real mouse and turn back by
   // themselves once it is elsewhere. The words over them are measured then, and
-  // again in whole armour. CI has no graphics card, where the page's own checks
-  // accept the ink in place of the blocks, so this is the run that fails for them.
+  // again in whole armour. Last, their canvas is lost: the stills are back with
+  // nothing left over them, and the circle answers the mouse. CI has no graphics
+  // card, where the page's own checks accept the ink in place of the blocks, so
+  // this is the run that fails for them.
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
@@ -438,6 +440,8 @@ try {
     let rested = false;
     let rest = { ratio: 0, at: 'not measured' };
     let armour = rest;
+    let stills = false;
+    let circle = false;
     if (started) {
       const face = await tab.locator('#top .hero__portrait').boundingBox();
       const x = face.x + face.width * 0.5;
@@ -461,9 +465,18 @@ try {
       rest = await wordsOverPortrait(tab);
       await tab.evaluate((selector) => document.querySelector(selector).blocks.armed(), figure);
       armour = await wordsOverPortrait(tab);
+      await tab.evaluate((selector) => document.querySelector(`${selector} .hero__blocks`).getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(), figure);
+      stills = await tab.waitForFunction((selector) => {
+        const el = document.querySelector(selector);
+        return !el.querySelector('canvas') && !el.classList.contains('is-blocks') && !el.classList.contains('is-revealing');
+      }, figure, { timeout: 10000 }).then(() => true, () => false);
+      await tab.mouse.move(x - 60, y + 40);
+      await tab.mouse.move(x, y, { steps: 4 });
+      circle = await tab.waitForFunction((selector) => document.querySelector(selector).classList.contains('is-revealing')
+        && Number(getComputedStyle(document.querySelector(`${selector} .hero__helmet`)).opacity) > 0.9, figure, { timeout: 10000 }).then(() => true, () => false);
     }
-    const pass = !errors.length && started && laid > 0.5 && rested && rest.ratio >= 4.5 && armour.ratio >= 4.5;
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks at work: started ${started}, armour under the mouse ${laid}, back to rest by itself ${rested}, lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} in whole armour (${armour.at}), in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    const pass = !errors.length && started && laid > 0.5 && rested && rest.ratio >= 4.5 && armour.ratio >= 4.5 && stills && circle;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks at work: started ${started}, armour under the mouse ${laid}, back to rest by itself ${rested}, lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} in whole armour (${armour.at}), stills back once the canvas was lost ${stills}, circle open under the mouse then ${circle}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
@@ -551,6 +564,8 @@ try {
   // it, as a browser that opens the new look in a circle takes its picture of it
   // next. Paused, nothing else draws; the second change is with motion back on.
   // Motion is off for the measuring, or Christmas's snow would be measured too.
+  // Every wait ends, and one that ended for want of what it waited for is named:
+  // a page has no time limit of its own, so the run would hang where it should fail.
   for (const [look, next, last] of [['dark', 'light', 'xmas'], ['light', 'xmas', 'dark'], ['xmas', 'dark', 'light']]) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript((theme) => { localStorage.setItem('theme', theme); localStorage.setItem('motion', 'paused'); }, look);
@@ -563,24 +578,32 @@ try {
     const started = await tab.waitForSelector(`${figure}.is-blocks`, { timeout: 60000 }).then(() => true, () => false);
     const measured = [];
     const changed = [];
+    const missed = [];
+    const inPage = (what, test) => tab.waitForFunction(test, null, { timeout: 30000 }).then(() => true, () => { missed.push(what); return false; });
     if (started) {
-      const landed = () => tab.waitForFunction(() => document.querySelector('#top').getAnimations({ subtree: true }).every((one) => one.playState !== 'running'), null, { timeout: 30000 }).catch(() => {});
-      const framed = () => tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }));
+      const landed = (pose) => inPage(`the end of the entrance ${pose}`, () => document.querySelector('#top').getAnimations({ subtree: true }).every((one) => one.playState !== 'running'));
+      const framed = async () => {
+        const came = await tab.evaluate(() => Promise.race([
+          new Promise((done) => { requestAnimationFrame(() => setTimeout(done, 0, true)); }),
+          new Promise((done) => { setTimeout(done, 20000, false); }),
+        ]));
+        if (!came) missed.push('a frame in the new window');
+      };
       const measure = async (pose) => {
         const { width, height } = tab.viewportSize();
         measured.push({ ...await wordsOverPortrait(tab), pose: `${pose} at ${width}×${height}` });
       };
-      await landed();
+      await landed('at first');
       await measure('at rest');
       await tab.setViewportSize({ width: 1024, height: 1366 });
       await framed();
-      await landed();
+      await landed('in a tall window');
       await measure('at rest');
       await tab.evaluate((selector) => document.querySelector(selector).blocks.armed(), figure);
       await measure('in armour');
       await tab.setViewportSize({ width: 1440, height: 900 });
       await framed();
-      await landed();
+      await landed('in armour');
       await measure('in armour');
 
       for (const to of [next, last]) {
@@ -588,18 +611,24 @@ try {
         // of its own. This observer comes after the page's, so it is told after it.
         const seen = await tab.evaluate(async ([selector, name]) => {
           const { blocks } = document.querySelector(selector);
-          const frame = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
+          const within = (ms, wait, otherwise) => Promise.race([wait, new Promise((done) => { setTimeout(done, ms, otherwise); })]);
+          const frame = () => within(5000, new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }));
           blocks.armed();
-          while (blocks.running) await frame();
+          const end = performance.now() + 20000;
+          while (blocks.running && performance.now() < end) await frame();
+          const rested = !blocks.running;
           const before = blocks.frames;
-          const drawn = await new Promise((done) => {
+          // -1 when the look was never changed.
+          const drawn = await within(20000, new Promise((done) => {
             new MutationObserver(() => done(blocks.frames - before)).observe(document.documentElement, { attributeFilter: ['data-theme'] });
             document.querySelector(`#top .box [data-theme-set="${name}"]`).click();
-          });
+          }), -1);
           await frame();
-          return { look: document.documentElement.dataset.theme, drawn, ground: blocks.ground, head: blocks.headRect() };
+          return { look: document.documentElement.dataset.theme, rested, drawn, ground: blocks.ground, head: blocks.headRect() };
         }, [figure, to]);
-        await tab.waitForFunction(() => !document.documentElement.classList.contains('theme-swap'), null, { timeout: 30000 }).catch(() => {});
+        if (!seen.rested) missed.push(`the blocks at rest before ${to}`);
+        if (seen.drawn < 0) missed.push(`the change to ${to}`);
+        await inPage(`the end of the change to ${to}`, () => !document.documentElement.classList.contains('theme-swap'));
         // The canvas alone: with the page behind it, the name's letters reach into
         // the head's place, and no photograph of it would ever be one colour.
         const alone = await tab.addStyleTag({ content: 'body, body * { visibility: hidden !important; } #top .hero__blocks { visibility: visible !important; }' });
@@ -610,8 +639,8 @@ try {
         if (to === next) await tab.evaluate(() => document.querySelector('#top .box [data-motion-toggle]').click());
       }
     }
-    const pass = !errors.length && started && measured.every(({ ratio }) => ratio >= 4.5) && changed.every((one) => one.pass);
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks in every look, ${look}: started ${started}, lowest contrast ${measured.map(({ ratio, at, pose }) => `${ratio.toFixed(2)} ${pose} (${at})`).join(', ') || 'not measured'}; ${changed.map((one) => `to ${one.look} ${one.how}: drawn with the change ${one.drawn}, ground ${one.ground}, head empty ${one.empty}`).join('; ') || 'never changed'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    const pass = !errors.length && !missed.length && started && measured.every(({ ratio }) => ratio >= 4.5) && changed.every((one) => one.pass);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks in every look, ${look}: started ${started}, lowest contrast ${measured.map(({ ratio, at, pose }) => `${ratio.toFixed(2)} ${pose} (${at})`).join(', ') || 'not measured'}; ${changed.map((one) => `to ${one.look} ${one.how}: drawn with the change ${one.drawn}, ground ${one.ground}, head empty ${one.empty}`).join('; ') || 'never changed'}, never came: ${missed.join(', ') || 'none'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }

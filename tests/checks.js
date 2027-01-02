@@ -1240,8 +1240,17 @@ export async function hero(win, frame) {
   })();
   // These change the page, so they come last.
   const changes = blocky() ? await changeBlocks(win, frame) : [];
+  // A narrow screen has the photo and the whole suit, and fetches nothing of the blocks.
+  const wide = win.innerWidth >= WIDE && win.innerHeight >= 700;
+  await until(() => wide || (portrait.currentSrc && helmet.currentSrc), 4000);
+  const used = [portrait, helmet].map((img) => img.currentSrc.split('/').pop());
+  const urls = [...win.performance.getEntriesByType('resource').map((entry) => entry.name), ...[...doc.images].map((img) => img.currentSrc)];
+  const blocksUsed = [...new Set(urls.filter((url) => /evan-blocks/.test(url)).map((url) => url.split('/').pop()))];
   return [
     ...phone,
+    result('hero: on a narrow screen the pictures are the photo and its suit, and none is of blocks',
+      wide || (used[0] === 'evan-holo.webp' && /^evan-suit-mk7-mask/.test(used[1]) && blocksUsed.length === 0),
+      `${used.join(', ')}; of blocks: ${blocksUsed.join(', ') || 'none'}`),
     result('hero: the suit\'s mask is closed over the face', cover.length === 3 && cover.every((alpha) => alpha >= 250), `alpha ${cover.join(', ') || 'not read'} of 255`),
     result('hero: four results, each a link to its project that names its event, the first two their project', lands, proof.map((link) => `${link.getAttribute('href')} ${link.textContent}`).join(' | ')),
     result('hero: every result shown has its event beside it, as many as the screen has room for', proofOn.length === room && events.length === room, `${proofOn.length} shown, ${events.length} with an event, room for ${room}`),
@@ -1327,9 +1336,12 @@ async function changeBlocks(win, frame) {
   for (const kind of ['error', 'unhandledrejection']) win.removeEventListener(kind, count);
   figure.closest('.hero').dispatchEvent(new win.PointerEvent('pointerleave', { pointerType: 'mouse' }));
 
+  // Widened only once the narrow layout has come, or the page may see no change.
   await resize('900', '800');
+  const away = await until(() => /evan-holo/.test(portrait.currentSrc) && (!inks || has('is-ink')), 20000);
   await resize(width, height);
   await until(() => has('is-blocks'), 20000);
+  const last = state();
   return [
     result('hero: the blocks draw where the still was', Math.abs(live.left - head.left) <= near && Math.abs(live.top - head.top) <= near && Math.abs(live.width - head.width) <= near, `${Math.round(live.left)}, ${Math.round(live.top)} against ${Math.round(head.left)}, ${Math.round(head.top)}`),
     result('hero: while the blocks are live, both stills are out of sight', hidden),
@@ -1337,6 +1349,7 @@ async function changeBlocks(win, frame) {
     result('hero: narrowed, the photo is back, and the ink has the suit that goes with it', narrow.photo && (!inks || /evan-suit-mk7-mask/.test(narrow.ink)), `photo ${narrow.photo}, ink ${narrow.ink}`),
     result('hero: widened again, the blocks come back, once', wide.blocks && wide.canvases === 1, `is-blocks ${wide.blocks}, ${wide.canvases} canvases`),
     result('hero: the graphics context lost, the still and the circle carry on', lost.still && !lost.blocks && lost.revealing && lost.errors === 0, `still ${lost.still}, is-blocks ${lost.blocks}, circle ${lost.revealing}, errors ${lost.errors}`),
+    result('hero: narrowed and widened after that, the blocks are back, once', away && last.blocks && last.canvases === 1, `narrow first ${away}, is-blocks ${last.blocks}, ${last.canvases} canvases`),
   ];
 }
 
@@ -2370,12 +2383,12 @@ export async function contactSuit(win) {
     const box = figure.blocks && figure.querySelector('.contact__blocks')?.getBoundingClientRect();
     return box ? figure.blocks.at(box.left + box.width * 0.485, box.top + box.height * 0.814) : 0;
   };
-  const suited = await untilDrawn(win, () => win.getComputedStyle(suit).getPropertyValue('--suit-k').trim() === '1' || armour() === 1, 10000, 30);
+  const begun = await untilDrawn(win, () => win.getComputedStyle(suit).getPropertyValue('--suit-k').trim() === '1' || armour() === 1, 10000, 30);
   const loaded = await until(() => [suit, portrait].every((img) => img.complete && img.naturalWidth > 0), 4000);
   const canvases = [...doc.querySelectorAll('.contact__blocks')];
   const live = figure.classList.contains('is-blocks');
   // The reactor is armoured first, so that is not yet the end of the drawing.
-  if (live) await untilDrawn(win, () => figure.classList.contains('is-suited'), 10000, 30);
+  const suited = begun && (!live || await untilDrawn(win, () => figure.classList.contains('is-suited'), 10000, 30));
   const before = figure.blocks?.frames;
   if (live) {
     const face = figure.getBoundingClientRect();
@@ -2409,7 +2422,7 @@ export async function contactSuit(win) {
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return [
-    result('contact ending: the suit is whole once it is on screen', suited && loaded, `suited ${suited}, loaded ${loaded}`),
+    result('contact ending: the suit is whole once it is on screen', suited && loaded, `begun ${begun}, whole ${suited}, loaded ${loaded}`),
     result('contact ending: on the sheet, clear of the words and links', s.left >= section.left - 1 && s.right <= section.right + 1 && hits.length === 0,
       `suit ${Math.round(s.left)}–${Math.round(s.right)} × ${Math.round(s.top)}–${Math.round(s.bottom)}, sheet ${Math.round(section.left)}–${Math.round(section.right)}; over: ${hits.join(', ') || 'none'}`),
     result('contact ending: a picture only, hidden from a screen reader', quiet),
@@ -2498,7 +2511,7 @@ export async function pauseMotion(win) {
     }
     // Between two idle waves the blocks stand still anyway, so the button is
     // pressed while one is crossing.
-    if (figure) await until(() => figure.blocks?.running && !figure.classList.contains('is-revealing'), 8000);
+    const crossing = figure && await until(() => figure.blocks?.running && !figure.classList.contains('is-revealing'), 8000);
     inMenu.click();
     await wait(100);
     out.push(result('pause: pressed, it is remembered and every button says so', said('true') && win.localStorage.getItem('motion') === 'paused' && root.classList.contains('motion-paused'), String(win.localStorage.getItem('motion'))));
@@ -2517,7 +2530,7 @@ export async function pauseMotion(win) {
       const turned = figure.inkAt?.(x, y) ?? NaN;
       leave();
       await resting();
-      out.push(result('pause: the blocks in the hero stand still, and turn only under the pointer', after === before && turned > 0.5, `${after - before} frames in 400 ms, ${turned} under the pointer`));
+      out.push(result('pause: the blocks in the hero stand still, and turn only under the pointer', crossing && after === before && turned > 0.5, `${crossing ? '' : 'no wave was crossing, '}${after - before} frames in 400 ms, ${turned} under the pointer`));
     }
     inMenu.click();
     const again = !full || await until(() => snow() && looping() > 0, 6000);
