@@ -8,8 +8,7 @@
        ?state=full the page is see-through, the relief faces front, and that one
        state is drawn once: the stills are photographed from it. -->
   <style>
-    body { margin: 0; background: #020409; }
-    body.still { background: none; }
+    body { margin: 0; }
     /* The canvas reaches past the figure, so the margins leave room for it. */
     #fig { position: relative; width: 1000px; height: 1136.4px; margin: 140px auto 20px; }
     #c { position: absolute; left: -15%; top: -12%; width: 140%; height: 112%; }
@@ -27,15 +26,16 @@
   <div id="fig"><canvas id="c"></canvas></div>
   <script type="module">
     import { createBlocks } from '../js/blocks.js';
+    import { TILE } from '../js/blocks-grid.js';
 
     const fig = document.getElementById('fig');
     const state = new URLSearchParams(location.search).get('state');
     const still = state === 'rest' || state === 'full';
-    document.body.classList.toggle('still', still);
+    if (!still) document.body.style.background = TILE;
     const blocks = await createBlocks({
       canvas: document.getElementById('c'),
       box: () => fig.getBoundingClientRect(),
-      ground: () => '#020409',
+      ground: () => TILE,
       turns: !still,
     });
     if (still) {

@@ -249,8 +249,9 @@ try {
       // destroy() gives the context up, and the canvas keeps the lost one.
       b.destroy();
       const { createBlocks } = await import('/js/blocks.js');
+      const { TILE } = await import('/js/blocks-grid.js');
       const canvas = document.getElementById('c');
-      const lost = await createBlocks({ canvas, box: () => canvas.getBoundingClientRect(), ground: () => '#020409' })
+      const lost = await createBlocks({ canvas, box: () => canvas.getBoundingClientRect(), ground: () => TILE })
         .then((scene) => (scene === null ? 'none' : 'one'), (error) => `an error (${error.message})`);
       return { crossing, receded, waves, lost };
     });
