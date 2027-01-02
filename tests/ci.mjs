@@ -2,6 +2,7 @@
 //   node tests/ci.mjs        (locally uses installed Chrome; in CI uses Playwright's Chromium)
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { TILE } from '../js/blocks-grid.js';
 import { MARKS } from '../js/marks.js';
 import { parseScope, scopeQuery } from './scope.js';
 
@@ -329,6 +330,78 @@ try {
     }
     const pass = !errors.length && started && laid > 0.5 && rested && rest.ratio >= 4.5 && armour.ratio >= 4.5;
     (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks at work: started ${started}, armour under the mouse ${laid}, back to rest by itself ${rested}, lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} in whole armour (${armour.at}), in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // The blocks in each look. The words over them are measured at rest and in whole
+  // armour, in the window most visitors have and in a tall one, where the words
+  // come closest to the face. Then the page's own switch changes the look with the
+  // armour showing. The blocks must be drawn again in the very task that changes
+  // it, as a browser that opens the new look in a circle takes its picture of it
+  // next. Paused, nothing else draws; the second change is with motion back on.
+  // Motion is off for the measuring, or Christmas's snow would be measured too.
+  for (const [look, next, last] of [['dark', 'light', 'xmas'], ['light', 'xmas', 'dark'], ['xmas', 'dark', 'light']]) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript((theme) => { localStorage.setItem('theme', theme); localStorage.setItem('motion', 'paused'); }, look);
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    const began = Date.now();
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const figure = '#top [data-helmet]';
+    const started = await tab.waitForSelector(`${figure}.is-blocks`, { timeout: 60000 }).then(() => true, () => false);
+    const measured = [];
+    const changed = [];
+    if (started) {
+      const landed = () => tab.waitForFunction(() => document.querySelector('#top').getAnimations({ subtree: true }).every((one) => one.playState !== 'running'), null, { timeout: 30000 }).catch(() => {});
+      const framed = () => tab.evaluate(() => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); }));
+      const measure = async (pose) => {
+        const { width, height } = tab.viewportSize();
+        measured.push({ ...await wordsOverPortrait(tab), pose: `${pose} at ${width}×${height}` });
+      };
+      await landed();
+      await measure('at rest');
+      await tab.setViewportSize({ width: 1024, height: 1366 });
+      await framed();
+      await landed();
+      await measure('at rest');
+      await tab.evaluate((selector) => document.querySelector(selector).blocks.armed(), figure);
+      await measure('in armour');
+      await tab.setViewportSize({ width: 1440, height: 900 });
+      await framed();
+      await landed();
+      await measure('in armour');
+
+      for (const to of [next, last]) {
+        // Pressed from the page, as a real mouse would turn the head and draw frames
+        // of its own. This observer comes after the page's, so it is told after it.
+        const seen = await tab.evaluate(async ([selector, name]) => {
+          const { blocks } = document.querySelector(selector);
+          const frame = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
+          blocks.armed();
+          while (blocks.running) await frame();
+          const before = blocks.frames;
+          const drawn = await new Promise((done) => {
+            new MutationObserver(() => done(blocks.frames - before)).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+            document.querySelector(`#top .box [data-theme-set="${name}"]`).click();
+          });
+          await frame();
+          return { look: document.documentElement.dataset.theme, drawn, ground: blocks.ground, head: blocks.headRect() };
+        }, [figure, to]);
+        await tab.waitForFunction(() => !document.documentElement.classList.contains('theme-swap'), null, { timeout: 30000 }).catch(() => {});
+        // The canvas alone: with the page behind it, the name's letters reach into
+        // the head's place, and no photograph of it would ever be one colour.
+        const alone = await tab.addStyleTag({ content: 'body, body * { visibility: hidden !important; } #top .hero__blocks { visibility: visible !important; }' });
+        const { left, top, width, height } = seen.head;
+        const empty = await blank(tab, await tab.screenshot({ clip: { x: left, y: top, width, height } }));
+        await alone.evaluate((style) => style.remove());
+        changed.push({ ...seen, empty, how: to === next ? 'paused' : 'moving', pass: seen.look === to && seen.drawn > 0 && seen.ground === TILE && !empty });
+        if (to === next) await tab.evaluate(() => document.querySelector('#top .box [data-motion-toggle]').click());
+      }
+    }
+    const pass = !errors.length && started && measured.every(({ ratio }) => ratio >= 4.5) && changed.every((one) => one.pass);
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero blocks in every look, ${look}: started ${started}, lowest contrast ${measured.map(({ ratio, at, pose }) => `${ratio.toFixed(2)} ${pose} (${at})`).join(', ') || 'not measured'}; ${changed.map((one) => `to ${one.look} ${one.how}: drawn with the change ${one.drawn}, ground ${one.ground}, head empty ${one.empty}`).join('; ') || 'never changed'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
