@@ -16,8 +16,12 @@ export const GRID = {
   person: { x: 30, y: 27, w: 200, h: 227 },
 };
 
+// The coverage above which a layer counts as being there: a cell when the layers
+// are made, a block when they are drawn.
+export const CUT = 0.3;
+
 // One pixel per cell. The colour layers carry coverage in their alpha: a cell is
-// covered where it is above 0.3. The depth layers are grey: white is near, and
+// covered where it is above CUT. The depth layers are grey: white is near, and
 // 0 is outside the figure.
 export const LAYER_FILES = {
   person: 'img/blocks/person-v1.png',

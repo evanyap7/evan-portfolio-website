@@ -12,9 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { constants, crc32, deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
-import { GRID, LAYER_FILES } from '../../js/blocks-grid.js';
-
-const COVERED = 0.3; // the mean alpha above which a cell is covered
+import { CUT, GRID, LAYER_FILES } from '../../js/blocks-grid.js';
 
 const layers = new URL('./layers/', import.meta.url);
 const root = new URL('../../', import.meta.url);
@@ -130,7 +128,7 @@ try {
 
 // A cell that a layer does not cover is left empty in it: the page draws nothing
 // there, and the faint fringe around the cut-out would only add weight.
-const covers = ({ color }, k) => color[k * 4 + 3] / 255 > COVERED;
+const covers = ({ color }, k) => color[k * 4 + 3] / 255 > CUT;
 for (const layer of [person, suit]) {
   for (let k = 0; k < GRID.cols * GRID.rows; k += 1) if (!covers(layer, k)) layer.color.fill(0, k * 4, k * 4 + 4);
 }

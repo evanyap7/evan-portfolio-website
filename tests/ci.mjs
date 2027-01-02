@@ -8,6 +8,17 @@ import { parseScope, scopeQuery } from './scope.js';
 const PORT = 4178;
 // --scope=reduced --slug=<slug> runs the updater's reduced browser gate; the default runs everything.
 const scope = parseScope(process.argv.slice(2));
+// Whether a screenshot is one flat colour: the ground, with nothing drawn on it.
+// The page reads it, as node has no way to open a PNG.
+const blank = (tab, shot) => tab.evaluate(async (src) => {
+  const image = Object.assign(new Image(), { src });
+  await image.decode();
+  const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0);
+  const pixels = new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+  return pixels.every((pixel) => pixel === pixels[0]);
+}, `data:image/png;base64,${shot.toString('base64')}`);
 const server = spawn('python3', ['tests/serve.py', String(PORT)], { stdio: 'ignore' });
 let code = 1;
 try {
@@ -174,6 +185,51 @@ try {
     }
     const pass = !errors.length && (!able || (started && laid > 0.5 && rested));
     (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero ink at work: float buffer ${able}, engine started ${started}, ink under the mouse ${laid}, drained by itself ${rested}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // The portrait's blocks on a page of their own: they must all be there at the
+  // right size, turn to armour under a pointer, turn back once it has gone, and
+  // hold still when paused. This page asks nothing of the graphics card first,
+  // so it is the run that draws the blocks' shaders in CI.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    const began = Date.now();
+    await tab.goto(`http://localhost:${PORT}/tests/blocks.html`);
+    await tab.waitForSelector('html[data-ready]', { timeout: 30000 }).catch(() => {});
+    const box = await tab.locator('#fig').boundingBox();
+    const face = { x: box.x + box.width * 0.52, y: box.y + box.height * 0.2 };
+    const state = await tab.evaluate(async ([x, y]) => {
+      const b = window.blocks;
+      if (!b) return null;
+      const frame = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); });
+      const rest = b.at(x, y);
+      const head = b.headRect();
+      b.point(x, y);
+      for (let n = 0; n < 40 && b.at(x, y) < 0.9; n += 1) await frame();
+      const laid = b.at(x, y);
+      b.leave();
+      for (let n = 0; n < 200 && b.at(x, y) > 0.05; n += 1) await frame();
+      const after = b.at(x, y);
+      b.pause(true);
+      await frame();
+      const still = b.frames;
+      await new Promise((done) => { setTimeout(done, 400); });
+      return { count: b.count, pitch: b.pitch, head, rest, laid, after, moved: b.frames - still };
+    }, [face.x, face.y]);
+    // Photographed rather than read from the canvas: this is what a visitor sees.
+    const empty = !state || await blank(tab, await tab.screenshot({
+      clip: { x: state.head.left, y: state.head.top, width: state.head.width, height: state.head.height },
+    }));
+    const pass = !errors.length && state && state.count >= 9000 && state.count <= 12000
+      && Math.abs(state.pitch - 5) < 0.2 && Math.abs(state.head.width - 330.7) < 2
+      && state.rest === 0 && state.laid >= 0.9 && state.after <= 0.05 && state.moved === 0 && !empty;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} blocks at work, on their own page: ${state ? `${state.count} blocks of ${state.pitch.toFixed(2)} px, head ${state.head.width.toFixed(1)} px wide, armour ${state.rest} at rest, ${state.laid.toFixed(2)} under the pointer, ${state.after.toFixed(2)} once it had gone, ${state.moved} frames while paused, head blank ${empty}` : 'no blocks'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
