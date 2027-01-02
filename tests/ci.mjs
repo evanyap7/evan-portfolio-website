@@ -19,6 +19,58 @@ const blank = (tab, shot) => tab.evaluate(async (src) => {
   const pixels = new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
   return pixels.every((pixel) => pixel === pixels[0]);
 }, `data:image/png;base64,${shot.toString('base64')}`);
+// The lowest contrast between the hero's words and anything behind them, and
+// the words it was found at. The texts are hidden together (the pitch's box
+// reaches under the pills), the place each stood is photographed, and every
+// pixel there is set against every colour the text has, so this holds for pale
+// words on a dark ground and for dark ones on a pale. A text's own background (a
+// filled pill's, a link's under the mouse) is hidden with it, so that is laid
+// back over the pixels.
+const wordsOverPortrait = async (tab) => {
+  const words = tab.locator('#top :is(.hero__lede, .hero__more .pill, .hero__proof a)');
+  const looks = await words.evaluateAll((all) => {
+    const seen = all.filter((el) => el.getBoundingClientRect().width > 0).map((el) => {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const colours = new Set();
+      while (walk.nextNode()) {
+        const from = walk.currentNode.parentElement;
+        if (walk.currentNode.data.trim() && from.getBoundingClientRect().width > 1) colours.add(getComputedStyle(from).color);
+      }
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return { clip: { x, y, width, height }, colours: [...colours], ground: getComputedStyle(el).backgroundColor, at: el.textContent.trim().slice(0, 24) };
+    });
+    all.forEach((el) => { el.style.visibility = 'hidden'; });
+    return seen;
+  });
+  let lowest = { ratio: 0, at: 'no words' };
+  for (const { clip, colours, ground, at } of looks) {
+    const shot = await tab.screenshot({ clip });
+    const ratio = await tab.evaluate(async ([src, inks, own]) => {
+      const image = Object.assign(new Image(), { src });
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const fill = (colour) => { context.fillStyle = colour; context.fillRect(0, 0, canvas.width, canvas.height); };
+      const light = (data, i) => [0.2126, 0.7152, 0.0722].reduce((sum, share, k) => {
+        const c = data[i + k] / 255;
+        return sum + share * (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      const lights = inks.map((colour) => { fill(colour); return light(context.getImageData(0, 0, 1, 1).data, 0); });
+      context.drawImage(image, 0, 0);
+      fill(own);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let least = Infinity;
+      for (let i = 0; i < data.length; i += 4) {
+        const behind = light(data, i);
+        for (const ink of lights) least = Math.min(least, (Math.max(ink, behind) + 0.05) / (Math.min(ink, behind) + 0.05));
+      }
+      return least;
+    }, [`data:image/png;base64,${shot.toString('base64')}`, colours, ground]);
+    if (lowest.ratio === 0 || ratio < lowest.ratio) lowest = { ratio, at };
+  }
+  await words.evaluateAll((all) => all.forEach((el) => { el.style.visibility = ''; }));
+  return lowest;
+};
 const server = spawn('python3', ['tests/serve.py', String(PORT)], { stdio: 'ignore' });
 let code = 1;
 try {
@@ -28,9 +80,8 @@ try {
   // IntersectionObserver inside a frame only sees the part of it that is on
   // screen. The default 1280×720 hides the lower half of the 1024×1366 frame,
   // so titles scrolled to its centre never counted as seen. The viewport must
-  // be at least as large as the biggest frame in tests/run.js (1920×1080 and
-  // 1024×1366).
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1400 } });
+  // be at least as large as the biggest frame in tests/run.js (2560×1440).
+  const page = await browser.newPage({ viewport: { width: 2560, height: 1440 } });
   // A failed request (a script the server dropped, say) stops a page's modules
   // from running and shows up as an unrelated check failing, so name them.
   const failedRequests = [];
@@ -189,6 +240,35 @@ try {
     await context.close();
   }
 
+  // The hero's words against the blocks behind them: at rest, and again with a
+  // real mouse resting on the first award, where the suit's circle then shows
+  // armour. The ink is kept away, as it drains by itself under a resting mouse
+  // and would leave no armour to measure, and motion is paused, so the suit's
+  // own sweep cannot come in the middle of the measure at rest.
+  for (const [width, height] of [[1440, 900], [1024, 700]]) {
+    const context = await browser.newContext({ viewport: { width, height } });
+    await context.addInitScript(() => { localStorage.setItem('theme', 'dark'); localStorage.setItem('motion', 'paused'); });
+    const tab = await context.newPage();
+    await tab.route('**/js/ink.js', (route) => route.abort());
+    await tab.goto(`http://localhost:${PORT}/?blocks=off`);
+    const hero = (test) => tab.waitForFunction(test, null, { timeout: 30000 }).then(() => true, () => false);
+    const landed = await hero(() => ['.hero__portrait', '.hero__helmet', '.hero__lede'].map((part) => document.querySelector(`#top ${part}`))
+      .every((el) => el.complete !== false && el.getAnimations().length === 0));
+    const stills = await tab.evaluate(() => [...document.querySelectorAll('#top :is(.hero__portrait, .hero__helmet)')].map((img) => img.currentSrc.split('/').pop()));
+    const rest = await wordsOverPortrait(tab);
+    const award = await tab.locator('#top .hero__proof a').first().boundingBox();
+    const x = award.x + award.width / 2;
+    const y = award.y + award.height / 2;
+    await tab.mouse.move(x - 60, y);
+    await tab.mouse.move(x, y, { steps: 4 });
+    const open = await hero(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.99);
+    const armour = await wordsOverPortrait(tab);
+    const pass = landed && open && stills.length === 2 && stills.every((name) => name.startsWith('evan-blocks-')) && rest.ratio >= 4.5 && armour.ratio >= 4.5;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero words over the block stills, ${width}×${height}: lowest contrast ${rest.ratio.toFixed(2)} at rest (${rest.at}), ${armour.ratio.toFixed(2)} with the mouse on the first award (${armour.at}), circle open ${open}, entrance over ${landed}, pictures ${stills.join(' and ')}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
   // The portrait's blocks on a page of their own: they must all be there at the
   // right size, turn to armour under a pointer, turn back once it has gone, and
   // hold still when paused. The idle wave must outlive whole armour, and a canvas
@@ -289,7 +369,7 @@ try {
     });
     const tab = await context.newPage();
     // The suit's own picture arrives late, so the page's load does too.
-    if (slow) await tab.route('**/img/evan-suit-*', (route) => setTimeout(() => route.continue().catch(() => {}), 4800));
+    if (slow) await tab.route('**/img/evan-{suit,blocks-suit}-*', (route) => setTimeout(() => route.continue().catch(() => {}), 4800));
     await tab.goto(`http://localhost:${PORT}/`);
     await tab.waitForFunction(() => window.firstSeconds.suit !== null || performance.now() > window.firstSeconds.settled + 7000, null, { timeout: 40000 }).catch(() => {});
     const { settled, suit, liquid, sharp } = await tab.evaluate(() => window.firstSeconds);

@@ -101,6 +101,39 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent); }
 .hero__figure.is-revealing .hero__helmet { opacity: 1; transition-duration: 0.15s; }
 .hero__figure.is-ink .hero__helmet { opacity: 0; }
+/* Each of the two pictures has a second source, for a wide screen. */
+.hero__figure > picture { display: contents; }
+
+/* A wide screen takes both as pictures of blocks, and larger. --head is the
+   head's width, a third of the window or what its height has room for, and the
+   head is 0.3307 of the figure. The figure leaves the grid for it, so the rows
+   are as tall as they were and no word moves: it hangs from the name's row,
+   centred, with the top of the hair 41% of the way down the letters (the
+   title's own top margin, then 0.41 of a line 0.8 of its size tall), and the
+   window's foot crops it. html.blocks-off is the hero without any of this,
+   which the checks measure it against. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  html:not(.blocks-off) #top { --head: min(33vw, 36.7svh); overflow: clip; }
+  html:not(.blocks-off) .hero__figure { --wide: calc(var(--head) / 0.3307); --tall: calc(var(--wide) / 0.88); --down: calc(clamp(10px, 1.6vw, 24px) + var(--name) * 0.328 - var(--tall) * 0.006); position: absolute; grid-area: 2 / 1 / 3 / -1; align-self: start; justify-self: start; left: 50%; top: var(--down); translate: -50% 0; width: var(--wide); min-height: 0; margin: 0; }
+  /* The shoulders pass behind the pitch and the results, so they fade there.
+     From a little above the higher of the two down, nothing is left of
+     --fade-left or right of --fade-right (helmet.js sets the three from the
+     words themselves; these are close, for the first paint). From 80% of the
+     hero's height (the row above the name is 51px) the whole figure sinks, to
+     45% at the window's foot and to nothing short of its own, which a tall
+     window shows. */
+  html:not(.blocks-off) .hero__figure { --fade-left: calc(var(--wide) * 0.19); --fade-right: calc(var(--wide) * 0.75); --fade-top: calc(var(--tall) * 0.3); --gone: calc(var(--tall) - var(--wide) * 0.06); --sink: min(80svh - var(--pad) - 51px - var(--down), var(--gone) - 160px); --low: min(var(--sink) + 20svh, var(--sink) + (var(--gone) - var(--sink)) * 0.55); }
+  /* One mask for every layer. --x and --y are how far a layer's box starts
+     outside the figure's. The foot's fade holds everywhere; the sides' holds
+     only under the band above those words. */
+  html:not(.blocks-off) :is(.hero__portrait, .hero__helmet, .hero__ink) { --x: 0px; --y: 0px;
+    --fade: linear-gradient(#000 calc(var(--y) + var(--sink)), rgb(0 0 0 / 0.45) calc(var(--y) + var(--low)), transparent calc(var(--y) + var(--gone))), linear-gradient(#000 calc(var(--y) + var(--fade-top) - 90px), transparent calc(var(--y) + var(--fade-top) + 10px)), linear-gradient(90deg, transparent calc(var(--x) + var(--fade-left)), #000 calc(var(--x) + var(--fade-left) + 130px), #000 calc(var(--x) + var(--fade-right) - 104px), transparent calc(var(--x) + var(--fade-right)));
+    -webkit-mask: var(--fade); -webkit-mask-composite: source-in, source-over, source-over; mask: var(--fade); mask-composite: intersect, add, add; }
+  html:not(.blocks-off) :is(.hero__helmet, .hero__ink) { --x: calc(var(--wide) * 0.15); --y: calc(var(--tall) * 0.12); }
+  html:not(.blocks-off) .hero__helmet {
+    -webkit-mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), var(--fade); -webkit-mask-composite: source-in, source-in, source-over, source-over;
+    mask: radial-gradient(circle var(--r, 80px) at var(--mx, 48%) var(--my, 29%), #000 80%, transparent), var(--fade); mask-composite: intersect, intersect, add, add; }
+}
 
 /* The entrance, once per load: the name rises out of its own line a word at
    a time, the portrait settles in front of it, and the pitch fades in where it

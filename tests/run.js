@@ -11,7 +11,7 @@ const SIZES = [
 ];
 
 // Checks run on the main page at every size, in this order.
-const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'heroDates', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
+const ALL = ['structure', 'headings', 'removed', 'overflow', 'fonts', 'targets', 'palette', 'contrast', 'emDash', 'aboutSelf', 'opener', 'workCards', 'titles', 'pointerOnly', 'timeline', 'honours', 'navIndex', 'railResume', 'progress', 'menu', 'briefLink', 'copy', 'hero', 'heroStays', 'heroHead', 'heroCover','openerStage', 'pickerHits', 'picker', 'kitPick', 'finale', 'kitFrom', 'stageDemo', 'moreIndex', 'marketGame', 'briefWay', 'heroProfiles', 'heroDates', 'contactSuit', 'heroEntrance', 'themes', 'pauseMotion'];
 
 // The project pages and the case study, each checked at every size too.
 const PAGES = [
@@ -40,14 +40,16 @@ const EXTRA = [
   ...PAGES.flatMap((src) => SIZES.map(([width, height]) => ({ width, height, src, names: PAGE_CHECKS }))),
   ...SIZES.map(([width, height]) => ({ width, height, src: '/brief.html', names: BRIEF_CHECKS })),
   { width: 1280, height: 720, src: '/brief.html', names: ['brief'] },
-  // The home page where its summary pill is tightest (about 16px from the
-  // portrait), and the same width a little taller, where Summary at the top
-  // takes its place.
+  // The home page at the narrowest its summary pill shows (the row it starts
+  // ends about 136px from the head), and the same width a little taller, where
+  // Summary at the top takes its place.
   { width: 1280, height: 720, src: '/', names: ALL },
   { width: 1280, height: 800, src: '/', names: ALL },
   // The first screen in the windows most visitors have: a laptop's screen, the
   // same less a browser's own bars, and a phone with and without them.
   ...[[1440, 900], [1280, 593], [390, 844], [393, 659]].map(([width, height]) => ({ width, height, src: '/', names: ['overflow', 'targets', 'hero', 'briefWay', 'heroProfiles', 'heroDates'] })),
+  // A large desktop screen, where the hero's portrait is at its largest.
+  { width: 2560, height: 1440, src: '/', names: ['overflow', 'hero', 'heroStays', 'heroHead'] },
   { width: 1440, height: 800, src: '/', names: ['gate'] },
   { width: 393, height: 852, src: '/', names: ['gate'] },
   { width: 1440, height: 800, src: '/', names: ['gateWaits'] },

@@ -28,6 +28,21 @@ const shown = (el) => {
   const box = el.getBoundingClientRect();
   return box.width > 0 && box.height > 0;
 };
+// Where his head is in the portrait, as shares of the figure's box, and that
+// box for a figure on the page. The same for the cutout and its blocks.
+const HEAD = { x: 0.3557, y: 0.006, w: 0.3307, h: 0.409 };
+const headOf = (box) => {
+  const left = box.left + box.width * HEAD.x;
+  const top = box.top + box.height * HEAD.y;
+  const width = box.width * HEAD.w;
+  const height = box.height * HEAD.h;
+  return { left, top, width, height, right: left + width, bottom: top + height };
+};
+// What the hero's words keep clear of. On the wide layout that is the head, as
+// the shoulders fade out behind the words there; elsewhere the whole portrait.
+const portraitOf = (win) => (win.innerWidth >= WIDE && win.innerHeight >= 700
+  ? headOf(win.document.querySelector('#top .hero__figure').getBoundingClientRect())
+  : win.document.querySelector('#top .hero__portrait').getBoundingClientRect());
 const until = async (test, ms) => {
   for (let t = 0; t < ms && !test(); t += 100) await wait(100);
   return test();
@@ -1136,9 +1151,10 @@ export async function hero(win) {
   // project on the page and each naming its event where it can be read, the
   // first two their project and what it is as well. They
   // sit between the pitch and the actions on a narrow screen; on a wide one,
-  // under the name, right of the portrait's body and above the theme switch.
-  // A phone, or a tablet on its side, shows the first two, a short phone the
-  // first, and a phone too small for a line of it none.
+  // under the name, right of the portrait's body (16px from its head where the
+  // portrait is the large one) and above the theme switch. A phone, or a tablet
+  // on its side, shows the first two, a short phone the first, and a phone too
+  // small for a line of it none.
   const proof = [...doc.querySelectorAll('#top .hero__proof a')];
   const proofOn = proof.filter(shown).map((link) => link.getBoundingClientRect());
   const lands = proof.length === 4 && proof.every((link) => {
@@ -1159,8 +1175,8 @@ export async function hero(win) {
   const lede = doc.querySelector('#top .hero__lede').getBoundingClientRect();
   const row = [...doc.querySelectorAll('#top .hero__actions .pill')].map((pill) => pill.getBoundingClientRect().top);
   const swatch = doc.querySelector('#top .box > .theme');
-  const body = a.left + a.width * 0.87;
   const { innerWidth: across, innerHeight: down } = win;
+  const body = across >= WIDE && down >= 700 ? portraitOf(win).right + 16 : a.left + a.width * 0.87;
   const room = across >= WIDE ? 4
     : across >= 600 ? (down >= 900 ? 4 : 2)
       : across < 350 || down < 600 ? 0 : down < 700 ? 1 : 2;
@@ -1229,6 +1245,38 @@ export async function hero(win) {
     result('hero: the suit lies over the portrait, hidden from readers', same && helmet.getAttribute('aria-hidden') === 'true' && helmet.alt === '',
       `portrait ${Math.round(a.left)}–${Math.round(a.right)} by ${Math.round(a.top)}–${Math.round(a.bottom)}, suit ${Math.round(b.left)}–${Math.round(b.right)} by ${Math.round(b.top)}–${Math.round(b.bottom)}`),
     ...suit,
+  ];
+}
+
+// On the wide layout the portrait is larger; nothing else in the hero moves for it.
+export async function heroStays(win) {
+  if (win.innerWidth < WIDE || win.innerHeight < 700) return [];
+  const root = win.document.documentElement;
+  const parts = ['.box__role', '.box__nav', '.hero__actions', '.hero__title', '.hero__lede', '.hero__more', '.hero__proof'];
+  const boxes = () => parts.map((s) => win.document.querySelector(`#top ${s}`).getBoundingClientRect());
+  const now = boxes();
+  root.classList.add('blocks-off'); await drawn(win);
+  const before = boxes();
+  root.classList.remove('blocks-off'); await drawn(win);
+  const moved = parts.filter((_, i) => ['left', 'top', 'width', 'height'].some((k) => Math.abs(now[i][k] - before[i][k]) > 1));
+  return [result('hero: the larger portrait moves nothing else', moved.length === 0, moved.join(', ') || 'all in place')];
+}
+
+// The head is as wide as the window allows, inside the screen, and clear of every word and button.
+export async function heroHead(win) {
+  if (win.innerWidth < WIDE || win.innerHeight < 700) return [];
+  const doc = win.document;
+  const head = headOf(doc.querySelector('#top .hero__figure').getBoundingClientRect());
+  const want = Math.min(win.innerWidth * 0.33, win.innerHeight * 0.367);
+  const clear = (a, b) => a.right + 16 <= b.left || b.right + 16 <= a.left || a.bottom + 16 <= b.top || b.bottom + 16 <= a.top;
+  const texts = [...doc.querySelectorAll('#top .hero__lede, #top .hero__more .pill, #top .hero__proof a, #top .hero__actions > *, #top .box__nav a, #top .box__role')].filter(shown);
+  const hits = texts.filter((el) => !clear(head, el.getBoundingClientRect())).map((el) => el.textContent.trim().slice(0, 20));
+  const name = doc.querySelector('#hero-title').getBoundingClientRect();
+  return [
+    result('hero: the head is the size the window allows', Math.abs(head.width - want) <= 6, `${Math.round(head.width)} wide, ${Math.round(want)} wanted`),
+    result('hero: the head is inside the window', head.left >= 0 && head.right <= win.innerWidth && head.top >= 0 && head.bottom <= win.innerHeight, `${Math.round(head.left)} to ${Math.round(head.right)} by ${Math.round(head.top)} to ${Math.round(head.bottom)}`),
+    result('hero: the head stands 16px clear of every word and button', hits.length === 0, hits.join(', ') || 'clear'),
+    result('hero: the top of the hair is part way down the name', head.top > name.top && head.top < name.bottom, `hair at ${Math.round(head.top)}, name ${Math.round(name.top)} to ${Math.round(name.bottom)}`),
   ];
 }
 
@@ -1824,7 +1872,8 @@ export async function marketGame(win) {
       ['pitch', doc.querySelector('#top .hero__lede')],
       ...[...doc.querySelectorAll('#top .hero__actions .pill, #top .hero__proof a, #top .theme, #top .theme-cycle, #top [data-motion-toggle]')].filter(shown).map((el) => [el.textContent.trim().slice(0, 16) || el.className, el]),
     ];
-    const hits = around.filter(([, el]) => !el || !clear(b, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what);
+    const boxOf = (el) => (el.matches('.hero__lede') ? words(el) : el.matches('.hero__portrait') ? portraitOf(win) : el.getBoundingClientRect());
+    const hits = around.filter(([, el]) => !el || !clear(b, boxOf(el))).map(([what]) => what);
     // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
     out.push(result('market: the hero’s play button shows, at least 44px tall and clear of the portrait, the pitch, the actions, the awards and the switches',
@@ -2520,10 +2569,12 @@ export async function briefWay(win) {
       ...[...doc.querySelectorAll('#top .hero__actions .pill, #top .hero__proof a')].filter(shown).map((el) => [named(el), el]),
       ...switches.map((el) => [named(el), el]),
     ];
-    const hits = p ? around.filter(([, el]) => !el || !clear(p, el.matches('.hero__lede') ? words(el) : el.getBoundingClientRect())).map(([what]) => what) : [];
-    // The portrait is the one that comes closest (36px at 1280 by 720), so
-    // each of the pair keeps at least 16px from its box, not merely off it.
-    const face = doc.querySelector('#top .hero__portrait')?.getBoundingClientRect();
+    const boxOf = (el) => (el.matches('.hero__lede') ? words(el) : el.matches('.hero__portrait') ? portraitOf(win) : el.getBoundingClientRect());
+    const hits = p ? around.filter(([, el]) => !el || !clear(p, boxOf(el))).map(([what]) => what) : [];
+    // The portrait is the one that comes closest, so each of the pair keeps at
+    // least 16px from it (from its head where the portrait is the large one),
+    // not merely off it.
+    const face = doc.querySelector('#top .hero__portrait') && portraitOf(win);
     const spare = p && b && face ? Math.min(...[p, b].map((a) => Math.max(face.left - a.right, a.left - face.right, face.top - a.bottom, a.top - face.bottom))) : -Infinity;
     // Ten around it (the portrait, the pitch, two actions, four awards and
     // two switches), so a renamed one cannot drop out of the count unseen.
@@ -2628,7 +2679,7 @@ export async function heroDates(win) {
   const range = doc.createRange();
   range.selectNodeContents(doc.querySelector('#top .hero__ask'));
   const words = range.getBoundingClientRect();
-  const face = doc.querySelector('#top .hero__portrait').getBoundingClientRect();
+  const face = portraitOf(win);
   const beside = win.innerWidth >= 1200 && win.innerWidth > win.innerHeight;
   return [
     result('hero: the pitch gives the graduation date, as the summary page does, before when he is free',

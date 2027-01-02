@@ -17,6 +17,8 @@ const HINT_TIME = 1500; // ms the sweep takes
 const TAP_TIME = 1300; // ms a tap keeps the circle open on a touch screen
 const TAP_SIZE = 2.4; // how much larger a tap's blot is than the ink under a mouse
 const FADE_TIME = 400; // ms the circle is given to fade out before the ink takes over (0.35s in css/editions.css)
+const WIDE = window.matchMedia('(min-width: 1024px) and (min-height: 700px)'); // the larger portrait, as in css/editions.css
+const MARGIN = 8; // px between the hero's words and where the larger portrait's shoulders start to show beside them
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const frameDrawn = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -38,6 +40,7 @@ export function initHelmet() {
   const helmet = figure?.querySelector('.hero__helmet');
   const hero = figure?.closest('.hero');
   if (!figure || !helmet || !hero) return;
+  const words = ['.hero__lede', '.hero__proof'].map((part) => hero.querySelector(part));
 
   let box = figure.getBoundingClientRect();
   let lift = 0; // how far the suit's top is above the figure's: it stands taller
@@ -59,7 +62,26 @@ export function initHelmet() {
     helmet.style.setProperty('--my', `${(at.y + lift - box.width * RISE).toFixed(1)}px`);
   };
 
+  // The larger portrait's shoulders pass behind the pitch and the results, and
+  // its mask clears them there: where, in px from the figure's left and top.
+  // Offsets, as the pitch may still be on its way in and the page scrolled; the
+  // figure is centred by a translate, which its own offset leaves out.
+  const clearWords = () => {
+    const [pitch, results] = words;
+    const left = figure.offsetLeft - figure.offsetWidth / 2;
+    const fade = {
+      '--fade-left': pitch.offsetLeft + pitch.offsetWidth + MARGIN - left,
+      '--fade-right': results.offsetLeft - MARGIN - left,
+      '--fade-top': Math.min(pitch.offsetTop, results.offsetTop) - figure.offsetTop,
+    };
+    for (const [name, px] of Object.entries(fade)) {
+      if (WIDE.matches) figure.style.setProperty(name, `${Math.round(px)}px`);
+      else figure.style.removeProperty(name);
+    }
+  };
+
   const size = () => {
+    clearWords();
     if (ink) {
       ink.resize();
       return;
@@ -221,7 +243,7 @@ export function initHelmet() {
     canvas = document.createElement('canvas');
     canvas.className = 'hero__ink';
     canvas.setAttribute('aria-hidden', 'true');
-    helmet.after(canvas);
+    figure.append(canvas);
     ink = createInk({ canvas, image: helmet, onRest: close, onLost: dropInk });
     if (!ink) {
       canvas.remove();
@@ -253,6 +275,10 @@ export function initHelmet() {
   size();
   paint();
   new ResizeObserver(size).observe(figure);
+  // Late type changes the words' size and not the figure's, and Christmas
+  // raises them off its snow by their padding.
+  const typeset = new ResizeObserver(clearWords);
+  words.forEach((part) => typeset.observe(part, { box: 'border-box' }));
   const begun = performance.now();
   settled().then(() => {
     const now = performance.now();
