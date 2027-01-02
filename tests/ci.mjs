@@ -20,6 +20,51 @@ const blank = (tab, shot) => tab.evaluate(async (src) => {
   const pixels = new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
   return pixels.every((pixel) => pixel === pixels[0]);
 }, `data:image/png;base64,${shot.toString('base64')}`);
+// What the hero's blocks cannot start without: a name, the files to refuse, and
+// how their requests are known.
+const BLOCKS_NEED = [
+  ['blocks', '**/js/blocks.js', /\/js\/blocks\.js$/],
+  ['layers', '**/img/blocks/*', /\/img\/blocks\//],
+  ['three.js', '**/npm/three@*/**', /\/npm\/three@/],
+];
+// Whether this browser can run the hero's ink, which draws to float buffers.
+const canInk = (tab) => tab.evaluate(() => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  return Boolean(gl && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')));
+});
+// How the hero stands once its blocks could not start: the ink has their place,
+// over the stills of the blocks, and lays the suit under a real mouse. Where this
+// browser cannot run the ink either, the circle shows it.
+const heroWithoutBlocks = async (tab) => {
+  const figure = '#top [data-helmet]';
+  const able = await canInk(tab);
+  const inked = able && await tab.waitForSelector(`${figure}.is-ink`, { timeout: 60000 }).then(() => true, () => false);
+  // The one stroke after load may be under way: let it drain first.
+  if (inked) await tab.waitForFunction((selector) => !document.querySelector(selector).classList.contains('is-revealing'), figure, { timeout: 30000 }).catch(() => {});
+  // The suit is read at the collar, under the chin, where it is solid.
+  const face = await tab.locator('#top .hero__portrait').boundingBox();
+  const x = face.x + face.width * 0.5;
+  const y = face.y + face.height * 0.45;
+  await tab.mouse.move(x - 120, y);
+  await tab.mouse.move(x, y, { steps: 8 });
+  if (!inked) await tab.waitForFunction(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.9, null, { timeout: 10000 }).catch(() => {});
+  const seen = await tab.evaluate(([selector, px, py]) => {
+    const el = document.querySelector(selector);
+    const suit = getComputedStyle(el.querySelector('.hero__helmet'));
+    return {
+      ink: el.classList.contains('is-ink') ? el.inkAt(px, py) : 0,
+      circle: !el.classList.contains('is-ink') && el.classList.contains('is-revealing') && Number(suit.opacity) > 0.9 && (suit.maskImage || suit.webkitMaskImage || '').startsWith('radial-gradient('),
+      blocks: el.classList.contains('is-blocks'),
+      canvases: [...el.querySelectorAll('canvas')].map((canvas) => canvas.className),
+      stills: /evan-blocks/.test(el.querySelector('.hero__portrait').currentSrc),
+    };
+  }, [figure, x, y]);
+  const suit = able ? inked && seen.ink > 0.5 && seen.canvases.join() === 'hero__ink' : seen.circle && !seen.canvases.length;
+  return {
+    pass: suit && !seen.blocks && seen.stills,
+    detail: `the suit shows through ${inked ? `the ink, ${seen.ink.toFixed(2)} under the mouse` : seen.circle ? 'the circle' : 'nothing'}${able ? '' : ' (no float buffer here for the ink)'}, in blocks ${seen.blocks}, canvases ${seen.canvases.join(' and ') || 'none'}, over the stills of the blocks ${seen.stills}`,
+  };
+};
 // The lowest contrast between the hero's words and anything behind them, and
 // the words it was found at. The texts are hidden together (the pitch's box
 // reaches under the pills), the place each stood is photographed, and every
@@ -204,8 +249,9 @@ try {
     await context.close();
   }
   // The same for the portrait's blocks: their script refused, then the pictures
-  // they are made from. The still stays, and the suit shows through the circle.
-  for (const [part, files] of [['blocks', '**/js/blocks.js'], ['layers', '**/img/blocks/*']]) {
+  // they are made from, then three.js. Blocks that cannot start give way to the
+  // ink, as on a wide screen without a graphics card.
+  for (const [part, files, theirs] of BLOCKS_NEED) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
     const tab = await context.newPage();
@@ -216,31 +262,77 @@ try {
       blocked = true;
       return route.abort();
     });
-    const refused = tab.waitForEvent('requestfailed', { predicate: (request) => /\/js\/blocks\.js$|\/img\/blocks\//.test(request.url()), timeout: 25000 }).then(() => true, () => false);
+    const refused = tab.waitForEvent('requestfailed', { predicate: (request) => theirs.test(request.url()), timeout: 25000 }).then(() => true, () => false);
     await tab.goto(`http://localhost:${PORT}/?blocks=force`);
     const failed = await refused;
-    const face = await tab.locator('#top .hero__portrait').boundingBox();
-    const x = face.x + face.width * 0.5;
-    const y = face.y + face.height * 0.25;
-    await tab.mouse.move(x - 60, y + 40);
-    await tab.mouse.move(x, y, { steps: 4 });
-    await tab.waitForFunction(() => Number(getComputedStyle(document.querySelector('#top .hero__helmet')).opacity) > 0.9, null, { timeout: 10000 }).catch(() => {});
-    const state = await tab.evaluate(() => {
-      const figure = document.querySelector('#top [data-helmet]');
-      const suit = getComputedStyle(figure.querySelector('.hero__helmet'));
-      return {
-        revealing: figure.classList.contains('is-revealing'),
-        blocks: figure.classList.contains('is-blocks'),
-        canvas: [...document.querySelectorAll('.hero__blocks')].some((el) => {
-          const box = el.getBoundingClientRect();
-          return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-        }),
-        opacity: Number(suit.opacity),
-        circle: (suit.maskImage || suit.webkitMaskImage || '').startsWith('radial-gradient('),
-      };
+    const hero = await heroWithoutBlocks(tab);
+    const pass = blocked && failed && hero.pass && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero ${part} blocked, mouse on the portrait: asked for ${blocked}, refused ${failed}, ${hero.detail}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+  // The blocks made, and their context lost while they still wait for the
+  // portrait to settle: they never took over, so the ink has their place too. The
+  // portrait is kept from settling, and the scene is made once it has given its
+  // canvas a size.
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => {
+      localStorage.setItem('theme', 'dark');
+      document.addEventListener('DOMContentLoaded', () => document.querySelector('#top .hero__portrait').animate([{ outlineOffset: '0px' }, { outlineOffset: '1px' }], 1e9));
     });
-    const pass = blocked && failed && state.revealing && !state.blocks && !state.canvas && state.opacity > 0.9 && state.circle && !errors.length;
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero ${part} blocked, mouse on the portrait: asked for ${blocked}, refused ${failed}, revealing ${state.revealing}, in blocks ${state.blocks}, canvas shows ${state.canvas}, suit opacity ${state.opacity}, through the circle ${state.circle}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const made = await tab.waitForFunction(() => {
+      const canvas = document.querySelector('#top .hero__blocks');
+      return canvas && canvas.width !== 300;
+    }, null, { timeout: 60000 }).then(() => true, () => false);
+    const lost = made && await tab.evaluate(() => {
+      const waiting = !document.querySelector('#top [data-helmet]').classList.contains('is-blocks');
+      document.querySelector('#top .hero__blocks').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+      return waiting;
+    });
+    const hero = await heroWithoutBlocks(tab);
+    const pass = lost && hero.pass && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero blocks lost before they took over, mouse on the portrait: made ${made}, lost while they waited ${lost}, ${hero.detail}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+  // And refused only once the window has been narrowed: the blocks that fail then
+  // were for a layout that has gone, so the narrow one's ink stays, and stays the
+  // only one.
+  for (const [part, files, theirs] of BLOCKS_NEED.filter(([name]) => name !== 'three.js')) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('theme', 'dark'));
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    let release = () => {};
+    const held = new Promise((resolve) => { release = resolve; });
+    await tab.route(files, async (route) => {
+      await held;
+      await route.abort();
+    });
+    const asked = tab.waitForRequest(theirs, { timeout: 25000 }).then(() => true, () => false);
+    await tab.goto(`http://localhost:${PORT}/?blocks=force`);
+    const waited = await asked;
+    const able = await canInk(tab);
+    await tab.setViewportSize({ width: 900, height: 800 });
+    const figure = '#top [data-helmet]';
+    const inked = able && await tab.waitForSelector(`${figure}.is-ink`, { timeout: 60000 }).then(() => true, () => false);
+    const refused = tab.waitForEvent('requestfailed', { predicate: (request) => theirs.test(request.url()), timeout: 25000 }).then(() => true, () => false);
+    release();
+    const failed = await refused;
+    // Time enough for a second ink, whose script and picture are here already.
+    const seen = await tab.evaluate(async (selector) => {
+      for (let n = 0; n < 60; n += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+      const el = document.querySelector(selector);
+      return { ink: el.classList.contains('is-ink'), blocks: el.classList.contains('is-blocks'), canvases: [...el.querySelectorAll('canvas')].map((canvas) => canvas.className), photo: /evan-holo/.test(el.querySelector('.hero__portrait').currentSrc) };
+    }, figure);
+    const pass = waited && failed && seen.ink === able && inked === able && !seen.blocks && seen.canvases.join() === (able ? 'hero__ink' : '') && seen.photo && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, hero ${part} blocked after the window was narrowed: asked for ${waited}, refused ${failed}, float buffer ${able}, in ink before ${inked} and after ${seen.ink}, in blocks ${seen.blocks}, canvases ${seen.canvases.join(' and ') || 'none'}, the photo ${seen.photo}, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
@@ -301,10 +393,7 @@ try {
     const errors = [];
     tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
     await tab.goto(`http://localhost:${PORT}/?blocks=off`);
-    const able = await tab.evaluate(() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      return Boolean(gl && (gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')));
-    });
+    const able = await canInk(tab);
     const figure = '#top [data-helmet]';
     const atRest = (selector) => !document.querySelector(selector).classList.contains('is-revealing');
     const started = await tab.waitForSelector(`${figure}.is-ink`, { timeout: 60000 }).then(() => true, () => false);
