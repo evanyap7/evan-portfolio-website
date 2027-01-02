@@ -3,10 +3,11 @@
 // dragged liquid ink: a canvas over the suit's box (js/ink.js) draws the
 // suit's picture through the ink, which drains by itself. On the wide layout
 // with a graphics card, the canvas there draws the portrait itself as live
-// blocks (js/blocks.js), and those near the pointer turn to armour. Until that
-// engine is ready, and wherever it cannot run, the suit shows through a circle
-// instead (a CSS mask on .hero__helmet) that follows the pointer. Without this
-// script it stays hidden.
+// blocks (js/blocks.js), and those near the pointer turn to armour. Blocks that
+// cannot start give way to the ink. Until one of the two is ready, where the ink
+// cannot run either, and once a canvas is lost, the suit shows through a circle
+// (a CSS mask on .hero__helmet) that follows the pointer. Without this script it
+// stays hidden.
 
 import { wantsBlocks } from './capable.js';
 import { isPaused, onMotion } from './pause.js';
@@ -245,8 +246,8 @@ export function initHelmet() {
     requestAnimationFrame(tick);
   };
 
-  // Back to the circle, and to the stills as they were: the engine could not be
-  // made, its context was lost, or the layout it was for has gone.
+  // Back to the circle, and to the stills as they were: the ink failed, the
+  // context of the engine at work was lost, or the layout it was for has gone.
   const drop = () => {
     starts += 1;
     clearTimeout(closeTimer); // a tap's, which would close a circle opened since
@@ -318,22 +319,23 @@ export function initHelmet() {
     figure.classList.add('is-ink');
   };
 
+  // Whether the blocks have taken over.
   const startBlocks = async (stale) => {
     const [{ createBlocks }, { TILE }] = await Promise.all([import('./blocks.js'), import('./blocks-grid.js')]);
-    if (stale()) return;
+    if (stale()) return false;
     addCanvas('hero__blocks');
-    const made = await createBlocks({ canvas, box: () => figure.getBoundingClientRect(), ground: () => TILE, onRest: close, onLost: drop });
+    let lost = false;
+    const onLost = () => {
+      lost = true;
+      if (blocks) drop(); // else they have not taken over yet, and the ink is tried
+    };
+    const made = await createBlocks({ canvas, box: () => figure.getBoundingClientRect(), ground: () => TILE, onRest: close, onLost });
     // A hint under way in the circle and the portrait's own entrance are left to
     // finish on the stills.
-    while (made && !stale() && (hinting || portrait.getAnimations().length)) await frameDrawn();
-    if (stale()) {
+    while (made && !lost && !stale() && (hinting || portrait.getAnimations().length)) await frameDrawn();
+    if (!made || lost || stale()) {
       made?.destroy();
-      return;
-    }
-    if (!made) {
-      canvas.remove();
-      canvas = null;
-      return;
+      return false;
     }
     blocks = made;
     cancelAnimationFrame(frame);
@@ -351,6 +353,7 @@ export function initHelmet() {
     figure.inkAt = blocks.at;
     figure.blocks = blocks;
     figure.classList.add('is-blocks');
+    return true;
   };
 
   // The blocks draw only while the hero can be seen.
@@ -370,9 +373,19 @@ export function initHelmet() {
     try {
       await settled();
       if (stale()) return;
-      await (wantsBlocks(WIDE.matches) ? startBlocks(stale) : startInk(stale));
+      if (wantsBlocks(WIDE.matches)) {
+        const live = await startBlocks(stale).catch(() => false);
+        if (live || stale()) return;
+        // No three.js, no layers or no context for them: nothing of theirs stays,
+        // and the ink starts as it does without a graphics card.
+        blocks?.destroy();
+        blocks = null;
+        canvas?.remove();
+        canvas = null;
+      }
+      await startInk(stale);
     } catch {
-      // No engine, no picture or no WebGL: the circle carries on, and there is
+      // No ink, no picture or no WebGL: the circle carries on, and there is
       // nothing for the visitor or the console to be told.
       if (canvas && !stale()) drop();
     }

@@ -133,14 +133,18 @@
         </p>
         <h1 class="hero__title" id="hero-title"><span class="hero__word">Evan</span> <span class="hero__word">Yap</span></h1>
         <!-- The portrait stands in front of the name. The suit lies over it,
-             with the mask closed over the face, and shows only through liquid
-             ink that follows the pointer (js/helmet.js adds the canvas,
-             js/ink.js draws it), or through a circle where the ink cannot
-             run, so it is never seen whole. It stands taller and wider than
+             with the mask closed over the face, and shows only near the
+             pointer. On a wide screen with a graphics card live blocks draw
+             the portrait, and those near the pointer turn to armour
+             (js/helmet.js adds the canvas, js/blocks.js draws it). Elsewhere,
+             and where the blocks cannot start, the suit shows through liquid
+             ink that follows the pointer (js/ink.js), or through a circle
+             where the ink cannot run either. It stands taller and wider than
              the portrait, by the helmet and the shoulders. The picture is a
              render of the Mark the Projects stage turns
-             (models/hall/mark-7.glb). A wide screen takes both as pictures
-             of blocks, framed alike (tools/blocks/stills.mjs). -->
+             (models/hall/mark-7.glb). A wide screen takes both as pictures of
+             blocks, framed alike (tools/blocks/stills.mjs), which stand there
+             until the live ones start. -->
         <div class="hero__figure" data-helmet>
           <picture>
             <source media="(min-width: 1024px) and (min-height: 700px)" type="image/webp" srcset="img/evan-blocks-v1-1100.webp 1100w, img/evan-blocks-v1-2200.webp 2200w" sizes="min(100vw, 111vh)">
