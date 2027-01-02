@@ -39,8 +39,8 @@ function readColor(color) {
   return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => value / 255);
 }
 
-// Resolves to null when WebGL2 is missing, a layer fails to load, or the context
-// cannot be made; the caller then keeps its still.
+// Resolves to null when WebGL2 is missing, a layer fails to load, the context is
+// lost, or the scene cannot be built on it; the caller then keeps its still.
 //   box     () => DOMRect, where the person's picture sits
 //   ground  () => string, a CSS colour for the tiles behind the gaps
 //   unit    the finest block's side, in cells
@@ -50,11 +50,19 @@ function readColor(color) {
 export async function createBlocks({ canvas, box, ground, unit = 1, turns = true, onRest = () => {}, onLost = () => {} }) {
   const layers = await readLayers().catch(() => null);
   const gl = layers && canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
-  if (!gl) return null;
+  // A canvas that has lost its context hands the same lost one over again.
+  if (!gl || gl.isContextLost()) return null;
+  const release = () => gl.getExtension('WEBGL_lose_context')?.loseContext(); // none once it is lost
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, context: gl });
+  } catch {
+    release();
+    return null;
+  }
   const { cells, own, data } = makeRelief(layers, unit);
   const count = cells.length;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, context: gl });
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const relief = new THREE.Group();
@@ -278,6 +286,7 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
     endSpread();
     whole = true;
     wave = -1;
+    waitForWave(); // the one cut short will not ask for the next
     step(0);
     draw();
   }
@@ -294,12 +303,20 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
       mesh.dispose();
     }
     renderer.dispose();
-    if (!gl.isContextLost()) renderer.forceContextLoss(); // through WEBGL_lose_context
+    release();
   }
 
   // The shaders compile without holding the page up where the browser can do that.
-  await renderer.compileAsync(scene, camera);
-  if (gl.isContextLost()) {
+  // three.js does not throw for one that fails, so each program is asked. One whose
+  // context has gone is not linked either.
+  let linked = false;
+  try {
+    await renderer.compileAsync(scene, camera);
+    linked = renderer.info.programs.every(({ program }) => gl.getProgramParameter(program, gl.LINK_STATUS));
+  } catch {
+    // linked stays false
+  }
+  if (!linked) {
     dispose();
     return null;
   }
