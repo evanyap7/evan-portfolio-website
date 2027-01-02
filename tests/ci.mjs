@@ -247,7 +247,10 @@ try {
   // And for Contact's: no canvas is left behind, and the suit closes over the
   // still of blocks as it does without them. The page is watched for the canvas
   // from the start, or a Contact that never asked for its blocks would pass.
-  for (const [part, files] of [['blocks', '**/js/blocks.js'], ['layers', '**/img/blocks/*']]) {
+  // Held back instead of refused, the script leaves nothing to wait for either;
+  // let through once the suit has come without it, it must change nothing. The
+  // hero asks for the same script, so its blocks tell when that has arrived.
+  for (const [part, files, held] of [['blocks blocked', '**/js/blocks.js'], ['layers blocked', '**/img/blocks/*'], ['blocks held back', '**/js/blocks.js', []]]) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => {
       localStorage.setItem('theme', 'dark');
@@ -258,7 +261,7 @@ try {
     const tab = await context.newPage();
     const errors = [];
     tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
-    await tab.route(files, (route) => route.abort());
+    await tab.route(files, (route) => (held ? held.push(route) : route.abort()));
     await tab.goto(`http://localhost:${PORT}/?blocks=force`);
     await tab.evaluate(() => document.querySelector('#contact .contact__figure').scrollIntoView({ behavior: 'instant', block: 'end' }));
     const look = () => {
@@ -274,9 +277,15 @@ try {
     };
     const fine = (state) => state.asked && state.canvases === 0 && state.classes === 'is-armed is-suited' && state.still;
     await tab.waitForFunction(`(${fine})((${look})())`, null, { timeout: 30000 }).catch(() => {});
-    const state = await tab.evaluate(look);
-    const pass = fine(state) && !errors.length;
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, contact ${part} blocked: asked for them ${state.asked}, canvases left ${state.canvases}, figure ${state.classes}, still of blocks shows suited ${state.still}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    let state = await tab.evaluate(look);
+    let late = 'not held';
+    if (held && fine(state)) {
+      await Promise.all(held.map((route) => route.continue()));
+      late = await tab.waitForSelector('#top .is-blocks', { timeout: 60000 }).then(() => 'came', () => 'never came');
+      state = await tab.evaluate(look);
+    }
+    const pass = fine(state) && late === (held ? 'came' : 'not held') && !errors.length;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} fallback, contact ${part}: asked for them ${state.asked}, canvases left ${state.canvases}, figure ${state.classes}, still of blocks shows suited ${state.still}, script let through late ${late}, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
@@ -521,7 +530,8 @@ try {
   // A window made narrow, from the blocks and from the ink: the ink must be made
   // anew there, from the suit's picture for that layout. That picture arrives late
   // here, so an ink that does not wait for it is found out; in the page's own check
-  // it is at hand at once.
+  // it is at hand at once. The canvas that went must have given its context up: a
+  // browser keeps only so many, and takes the oldest from whatever still uses it.
   for (const [flag, before] of [['force', 'is-blocks'], ['off', 'is-ink']]) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await context.addInitScript(() => {
@@ -546,12 +556,16 @@ try {
     await tab.goto(`http://localhost:${PORT}/?blocks=${flag}`);
     const figure = '#top [data-helmet]';
     const started = await tab.waitForSelector(`${figure}.${before}`, { timeout: 60000 }).then(() => true, () => false);
-    await tab.evaluate(() => { window.given = []; });
+    await tab.evaluate((selector) => {
+      window.given = [];
+      window.first = document.querySelector(`${selector} canvas`)?.getContext('webgl2');
+    }, figure);
     await tab.setViewportSize({ width: 900, height: 800 });
     const inked = await tab.waitForFunction((selector) => window.given.length && document.querySelector(selector).classList.contains('is-ink'), figure, { timeout: 30000 }).then(() => true, () => false);
     const given = await tab.evaluate(() => window.given);
-    const pass = !errors.length && started && late > 0 && inked && given.length > 0 && given.every((name) => name === 'evan-suit-mk7-mask.webp');
-    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero narrowed, its picture late: ${before} first ${started}, picture held back ${late} time(s), ink made anew ${inked}, drawn from ${given.join(', ') || 'nothing'}, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    const freed = await tab.evaluate(() => window.first?.isContextLost() ?? false);
+    const pass = !errors.length && started && late > 0 && inked && freed && given.length > 0 && given.every((name) => name === 'evan-suit-mk7-mask.webp');
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} hero narrowed, its picture late: ${before} first ${started}, picture held back ${late} time(s), ink made anew ${inked}, first canvas gave its context up ${freed}, drawn from ${given.join(', ') || 'nothing'}, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }
@@ -664,6 +678,60 @@ try {
       && state.rest === 0 && state.laid >= 0.9 && state.after <= 0.05 && state.moved === 0 && !empty
       && later.waves && later.lost === 'none';
     (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} blocks at work, on their own page: ${state ? `${state.count} blocks of ${state.pitch.toFixed(2)} px, head ${state.head.width.toFixed(1)} px wide, armour ${state.rest} at rest, ${state.laid.toFixed(2)} under the pointer, ${state.after.toFixed(2)} once it had gone, ${state.moved} frames while paused, head blank ${empty}, wave crossing ${later.crossing}, whole armour receded ${later.receded}, waves again after it ${later.waves}, scene on a lost canvas: ${later.lost}` : 'no blocks'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
+    if (!pass && code === 0) code = 1;
+    await context.close();
+  }
+
+  // A 30 Hz screen: its frames are long on a machine that is not slow, so the
+  // blocks may come down one step for them and no further, or a sharp screen gets
+  // them blurred for good. The page is told such times here whatever its frames
+  // really take, and the same one for all that runs in a frame. The blocks are
+  // few and drawn small, so that a software renderer gets through enough frames
+  // for two steps down: each takes 12 to settle and 40 to judge (js/perf.js).
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    await context.addInitScript(() => {
+      // Cores and memory enough to start from the sharpest, whatever this runs on.
+      for (const name of ['hardwareConcurrency', 'deviceMemory']) Object.defineProperty(Navigator.prototype, name, { configurable: true, get: () => 8 });
+      const ask = window.requestAnimationFrame.bind(window);
+      let real = 0;
+      let told = 0;
+      window.requestAnimationFrame = (act) => ask((now) => {
+        if (now !== real) told += 1000 / 30;
+        real = now;
+        act(told);
+      });
+    });
+    const tab = await context.newPage();
+    const errors = [];
+    tab.on('pageerror', (error) => errors.push(String(error?.message ?? error)));
+    const began = Date.now();
+    await tab.goto(`http://localhost:${PORT}/tests/blocks.html`);
+    await tab.waitForSelector('html[data-ready]', { timeout: 30000 }).catch(() => {});
+    const seen = await tab.evaluate(async () => {
+      window.blocks?.destroy();
+      const fig = document.getElementById('fig');
+      Object.assign(fig.style, { width: '300px', height: '341px' });
+      const canvas = Object.assign(document.createElement('canvas'), { id: 'c' });
+      fig.replaceChildren(canvas);
+      const { createBlocks } = await import('/js/blocks.js');
+      const { TILE } = await import('/js/blocks-grid.js');
+      const b = await createBlocks({ canvas, box: () => fig.getBoundingClientRect(), ground: () => TILE, unit: 4 });
+      if (!b) return null;
+      const ratio = () => canvas.width / canvas.clientWidth;
+      const first = ratio();
+      const { left, top, width, height } = fig.getBoundingClientRect();
+      const from = b.frames;
+      const end = performance.now() + 60000;
+      // The pointer keeps moving, as only frames that change something are judged.
+      for (let n = 0; b.frames - from < 130 && performance.now() < end; n += 1) {
+        b.point(left + width * (0.45 + 0.1 * (n % 2)), top + height * 0.2);
+        await new Promise(requestAnimationFrame);
+      }
+      return { first, frames: b.frames - from, last: ratio() };
+    });
+    const pass = !errors.length && seen && seen.frames >= 130 && Math.abs(seen.first - 2) < 0.01 && Math.abs(seen.last - 1.5) < 0.01;
+    (pass ? console.log : console.error)(`${pass ? 'PASS' : 'FAIL'} blocks on a 30 Hz screen: ${seen ? `drawn at ${seen.first.toFixed(2)} times the page's size, at ${seen.last.toFixed(2)} after ${seen.frames} frames` : 'no blocks'}, in ${((Date.now() - began) / 1000).toFixed(1)}s, errors ${errors.length ? errors.join('; ') : 'none'}`);
     if (!pass && code === 0) code = 1;
     await context.close();
   }

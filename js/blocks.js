@@ -23,6 +23,7 @@ const REACH = 0.18 * person.h;    // the radius of the armour around the pointer
 const FALL = 0.6;                 // seconds for armour to recede
 const WAVE = { every: 7, takes: 2.6 }; // seconds
 const LEVELS = [2, 1.5, 1];       // pixel ratios, best first
+const FLOOR = 1;                  // the level a 30 Hz screen keeps (js/perf.js): at the last, a sharp one blurs
 
 // The pale cyan that the swarm at the edge of the armour glows, in linear light.
 const GLOW = [0.16, 0.72, 1];
@@ -219,7 +220,7 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
     frames += 1;
   }
 
-  const governor = createGovernor(LEVELS, { level: startingLevel(LEVELS), onLevel: fit });
+  const governor = createGovernor(LEVELS, { level: startingLevel(LEVELS), floor: FLOOR, onLevel: fit });
 
   // The drawing at the canvas's size on the page, as sharp as the machine allows.
   function fit() {
@@ -335,13 +336,16 @@ export async function createBlocks({ canvas, box, ground, unit = 1, turns = true
       showing = true;
       wake();
     },
-    // The pointer has gone: all armour recedes, whole or not.
+    // The pointer has gone: all armour recedes, whole or not. A spread under way
+    // from arm() is not called off: it goes on, and ends whole.
     leave() {
       pointer.on = false;
       whole = false;
       wake();
     },
-    // Armour spreads from a place on the armour's picture until it is whole.
+    // Armour spreads from a place on the armour's picture until it is whole, and
+    // the promise resolves then. Call it once: another call while it spreads starts
+    // it over, and resolves the first promise there and then, before it is whole.
     arm(ms, origin = { u: 0.485, v: 0.814 }) {
       endSpread();
       if (paused || over) {

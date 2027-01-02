@@ -42,9 +42,9 @@ export function initHelmet() {
   const figure = document.querySelector('[data-helmet]');
   const helmet = figure?.querySelector('.hero__helmet');
   const hero = figure?.closest('.hero');
+  const portrait = figure?.querySelector('.hero__portrait');
   const words = ['.hero__lede', '.hero__proof'].map((part) => hero?.querySelector(part));
-  if (!figure || !helmet || !hero || !words.every(Boolean)) return;
-  const portrait = figure.querySelector('.hero__portrait');
+  if (!figure || !helmet || !hero || !portrait || !words.every(Boolean)) return;
 
   let box = figure.getBoundingClientRect();
   let lift = 0; // how far the suit's top is above the figure's: it stands taller
@@ -249,6 +249,7 @@ export function initHelmet() {
   // made, its context was lost, or the layout it was for has gone.
   const drop = () => {
     starts += 1;
+    clearTimeout(closeTimer); // a tap's, which would close a circle opened since
     ink?.destroy();
     blocks?.destroy();
     ink = null;
