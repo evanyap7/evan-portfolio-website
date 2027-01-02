@@ -2367,9 +2367,10 @@ export async function marketNoSeed(win) {
 
 // Contact's ending (js/finale.js): the hero's portrait at the foot of the last
 // sheet, suited up whole once it is on screen. It is a picture only, kept
-// whole on the sheet and clear of the words and links above or beside it. On the
-// wide layout it is a picture of blocks, and live blocks build the suit where a
-// graphics card can draw them: once, and no pointer moves them after.
+// whole on the sheet and clear of the words and links above or beside it, whatever
+// the Copy button says. On the wide layout it is a picture of blocks, and live
+// blocks build the suit where a graphics card can draw them: once, and no pointer
+// moves them after.
 export async function contactSuit(win) {
   const doc = win.document;
   const figure = doc.querySelector('#contact .contact__figure');
@@ -2400,31 +2401,57 @@ export async function contactSuit(win) {
     await drawn(win);
   }
   const after = figure.blocks?.frames;
-  const section = doc.getElementById('contact').getBoundingClientRect();
-  const s = suit.getBoundingClientRect();
   const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
-  // What shows of the picture: the portrait's box, and the suit's full width
-  // from the shoulders down (above them its picture is empty at the sides).
-  const f = figure.getBoundingClientRect();
-  const shoulders = { left: s.left, right: s.right, top: s.top + s.height * 0.45, bottom: s.bottom };
   // The words as set, not their boxes: a paragraph's box runs the column's width.
   const extent = (node) => {
     const range = doc.createRange();
     range.selectNodeContents(node);
     return range.getBoundingClientRect();
   };
-  const words = [
-    ...[...doc.querySelectorAll('#contact .contact__invite, #contact .contact__address')].map((node) => [node, extent(node)]),
-    ...[...doc.querySelectorAll('#contact .contact__copy:not([hidden]), #contact .contact__links .pill')].map((node) => [node, node.getBoundingClientRect()]),
-  ];
-  const hits = words.filter(([, box]) => !clear(f, box) || !clear(shoulders, box)).map(([node]) => node.textContent.trim().slice(0, 20));
+  const named = (words) => words.map(([node]) => node.textContent.trim().slice(0, 20)).join(', ') || 'none';
+  // Where it all stands now, and which of the words and links the picture is over.
+  const stand = () => {
+    const section = doc.getElementById('contact').getBoundingClientRect();
+    const s = suit.getBoundingClientRect();
+    // What shows of the picture: the portrait's box, and the suit's full width
+    // from the shoulders down (above them its picture is empty at the sides).
+    const f = figure.getBoundingClientRect();
+    const shoulders = { left: s.left, right: s.right, top: s.top + s.height * 0.45, bottom: s.bottom };
+    const words = [
+      ...[...doc.querySelectorAll('#contact .contact__invite, #contact .contact__address')].map((node) => [node, extent(node)]),
+      ...[...doc.querySelectorAll('#contact .contact__copy:not([hidden]), #contact .contact__links .pill')].map((node) => [node, node.getBoundingClientRect()]),
+    ];
+    return { section, s, words, hits: words.filter(([, box]) => !clear(f, box) || !clear(shoulders, box)) };
+  };
+  // The Copy button says its longest word when the clipboard refuses, so it is
+  // made to here, and then left to go back to "Copy". Whether the `copy` check's
+  // own press has worn off yet makes no difference to either.
+  const button = doc.querySelector('#contact .contact__copy');
+  const { clipboard } = win.navigator;
+  if (clipboard) clipboard.writeText = () => Promise.reject(new Error('refused'));
+  button.click();
+  if (clipboard) delete clipboard.writeText;
+  const said = await until(() => button.textContent === 'Selected', 1000);
+  const pressed = stand();
+  const word = extent(button);
+  const room = Math.min(word.left - button.getBoundingClientRect().left, button.getBoundingClientRect().right - word.right);
+  const back = await until(() => button.textContent === 'Copy', 10000);
+  const rest = stand();
+  const { section, s, hits } = rest;
+  const place = ({ section: sheet }, box) => [box.left - sheet.left, box.top - sheet.top, box.width, box.height];
+  const moved = pressed.words.filter(([, box], i) => {
+    const from = place(rest, rest.words[i][1]);
+    return place(pressed, box).some((n, k) => Math.abs(n - from[k]) > 0.5);
+  });
   const quiet = figure.getAttribute('aria-hidden') === 'true' && [suit, portrait].every((img) => img.getAttribute('alt') === '');
   win.scrollTo({ top: 0, behavior: 'instant' });
   await wait(100);
   return [
     result('contact ending: the suit is whole once it is on screen', suited && loaded, `begun ${begun}, whole ${suited}, loaded ${loaded}`),
     result('contact ending: on the sheet, clear of the words and links', s.left >= section.left - 1 && s.right <= section.right + 1 && hits.length === 0,
-      `suit ${Math.round(s.left)}–${Math.round(s.right)} × ${Math.round(s.top)}–${Math.round(s.bottom)}, sheet ${Math.round(section.left)}–${Math.round(section.right)}; over: ${hits.join(', ') || 'none'}`),
+      `suit ${Math.round(s.left)}–${Math.round(s.right)} × ${Math.round(s.top)}–${Math.round(s.bottom)}, sheet ${Math.round(section.left)}–${Math.round(section.right)}; over: ${named(hits)}`),
+    result('contact ending: still clear of them while the Copy button says its longest word', said && pressed.hits.length === 0, `says Selected ${said}; over: ${named(pressed.hits)}`),
+    result('contact ending: a press of Copy moves nothing, and its word fits in the button', said && back && moved.length === 0 && room >= 4, `says Selected ${said}, Copy again ${back}; moved: ${named(moved)}; ${room.toFixed(1)}px beside the word`),
     result('contact ending: a picture only, hidden from a screen reader', quiet),
     result('contact ending: on a wide screen the pictures are of blocks', !wide || [suit, portrait].every((img) => /evan-blocks/.test(img.currentSrc)), [suit, portrait].map((img) => img.currentSrc.split('/').pop()).join(', ')),
     result('contact ending: live blocks build the suit where a graphics card can draw them', canBlocks(win) ? live && canvases.length === 1 && canvases[0].getAttribute('aria-hidden') === 'true' : !live && canvases.length === 0, `${canvases.length} canvases, in blocks ${live}`),
