@@ -20,3 +20,12 @@ export function capable() {
     return false;
   }
 }
+
+// Whether the portrait is live blocks (js/blocks.js), in the hero and in
+// Contact: on the wide layout, where a graphics card would draw them.
+// ?blocks=force starts them whatever draws them, ?blocks=off never does.
+const ASKED = new URLSearchParams(window.location.search).get('blocks');
+
+export function wantsBlocks(wide) {
+  return wide && ASKED !== 'off' && (ASKED === 'force' || capable());
+}

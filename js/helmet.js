@@ -8,7 +8,7 @@
 // instead (a CSS mask on .hero__helmet) that follows the pointer. Without this
 // script it stays hidden.
 
-import { capable } from './capable.js';
+import { wantsBlocks } from './capable.js';
 import { isPaused, onMotion } from './pause.js';
 
 const EASE = 0.2; // share of the remaining distance covered per frame
@@ -21,7 +21,6 @@ const TAP_TIME = 1300; // ms a tap keeps the circle open on a touch screen
 const TAP_SIZE = 2.4; // how much larger a tap's blot is than the ink under a mouse, and its armour
 const FADE_TIME = 400; // ms the circle is given to fade out before the ink takes over (0.35s in css/editions.css)
 const WIDE = window.matchMedia('(min-width: 1024px) and (min-height: 700px)'); // the larger portrait, as in css/editions.css
-const ASKED = new URLSearchParams(window.location.search).get('blocks'); // ?blocks=force starts the blocks whatever draws them, ?blocks=off never does
 const MARGIN = 8; // px between the hero's words and where the larger portrait's shoulders start to show beside them
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -370,8 +369,7 @@ export function initHelmet() {
     try {
       await settled();
       if (stale()) return;
-      const live = WIDE.matches && ASKED !== 'off' && (ASKED === 'force' || capable());
-      await (live ? startBlocks(stale) : startInk(stale));
+      await (wantsBlocks(WIDE.matches) ? startBlocks(stale) : startInk(stale));
     } catch {
       // No engine, no picture or no WebGL: the circle carries on, and there is
       // nothing for the visitor or the console to be told.

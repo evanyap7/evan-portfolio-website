@@ -2354,7 +2354,9 @@ export async function marketNoSeed(win) {
 
 // Contact's ending (js/finale.js): the hero's portrait at the foot of the last
 // sheet, suited up whole once it is on screen. It is a picture only, kept
-// whole on the sheet and clear of the words and links above or beside it.
+// whole on the sheet and clear of the words and links above or beside it. On the
+// wide layout it is a picture of blocks, and live blocks build the suit where a
+// graphics card can draw them: once, and no pointer moves them after.
 export async function contactSuit(win) {
   const doc = win.document;
   const figure = doc.querySelector('#contact .contact__figure');
@@ -2362,8 +2364,29 @@ export async function contactSuit(win) {
   const portrait = figure?.querySelector('.contact__portrait');
   if (!figure || !suit || !portrait) return [result('contact ending: the suited portrait is there', false, 'missing')];
   figure.scrollIntoView({ behavior: 'instant', block: 'end' });
-  const suited = await until(() => win.getComputedStyle(suit).getPropertyValue('--suit-k').trim() === '1', 4000);
+  const wide = win.innerWidth >= WIDE && win.innerHeight >= 700;
+  // The armour at the reactor, where the suit starts from; 0 without live blocks.
+  const armour = () => {
+    const box = figure.blocks && figure.querySelector('.contact__blocks')?.getBoundingClientRect();
+    return box ? figure.blocks.at(box.left + box.width * 0.485, box.top + box.height * 0.814) : 0;
+  };
+  const suited = await untilDrawn(win, () => win.getComputedStyle(suit).getPropertyValue('--suit-k').trim() === '1' || armour() === 1, 10000, 30);
   const loaded = await until(() => [suit, portrait].every((img) => img.complete && img.naturalWidth > 0), 4000);
+  const canvases = [...doc.querySelectorAll('.contact__blocks')];
+  const live = figure.classList.contains('is-blocks');
+  // The reactor is armoured first, so that is not yet the end of the drawing.
+  if (live) await untilDrawn(win, () => figure.classList.contains('is-suited'), 10000, 30);
+  const before = figure.blocks?.frames;
+  if (live) {
+    const face = figure.getBoundingClientRect();
+    for (let i = 0; i <= 8; i += 1) {
+      const at = { clientX: face.left + (face.width * i) / 8, clientY: face.top + face.height * 0.3, pointerType: 'mouse', bubbles: true };
+      (doc.elementFromPoint(at.clientX, at.clientY) ?? doc.body).dispatchEvent(new win.PointerEvent('pointermove', at));
+      await drawn(win);
+    }
+    await drawn(win);
+  }
+  const after = figure.blocks?.frames;
   const section = doc.getElementById('contact').getBoundingClientRect();
   const s = suit.getBoundingClientRect();
   const clear = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
@@ -2390,6 +2413,10 @@ export async function contactSuit(win) {
     result('contact ending: on the sheet, clear of the words and links', s.left >= section.left - 1 && s.right <= section.right + 1 && hits.length === 0,
       `suit ${Math.round(s.left)}–${Math.round(s.right)} × ${Math.round(s.top)}–${Math.round(s.bottom)}, sheet ${Math.round(section.left)}–${Math.round(section.right)}; over: ${hits.join(', ') || 'none'}`),
     result('contact ending: a picture only, hidden from a screen reader', quiet),
+    result('contact ending: on a wide screen the pictures are of blocks', !wide || [suit, portrait].every((img) => /evan-blocks/.test(img.currentSrc)), [suit, portrait].map((img) => img.currentSrc.split('/').pop()).join(', ')),
+    result('contact ending: live blocks build the suit where a graphics card can draw them', canBlocks(win) ? live && canvases.length === 1 && canvases[0].getAttribute('aria-hidden') === 'true' : !live && canvases.length === 0, `${canvases.length} canvases, in blocks ${live}`),
+    result('contact ending: the blocks are never smaller than 5px', !live || figure.blocks.pitch >= 5, live ? `${figure.blocks.pitch.toFixed(1)}px` : 'stills'),
+    result('contact ending: the pointer does not move it', !live || after === before, live ? `${before} frames, then ${after}` : 'stills'),
   ];
 }
 
