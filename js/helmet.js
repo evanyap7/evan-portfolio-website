@@ -276,9 +276,10 @@ export function initHelmet() {
   paint();
   new ResizeObserver(size).observe(figure);
   // Late type changes the words' size and not the figure's, and Christmas
-  // raises them off its snow by their padding.
+  // raises them off its snow by their padding. A window made wider or narrower
+  // moves them and can leave every size but the hero's own as it was.
   const typeset = new ResizeObserver(clearWords);
-  words.forEach((part) => typeset.observe(part, { box: 'border-box' }));
+  [hero, ...words].forEach((part) => typeset.observe(part, { box: 'border-box' }));
   const begun = performance.now();
   settled().then(() => {
     const now = performance.now();

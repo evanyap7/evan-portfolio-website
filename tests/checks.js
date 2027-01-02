@@ -1262,8 +1262,29 @@ export async function heroStays(win) {
   return [result('hero: the larger portrait moves nothing else', moved.length === 0, moved.join(', ') || 'all in place')];
 }
 
-// The head is as wide as the window allows, inside the screen, and clear of every word and button.
-export async function heroHead(win) {
+// The larger portrait's side fades, with the window as it is now. `off`: how far
+// each of the three properties js/helmet.js sets is from where the words put it
+// (left, right, top; 8px beside the pitch and the awards, and from the top of
+// the higher of the two). `cut`: how far the fades reach into the head's width,
+// read from the masks as the browser draws them.
+const fadesOf = (win) => {
+  const [figure, pitch, awards, ...layers] = ['figure', 'lede', 'proof', 'portrait', 'helmet'].map((part) => win.document.querySelector(`#top .hero__${part}`));
+  const [f, p, a] = [figure, pitch, awards].map((el) => el.getBoundingClientRect());
+  const want = { left: p.right + 8 - f.left, right: a.left - 8 - f.left, top: Math.min(p.top, a.top) - f.top };
+  const off = Object.entries(want).map(([side, px]) => Math.round(parseFloat(win.getComputedStyle(figure).getPropertyValue(`--fade-${side}`)) - px));
+  const cut = Math.max(...layers.flatMap((layer) => {
+    const sides = win.getComputedStyle(layer).maskImage.split('90deg')[1] ?? '';
+    const [, from, to] = [...sides.matchAll(/(-?[\d.]+)px/g)].map(([, px]) => Number(px) + layer.offsetLeft);
+    return [from - f.width * HEAD.x, f.width * (HEAD.x + HEAD.w) - to];
+  }));
+  return { off, cut: Math.round(cut) };
+};
+
+// The head is as wide as the window allows, inside the screen, and clear of
+// every word and button. The fades behind the words follow them when only the
+// window's width changes, which need not change the size of the portrait or of
+// any of the words, and they never reach the head.
+export async function heroHead(win, frame) {
   if (win.innerWidth < WIDE || win.innerHeight < 700) return [];
   const doc = win.document;
   const head = headOf(doc.querySelector('#top .hero__figure').getBoundingClientRect());
@@ -1272,11 +1293,27 @@ export async function heroHead(win) {
   const texts = [...doc.querySelectorAll('#top .hero__lede, #top .hero__more .pill, #top .hero__proof a, #top .hero__actions > *, #top .box__nav a, #top .box__role')].filter(shown);
   const hits = texts.filter((el) => !clear(head, el.getBoundingClientRect())).map((el) => el.textContent.trim().slice(0, 20));
   const name = doc.querySelector('#hero-title').getBoundingClientRect();
+  const wide = win.innerWidth;
+  // 160px, as a larger step also breaks the awards onto other lines on a wide
+  // screen, and their new size would hide fades that only follow sizes.
+  const other = wide - 160 >= WIDE ? wide - 160 : wide + 160;
+  const fades = [[wide, fadesOf(win)]];
+  for (const width of [other, wide]) {
+    frame.width = String(width);
+    await drawn(win);
+    fades.push([win.innerWidth, fadesOf(win)]);
+  }
   return [
     result('hero: the head is the size the window allows', Math.abs(head.width - want) <= 6, `${Math.round(head.width)} wide, ${Math.round(want)} wanted`),
     result('hero: the head is inside the window', head.left >= 0 && head.right <= win.innerWidth && head.top >= 0 && head.bottom <= win.innerHeight, `${Math.round(head.left)} to ${Math.round(head.right)} by ${Math.round(head.top)} to ${Math.round(head.bottom)}`),
     result('hero: the head stands 16px clear of every word and button', hits.length === 0, hits.join(', ') || 'clear'),
     result('hero: the top of the hair is part way down the name', head.top > name.top && head.top < name.bottom, `hair at ${Math.round(head.top)}, name ${Math.round(name.top)} to ${Math.round(name.bottom)}`),
+    result('hero: the portrait fades where the words are, also once the window is wider or narrower',
+      fades.map(([width]) => width).join() === [wide, other, wide].join() && fades.every(([, { off }]) => off.every((px) => Math.abs(px) <= 2)),
+      `left, right and top off by ${fades.map(([width, { off }]) => `${off.join(', ')} at ${width} wide`).join('; ')}`),
+    result('hero: the fades beside the words leave the whole head at full strength',
+      fades.every(([, { cut }]) => cut <= 1),
+      fades.map(([width, { cut }]) => `${cut > 0 ? `${cut}px into the head` : `${-cut}px clear`} at ${width} wide`).join('; ')),
   ];
 }
 

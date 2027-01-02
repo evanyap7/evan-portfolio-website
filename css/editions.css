@@ -118,16 +118,17 @@ html { scrollbar-color: hsl(var(--h) 12% 36%) var(--ink); }
   /* The shoulders pass behind the pitch and the results, so they fade there.
      From a little above the higher of the two down, nothing is left of
      --fade-left or right of --fade-right (helmet.js sets the three from the
-     words themselves; these are close, for the first paint). From 80% of the
-     hero's height (the row above the name is 51px) the whole figure sinks, to
-     45% at the window's foot and to nothing short of its own, which a tall
-     window shows. */
+     words themselves; these are close, for the first paint). Both are back to
+     full strength by the head's own edges, 0.3557 and 0.6864 of the figure, so
+     only the shoulders and the chest fade. From 80% of the hero's height (the
+     row above the name is 51px) the whole figure sinks, to 45% at the window's
+     foot and to nothing short of its own, which a tall window shows. */
   html:not(.blocks-off) .hero__figure { --fade-left: calc(var(--wide) * 0.19); --fade-right: calc(var(--wide) * 0.75); --fade-top: calc(var(--tall) * 0.3); --gone: calc(var(--tall) - var(--wide) * 0.06); --sink: min(80svh - var(--pad) - 51px - var(--down), var(--gone) - 160px); --low: min(var(--sink) + 20svh, var(--sink) + (var(--gone) - var(--sink)) * 0.55); }
   /* One mask for every layer. --x and --y are how far a layer's box starts
      outside the figure's. The foot's fade holds everywhere; the sides' holds
      only under the band above those words. */
   html:not(.blocks-off) :is(.hero__portrait, .hero__helmet, .hero__ink) { --x: 0px; --y: 0px;
-    --fade: linear-gradient(#000 calc(var(--y) + var(--sink)), rgb(0 0 0 / 0.45) calc(var(--y) + var(--low)), transparent calc(var(--y) + var(--gone))), linear-gradient(#000 calc(var(--y) + var(--fade-top) - 90px), transparent calc(var(--y) + var(--fade-top) + 10px)), linear-gradient(90deg, transparent calc(var(--x) + var(--fade-left)), #000 calc(var(--x) + var(--fade-left) + 130px), #000 calc(var(--x) + var(--fade-right) - 104px), transparent calc(var(--x) + var(--fade-right)));
+    --fade: linear-gradient(#000 calc(var(--y) + var(--sink)), rgb(0 0 0 / 0.45) calc(var(--y) + var(--low)), transparent calc(var(--y) + var(--gone))), linear-gradient(#000 calc(var(--y) + var(--fade-top) - 90px), transparent calc(var(--y) + var(--fade-top) + 10px)), linear-gradient(90deg, transparent calc(var(--x) + var(--fade-left)), #000 calc(var(--x) + min(var(--fade-left) + 130px, var(--wide) * 0.3557)), #000 calc(var(--x) + max(var(--fade-right) - 104px, var(--wide) * 0.6864)), transparent calc(var(--x) + var(--fade-right)));
     -webkit-mask: var(--fade); -webkit-mask-composite: source-in, source-over, source-over; mask: var(--fade); mask-composite: intersect, add, add; }
   html:not(.blocks-off) :is(.hero__helmet, .hero__ink) { --x: calc(var(--wide) * 0.15); --y: calc(var(--tall) * 0.12); }
   html:not(.blocks-off) .hero__helmet {
