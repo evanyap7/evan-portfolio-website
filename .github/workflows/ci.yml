@@ -22,6 +22,9 @@ jobs:
       # loop is out of reach of node's own test timeout, so this stops it.
       - run: npm run test:market
         timeout-minutes: 5
+      # The portrait's blocks: the grid, the blue ramp and the shipped layers.
+      - run: npm run test:blocks
+        timeout-minutes: 5
       # --no-install runs the locked playwright-core from npm ci, so the browser
       # it downloads is the build the suite launches. A bare `npx playwright`
       # fetched the newest Playwright, whose browser the locked one cannot find.
